@@ -43,6 +43,12 @@ cpp_cases <- list(
   list(dist_id = 22L, primary = "uniform", params = list(
     c(5, 2), c(3, 0.5), c(10, 4)
   )),
+  # Log-logistic, parameters are the scale then the shape. The scalar and
+  # PMF probes go through the switch to the numerical CDF in Stan.
+  list(dist_id = 29L, primary = "uniform", params = list(
+    c(5, 3), c(1, 0.5), c(30, 20), c(10, 1.5), c(2, 8), c(20, 0.8),
+    c(1, 20)
+  )),
   list(dist_id = 1L, primary = "tilt", params = list(
     c(1.5, 0.5), c(0.2, 1.2), c(3, 0.3)
   )),
@@ -318,6 +324,28 @@ test_that("C++ vectorized gradient with the nested autodiff dP/da matches
       )
     }
   )
+})
+
+test_that("the C++ log-logistic cases reach the numerical CDF", {
+  models <- scalar_models()
+  case <- list(dist_id = 29L, primary = "uniform")
+  n_ill <- 0
+  for (params in list(c(30, 20), c(2, 8), c(1, 20))) {
+    for (setting in probes$scalar$settings$uniform) {
+      data <- probe_data(
+        probes$scalar, case, params, numeric(0), setting,
+        function(n) rep(1, n)
+      )
+      theta <- list(theta = cpp_probe_theta(29L, params, numeric(0)))
+      out <- stan_gq(models$stan, data, theta, "out")
+      positive <- scalar_delays > 0
+      n_ill <- n_ill + sum(.loglogistic_uniform_ill(
+        scalar_delays[positive], setting,
+        list(scale = params[1], shape = params[2]), exp(out[positive])
+      ))
+    }
+  }
+  expect_gt(n_ill, 0)
 })
 
 test_that("C++ gradients match finite differences", {

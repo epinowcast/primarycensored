@@ -159,7 +159,8 @@ delay_survival <- function(dist_id, params, at) {
     "18" = stats::pnorm(at, params[1], params[2], lower.tail = FALSE),
     "19" = stats::pgamma(0.5 / at, params[1] / 2),
     "21" = pmin(1, (params[1] / at)^params[2]),
-    "22" = stats::pgamma(params[1] * params[2]^2 / 2 / at, params[1] / 2)
+    "22" = stats::pgamma(params[1] * params[2]^2 / 2 / at, params[1] / 2),
+    "29" = 1 / (1 + (at / params[1])^params[2])
   )
 }
 
