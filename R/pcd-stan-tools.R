@@ -312,7 +312,7 @@ pcd_stan_function_deps <- function(
 #'
 #' @keywords internal
 .stan_function_defs <- function(content) {
-  def_pattern <- "^(real|vector|matrix|void|int|array\\s*<\\s*(real|vector|matrix|int)\\s*>|tuple\\s*<\\s*.*\\s*>)\\s+" # nolint
+  def_pattern <- "^(real|vector|matrix|void|int|array\\s*<\\s*(real|vector|matrix|int)\\s*>|array\\s*\\[[[:space:],]*\\]\\s*(real|vector|matrix|int)|tuple\\s*<\\s*.*\\s*>)\\s+" # nolint
   first <- grep(paste0(def_pattern, "\\w+\\s*\\("), content)
   name <- sub("\\s*\\(.*$", "", sub(def_pattern, "", content[first]))
   braces <- cumsum(vapply(content, .unmatched_braces, numeric(1),
