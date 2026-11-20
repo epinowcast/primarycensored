@@ -327,25 +327,44 @@ test_that("C++ vectorized gradient with the nested autodiff dP/da matches
 })
 
 test_that("the C++ log-logistic cases reach the numerical CDF", {
-  models <- scalar_models()
   case <- list(dist_id = 29L, primary = "uniform")
-  n_ill <- 0
-  for (params in list(c(30, 20), c(2, 8), c(1, 20))) {
+  # Whether the log-logistic solution is ill conditioned at the delays `d`,
+  # from the Stan log CDFs `out`, as in loglogistic_window_ill_conditioned()
+  n_ill <- function(d, params, pwindow, out) {
+    sum(.loglogistic_uniform_ill(
+      d, pwindow, list(scale = params[1], shape = params[2]), exp(out)
+    ))
+  }
+  ll_params <- list(c(30, 20), c(2, 8), c(1, 20))
+  stan_out <- function(models, probe, params, setting) {
+    probe_in <- probe_data(
+      probe, case, params, numeric(0), setting, function(n) rep(1, n)
+    )
+    theta <- list(theta = cpp_probe_theta(29L, params, numeric(0)))
+    stan_gq(models$stan, probe_in, theta, "out")
+  }
+  scalar <- scalar_models()
+  n_scalar <- 0
+  positive <- scalar_delays > 0
+  for (params in ll_params) {
     for (setting in probes$scalar$settings$uniform) {
-      data <- probe_data(
-        probes$scalar, case, params, numeric(0), setting,
-        function(n) rep(1, n)
+      out <- stan_out(scalar, probes$scalar, params, setting)
+      n_scalar <- n_scalar + n_ill(
+        scalar_delays[positive], params, setting, out[positive]
       )
-      theta <- list(theta = cpp_probe_theta(29L, params, numeric(0)))
-      out <- stan_gq(models$stan, data, theta, "out")
-      positive <- scalar_delays > 0
-      n_ill <- n_ill + sum(.loglogistic_uniform_ill(
-        scalar_delays[positive], setting,
-        list(scale = params[1], shape = params[2]), exp(out[positive])
-      ))
     }
   }
-  expect_gt(n_ill, 0)
+  expect_gt(n_scalar, 0)
+  vectorized <- vectorized_models()
+  n_vectorized <- 0
+  for (params in ll_params) {
+    for (setting in probes$vectorized$settings$uniform) {
+      out <- stan_out(vectorized, probes$vectorized, params, setting)
+      d <- setting[1]:setting[2]
+      n_vectorized <- n_vectorized + n_ill(d, params, setting[3], out[d])
+    }
+  }
+  expect_gt(n_vectorized, 0)
 })
 
 test_that("C++ gradients match finite differences", {
