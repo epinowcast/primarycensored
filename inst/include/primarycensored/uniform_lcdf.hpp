@@ -644,7 +644,7 @@ inline bool positive_support(int dist_id) { return dist_id != 18; }
  * @param grad Whether gradient pieces are needed.
  * @return The node at t.
  */
-inline Node node(int dist_id, double t, const std::vector<double>& p,
+inline Node node(int dist_id, double t, const Grad& p,
                  bool grad) {
   switch (dist_id) {
     case 1:
@@ -673,18 +673,23 @@ inline Node node(int dist_id, double t, const std::vector<double>& p,
 }
 
 /**
- * dG/dtheta_j at a node divided by exp(log_den), 0 where log_tF is -inf.
+ * Add dG/dtheta at a node, divided by exp(log_den), to g. Nothing is added
+ * where log_tF is -inf.
  *
  * @param nd The node.
- * @param j Parameter index.
  * @param log_den Log of the denominator.
- * @return The scaled derivative.
+ * @param sign 1 or -1.
+ * @param g The gradient to add to.
  */
-inline double scaled_dG(const Node& nd, std::size_t j, double log_den) {
+inline void add_scaled_dG(const Node& nd, double log_den, double sign,
+                          Grad& g) {
   if (nd.log_tF == neg_inf) {
-    return 0;
+    return;
   }
-  return nd.dG[j] * std::exp(nd.log_tF - log_den);
+  const double s = sign * std::exp(nd.log_tF - log_den);
+  for (std::size_t j = 0; j < max_params; ++j) {
+    g[j] += nd.dG[j] * s;
+  }
 }
 
 /**
@@ -723,9 +728,8 @@ inline Point combine(const Node& nd, const Node& nq, double log_w,
   }
   pt.val = log_cdf;
   if (grad && std::isfinite(log_den)) {
-    for (std::size_t j = 0; j < max_params; ++j) {
-      pt.g[j] = scaled_dG(nd, j, log_den) - scaled_dG(nq, j, log_den);
-    }
+    add_scaled_dG(nd, log_den, 1, pt.g);
+    add_scaled_dG(nq, log_den, -1, pt.g);
   }
   return pt;
 }
@@ -742,7 +746,7 @@ inline Point combine(const Node& nd, const Node& nq, double log_w,
  * @return The log CDF at d.
  */
 inline Point lcdf_at(int dist_id, double d, double pwindow,
-                     const std::vector<double>& p, bool grad) {
+                     const Grad& p, bool grad) {
   const double q = positive_support(dist_id) ? std::max(d - pwindow, 0.0)
                                              : d - pwindow;
   return combine(node(dist_id, d, p, grad), node(dist_id, q, p, grad),
@@ -763,7 +767,7 @@ inline Point lcdf_at(int dist_id, double d, double pwindow,
  */
 inline std::vector<Point> lcdf_at_integers(int start, int n, int dist_id,
                                            int pw,
-                                           const std::vector<double>& p,
+                                           const Grad& p,
                                            bool grad) {
   Point nan_pt;
   nan_pt.val = std::numeric_limits<double>::quiet_NaN();
@@ -817,6 +821,46 @@ inline int check_integer_pwindow(const char* fn, double pwindow) {
                             + ": pwindow must be a positive integer");
   }
   return static_cast<int>(pwindow);
+}
+
+/**
+ * Values of the delay parameters, as checked by check_dist().
+ *
+ * @param params The delay parameters.
+ * @return Their values. Unused elements are 0.
+ */
+template <typename T>
+inline Grad values_of(const std::vector<T>& params) {
+  Grad p{};
+  for (std::size_t j = 0; j < params.size(); ++j) {
+    p[j] = stan::math::value_of(params[j]);
+  }
+  return p;
+}
+
+/**
+ * Return a point as a T. For var parameters this is one autodiff node whose
+ * reverse pass adds its adjoint times the stored gradient.
+ *
+ * @param pt The point.
+ * @param params The delay parameters.
+ * @return The value.
+ */
+template <typename T>
+inline T to_stan_scalar(const Point& pt, const std::vector<T>& params) {
+  if constexpr (!stan::is_var<T>::value) {
+    return pt.val;
+  } else {
+    stan::arena_t<std::vector<stan::math::var>> p_v(params.begin(),
+                                                    params.end());
+    const Grad g = pt.g;
+    return stan::math::make_callback_var(
+        pt.val, [p_v, g](auto& vi) mutable {
+          for (std::size_t j = 0; j < p_v.size(); ++j) {
+            p_v[j].adj() += vi.adj() * g[j];
+          }
+        });
+  }
 }
 
 /**
@@ -887,7 +931,7 @@ inline Eigen::Matrix<T, -1, 1> primarycensored_uniform_lcdf_vectorized(
   }
   return internal::to_stan_vector(
       internal::lcdf_at_integers(start, n, dist_id, pw,
-                                 stan::math::value_of(params),
+                                 internal::values_of(params),
                                  stan::is_var<T>::value),
       params);
 }
@@ -908,9 +952,9 @@ inline T primarycensored_uniform_lcdf(const double& d, const int& dist_id,
                                       std::ostream* /* pstream__ */) {
   internal::check_dist("primarycensored_uniform_lcdf", dist_id, params.size());
   const internal::Point pt = internal::lcdf_at(
-      dist_id, d, pwindow, stan::math::value_of(params),
+      dist_id, d, pwindow, internal::values_of(params),
       stan::is_var<T>::value);
-  return internal::to_stan_vector(std::vector<internal::Point>{pt}, params)(0);
+  return internal::to_stan_scalar(pt, params);
 }
 
 }  // namespace primarycensored
