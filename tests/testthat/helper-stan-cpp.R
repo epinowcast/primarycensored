@@ -44,18 +44,20 @@ compile_cpp_and_stan <- function(model_code, name, fallback = FALSE) {
 }
 
 # Code for a probe model. Its parameters are on the unconstrained scale, so
-# there is no Jacobian term. `out_code` fills `vector[N] out` from
-# `dist_id`, `params` and `pwindow`, and the data declared in `data_code`.
+# there is no Jacobian term. stan_log_prob() and stan_gq() set `n_params`
+# from them. `out_code` fills `vector[N] out` from `dist_id`, `params` and
+# `pwindow`, and the data declared in `data_code`.
 # The target is the weighted sum of the finite elements of `out`, and `out`
 # is also a generated quantity.
 cpp_probe_code <- function(data_code, out_code) {
   paste0(
-    "data {\n  int dist_id;\n  real pwindow;\n  int N;\n", data_code,
+    "data {\n  int dist_id;\n  int n_params;\n  real pwindow;\n  int N;\n",
+    data_code,
     "\n  vector[N] w;\n}\n",
-    "parameters {\n  vector[2] theta;\n}\n",
-    "transformed parameters {\n  array[2] real params;\n",
+    "parameters {\n  vector[n_params] theta;\n}\n",
+    "transformed parameters {\n  array[n_params] real params;\n",
     "  params[1] = dist_id == 1 ? theta[1] : exp(theta[1]);\n",
-    "  params[2] = exp(theta[2]);\n}\n",
+    "  for (i in 2:n_params) params[i] = exp(theta[i]);\n}\n",
     "model {\n  vector[N] out;\n", out_code, "\n",
     "  for (i in 1:N) {\n",
     "    if (!is_inf(out[i]) && !is_nan(out[i])) {\n",
@@ -129,10 +131,14 @@ skip_if_no_log_prob <- function() {
   )
 }
 
-# Log density and its gradient at parameters `upars` (a named list), from
-# CmdStan's log_prob method at full precision. The probe models have only
-# unconstrained parameters, so these are on the unconstrained scale.
+# Log density and its gradient at parameters `upars` (a named list with
+# `theta`), from CmdStan's log_prob method at full precision. The probe
+# models have only unconstrained parameters, so these are on the
+# unconstrained scale.
 stan_log_prob <- function(model, data, upars) {
+  data$n_params <- length(upars$theta)
+  # A 1d array, so one parameter is not written to JSON as a scalar
+  upars$theta <- array(upars$theta, dim = data$n_params)
   run_dir <- tempfile("logprob")
   dir.create(run_dir)
   data_file <- file.path(run_dir, "data.json")
@@ -156,8 +162,11 @@ stan_log_prob <- function(model, data, upars) {
   list(lp = out$lp__[1], grad = unlist(out[1, -1], use.names = FALSE))
 }
 
-# Generated quantities named `name` at parameters `init`, at full precision.
+# Generated quantities named `name` at parameters `init` (a named list with
+# `theta`), at full precision.
 stan_gq <- function(model, data, init, name) {
+  data$n_params <- length(init$theta)
+  init$theta <- array(init$theta, dim = data$n_params)
   fit <- model$sample(
     data = data, init = list(init), fixed_param = TRUE, chains = 1,
     iter_sampling = 1, sig_figs = 18, refresh = 0, show_messages = FALSE,

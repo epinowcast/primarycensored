@@ -29,11 +29,13 @@ int check_for_uniform_terms(int dist_id, int primary_id) {
   *
   * @param dist_id Distribution identifier for the delay distribution
   *
-  * @return 1 for lognormal (1), gamma (2) and Weibull (3) delays, 0
-  * otherwise
+  * @return 1 for lognormal (1), gamma (2), Weibull (3), generalised gamma
+  * (5), chi-square (13), inverse gamma (16), inverse chi-square (19) and
+  * scaled inverse chi-square (22) delays, 0 otherwise
   */
 int check_for_cpp_uniform(int dist_id) {
-  return dist_id == 1 || dist_id == 2 || dist_id == 3;
+  return dist_id == 1 || dist_id == 2 || dist_id == 3 || dist_id == 5 ||
+    dist_id == 13 || dist_id == 16 || dist_id == 19 || dist_id == 22;
 }
 
 /**
@@ -791,7 +793,7 @@ int check_for_analytical_vectorized(int dist_id, int primary_id,
   * Compute the primary event censored log CDF analytically at integer delays
   * @ingroup primary_event_analytical_distributions
   *
-  * Lognormal, gamma and Weibull delays go through
+  * Delays where check_for_cpp_uniform() is 1 go through
   * primarycensored_uniform_lcdf_vectorized(), which has a C++ version.
   * Other delays use primarycensored_uniform_terms_lcdf_vectorized().
   * Only for cases where check_for_analytical_vectorized() and
@@ -870,11 +872,11 @@ vector primarycensored_uniform_terms_lcdf_vectorized(data int start,
   * Compute the uniform primary censored log CDF at a delay
   * @ingroup primary_event_analytical_distributions
   *
-  * For lognormal (1), gamma (2) and Weibull (3) delays. Has a C++ version,
+  * For delays where check_for_cpp_uniform() is 1. Has a C++ version,
   * see `pcd_stan_header()` in R.
   *
   * @param d Delay
-  * @param dist_id Distribution identifier (1, 2 or 3)
+  * @param dist_id Distribution identifier, see check_for_cpp_uniform()
   * @param params Array of distribution parameters
   * @param pwindow Primary event window
   *
@@ -893,13 +895,13 @@ real primarycensored_uniform_lcdf(data real d, data int dist_id,
   * Compute the uniform primary censored log CDF at integer delays
   * @ingroup primary_event_analytical_distributions
   *
-  * For lognormal (1), gamma (2) and Weibull (3) delays. Has a C++ version,
+  * For delays where check_for_cpp_uniform() is 1. Has a C++ version,
   * see `pcd_stan_header()` in R. The Stan body calls
   * primarycensored_uniform_terms_lcdf_vectorized().
   *
   * @param start First delay to compute, at least 1
   * @param n Last delay to compute, and the length of the result
-  * @param dist_id Distribution identifier (1, 2 or 3)
+  * @param dist_id Distribution identifier, see check_for_cpp_uniform()
   * @param params Array of distribution parameters
   * @param pwindow Primary event window, a positive integer
   *

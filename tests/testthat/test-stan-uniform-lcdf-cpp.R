@@ -15,7 +15,17 @@ cpp_cases <- list(
   )),
   list(dist_id = 3L, params = list(
     c(1.5, 5), c(0.7, 2), c(3, 30), c(5, 0.8), c(0.8, 3)
-  ))
+  )),
+  list(dist_id = 5L, params = list(
+    c(1.5, 3, 2), c(0.7, 4, 3), c(2, 6, 0.5), c(1, 5, 1), c(3, 8, 20),
+    c(1.5, 3, 30), c(0.4, 0.5, 8)
+  )),
+  list(dist_id = 13L, params = list(3, 0.8, 10, 40)),
+  list(dist_id = 16L, params = list(
+    c(3, 10), c(1.5, 2), c(4.3, 12), c(2.5, 0.5), c(40, 200)
+  )),
+  list(dist_id = 19L, params = list(5, 2.5, 12)),
+  list(dist_id = 22L, params = list(c(5, 2), c(3, 0.5), c(10, 4)))
 )
 
 case_info <- function(dist_id, params, setting) {
@@ -104,10 +114,18 @@ far_upper_L <- function(dist_id, params, setting) {
   if (!is.finite(at) || at <= 0) {
     return(FALSE)
   }
-  surv <- switch(dist_id,
-    stats::plnorm(at, params[1], params[2], lower.tail = FALSE),
-    stats::pgamma(at, params[1], params[2], lower.tail = FALSE),
-    stats::pweibull(at, params[1], params[2], lower.tail = FALSE)
+  surv <- switch(as.character(dist_id),
+    "1" = stats::plnorm(at, params[1], params[2], lower.tail = FALSE),
+    "2" = stats::pgamma(at, params[1], params[2], lower.tail = FALSE),
+    "3" = stats::pweibull(at, params[1], params[2], lower.tail = FALSE),
+    "5" = stats::pgamma(
+      (at / params[2])^params[1], params[3],
+      lower.tail = FALSE
+    ),
+    "13" = stats::pchisq(at, params[1], lower.tail = FALSE),
+    "16" = stats::pgamma(params[2] / at, params[1]),
+    "19" = stats::pgamma(0.5 / at, params[1] / 2),
+    "22" = stats::pgamma(params[1] * params[2]^2 / 2 / at, params[1] / 2)
   )
   surv < 1e-4
 }
@@ -187,7 +205,9 @@ test_that("C++ vectorized gradient with the nested autodiff dP/da matches
   skip_if_no_log_prob()
   models <- vectorized_models()
   set.seed(3)
-  for (case in cpp_cases[2:3]) {
+  # Gamma, Weibull, generalised gamma and chi-square use dP/da
+  dpda_ids <- c(2L, 3L, 5L, 13L)
+  for (case in Filter(function(x) x$dist_id %in% dpda_ids, cpp_cases)) {
     for (params in case$params) {
       data <- vectorized_data(case$dist_id, c(1, 40, 1), stats::runif(40))
       expect_cpp_gradient_matches(
@@ -212,8 +232,8 @@ test_that("C++ gradients match finite differences", {
       )
       theta <- cpp_probe_theta(case$dist_id, params)
       cpp <- stan_log_prob(models$cpp, data, list(theta = theta))
-      fd <- vapply(1:2, function(i) {
-        shift <- replace(numeric(2), i, h)
+      fd <- vapply(seq_along(theta), function(i) {
+        shift <- replace(numeric(length(theta)), i, h)
         (stan_log_prob(models$cpp, data, list(theta = theta + shift))$lp -
           stan_log_prob(models$cpp, data, list(theta = theta - shift))$lp) /
           (2 * h)
