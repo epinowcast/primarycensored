@@ -371,11 +371,15 @@ pcd_as_stan_data <- function(
       call. = FALSE
     )
   }
+  # The hazard priors default to those of fitdistdoublecens()
+  hazard_prior <- .resolve_hazard_prior(NULL)
   np_fields <- list(
     nonparametric = 1L, K_np = K, np_boundaries = boundaries,
     np_dirichlet_alpha = rep(1, K),
-    np_alpha_mean = 0, np_alpha_sd = 5,
-    np_log_sigma_mean = 0, np_log_sigma_sd = 1
+    np_alpha_mean = hazard_prior$alpha[["mean"]],
+    np_alpha_sd = hazard_prior$alpha[["sd"]],
+    np_log_sigma_mean = hazard_prior$log_sigma[["mean"]],
+    np_log_sigma_sd = hazard_prior$log_sigma[["sd"]]
   )
   if (dist_id == 26L) {
     # priors$scale is the Dirichlet concentration on the simplex.

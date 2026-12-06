@@ -302,10 +302,11 @@ test_that("pcd_as_stan_data accepts dist_id 28 with the priors of 27", {
     dist_options = list(K = 4, boundaries = 0:4)
   ))
   expect_identical(result$dist_id, 28L)
-  # Defaults when priors empty: alpha ~ N(0, 5), log_sigma ~ N(0, 1).
+  # Defaults when priors empty, as in fitdistdoublecens():
+  # alpha ~ N(0, 5), log_sigma ~ N(log(0.5), 1).
   expect_identical(result$np_alpha_mean, 0)
   expect_identical(result$np_alpha_sd, 5)
-  expect_identical(result$np_log_sigma_mean, 0)
+  expect_identical(result$np_log_sigma_mean, log(0.5))
   expect_identical(result$np_log_sigma_sd, 1)
 })
 
