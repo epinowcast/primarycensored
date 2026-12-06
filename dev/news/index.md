@@ -12,6 +12,11 @@
   which is copied next to `output_file` when writing to a file. Use
   `cpp = FALSE` for Stan code that compiles on its own. See
   [\#362](https://github.com/epinowcast/primarycensored/issues/362).
+- The Stan function `primarycensored_analytical_lcdf_vectorized()` now
+  takes `primary_id` and `primary_params` as its last two arguments.
+  Stan models that include the function files one by one need
+  `#include primarycensored_exptilt.stan`. See
+  [\#367](https://github.com/epinowcast/primarycensored/issues/367).
 
 ### New features
 
@@ -34,6 +39,18 @@
   uses the same code. See
   [\#376](https://github.com/epinowcast/primarycensored/issues/376) and
   [\#390](https://github.com/epinowcast/primarycensored/issues/390).
+- Added analytical solutions for an exponentially tilted primary event
+  window
+  ([`dexpgrowth()`](https://primarycensored.epinowcast.org/dev/reference/expgrowth.md))
+  with exponential, gamma, normal, Weibull, generalised gamma and
+  lognormal delays, in R and Stan, following the transform-based
+  approach of Jamieson et al. (in press), see
+  [`?pcens_cdf_exptilt`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf_exptilt.md).
+  In Stan they use C++ versions with closed-form gradients, except for
+  lognormal delays with `r > 0`. See
+  [\#367](https://github.com/epinowcast/primarycensored/issues/367),
+  [\#368](https://github.com/epinowcast/primarycensored/issues/368) and
+  [\#369](https://github.com/epinowcast/primarycensored/issues/369).
 - Stan has uniform primary analytical solutions for exponential, normal,
   beta, chi-square and Pareto delays.
   [`pcens_cdf()`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.md)
@@ -75,6 +92,11 @@
   with one value for each element of `x` or `q`. Since the vector
   settings were added they reused the first value for every row
   ([\#439](https://github.com/epinowcast/primarycensored/issues/439)).
+- The numerical paths of
+  [`pcens_cdf()`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.md)
+  and the Stan functions no longer return 0 or an error for delays that
+  are small relative to the primary window. See
+  [\#367](https://github.com/epinowcast/primarycensored/issues/367).
 - A bug was fixed where Stan gradients for a Weibull delay with a
   uniform primary event were wrong far in the upper tail. Reverse-mode
   `gamma_p()` in Stan drops its gradients there, so `log_weibull_g()`

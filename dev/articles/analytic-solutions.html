@@ -114,6 +114,7 @@
 <li>Explore general partial expectation and its role in solving equation <a href="#eq:unifprim">(3.1)</a>
 </li>
 <li>Provide specific analytic solutions for distributions where the partial expectation can be reduced to an analytic expression</li>
+<li>Derive transform based solutions for the exponentially tilted primary event time with exponential, gamma, normal, Weibull and generalised gamma delays, and with the lognormal delay by quadrature or series</li>
 </ol>
 </div>
 </div>
@@ -528,8 +529,124 @@ Base R has no Pareto distribution, so in R <code><a href="../reference/pcens_cdf
 </div>
 </div>
 <div class="section level2" number="4">
+<h2 id="transform-based-solutions-for-exponentially-tilted-primary-event-times">
+<span class="header-section-number">4</span> Transform based solutions for exponentially tilted primary event times<a class="anchor" aria-label="anchor" href="#transform-based-solutions-for-exponentially-tilted-primary-event-times"></a>
+</h2>
+<p>The uniform solutions above need the CDF and the partial expectation of the delay.
+Following Jamieson et al.<span class="citation"><sup>[<a href="#ref-TransformInPress">4</a>]</sup></span>, for an exponentially tilted primary event time both are special cases of the truncated exponential-moment transform of the delay density,</p>
+<p><span class="math display">\[
+T_f(\xi; \tau) = \int_{-\infty}^{\tau} e^{\xi u} f_T(u) ~du,
+\]</span></p>
+<p>where the lower limit is 0 for delays on the non-negative reals.
+The CDF is <span class="math inline">\(F_T(\tau) = T_f(0; \tau)\)</span>.
+A new delay distribution is supported by adding a transform (<code><a href="../reference/pcens_tilt.html">.pcens_tilt_transform()</a></code> in R and <code>log_tilt_transform_pair()</code> in Stan).</p>
+<p>With the density <span class="math inline">\(f_P(z) = r e^{r z} / (e^{r w_P} - 1)\)</span> on <span class="math inline">\([0, w_P]\)</span> of the primary event time, which is the <code><a href="../reference/expgrowth.html">dexpgrowth()</a></code> distribution, write <span class="math inline">\(q = d - w_P\)</span> and <span class="math inline">\(J(x) = T_f(-r; x)\)</span>.
+Changing variables and integrating by parts as for the uniform case gives</p>
+<p><span class="math display" id="eq:exptilt">\[
+F_{S_+}(d) = F_T(q) + \frac{e^{r d} \{J(d) - J(q)\} - \{F_T(d) - F_T(q)\}}{e^{r w_P} - 1},
+\tag{4.1}
+\]</span></p>
+<p>with <span class="math inline">\(F_T(x) = J(x) = 0\)</span> for <span class="math inline">\(x \leq 0\)</span> for delays on the non-negative reals.
+Every term depends on <span class="math inline">\(d\)</span> or on <span class="math inline">\(q\)</span> alone, so <code>primarycensored_analytical_lcdf_vectorized()</code> computes the terms once per integer delay and uses them for the two windows that share the endpoint.</p>
+<div class="section level3" number="4.1">
+<h3 id="closed-form-transforms">
+<span class="header-section-number">4.1</span> Closed form transforms<a class="anchor" aria-label="anchor" href="#closed-form-transforms"></a>
+</h3>
+<p>For <span class="math inline">\(\xi = -r\)</span> the closed form transforms are as follows.</p>
+<ul>
+<li>Exponential with rate <span class="math inline">\(\lambda\)</span>: <span class="math inline">\(T_f(\xi; \tau) = \frac{\lambda}{\lambda - \xi}\{1 - e^{-(\lambda - \xi)\tau}\}\)</span>.</li>
+<li>Gamma with shape <span class="math inline">\(\alpha\)</span> and rate <span class="math inline">\(\lambda\)</span>: <span class="math inline">\(T_f(\xi; \tau) = \left(\frac{\lambda}{\lambda - \xi}\right)^{\alpha} P(\alpha, (\lambda - \xi)\tau)\)</span> where <span class="math inline">\(P\)</span> is the regularised lower incomplete gamma function.</li>
+<li>Normal with mean <span class="math inline">\(\mu\)</span> and standard deviation <span class="math inline">\(\sigma\)</span>: <span class="math inline">\(T_f(\xi; \tau) = e^{\xi\mu + \xi^2\sigma^2/2}\,\Phi\left(\frac{\tau - \mu - \xi\sigma^2}{\sigma}\right)\)</span>, with no lower limit at 0.
+As the delay has support on the reals, the terms at <span class="math inline">\(q &lt; 0\)</span> are not zero and the solution also holds for <span class="math inline">\(d &lt; 0\)</span>.</li>
+</ul>
+<p>Differences between the two endpoints are taken from the lower or the upper tail transforms, whichever has the smaller ratio of the subtracted term to the first.
+All terms are evaluated on the log scale.</p>
+</div>
+<div class="section level3" number="4.2">
+<h3 id="incomplete-gamma-series-transforms">
+<span class="header-section-number">4.2</span> Incomplete gamma series transforms<a class="anchor" aria-label="anchor" href="#incomplete-gamma-series-transforms"></a>
+</h3>
+<p>The Weibull and the generalised gamma are in the Stacy family, with CDF <span class="math inline">\(F_T(x) = P(k, (x / \theta)^a)\)</span> for the <code>shape</code> <span class="math inline">\(a\)</span>, <code>scale</code> <span class="math inline">\(\theta\)</span> and <span class="math inline">\(k\)</span> of <code><a href="https://chjackson.github.io/flexsurv/reference/GenGamma.orig.html" class="external-link">flexsurv::pgengamma.orig()</a></code>, where <span class="math inline">\(k = 1\)</span> is the Weibull.
+Expanding <span class="math inline">\(e^{\xi u}\)</span> and integrating term by term gives</p>
+<p><span class="math display">\[
+T_f(\xi; \tau) = \sum_{n = 0}^{\infty} \frac{(\xi \theta)^n}{n!} \frac{\Gamma(k + n / a)}{\Gamma(k)} P\left(k + n / a, (\tau / \theta)^a\right).
+\]</span></p>
+<p>For <span class="math inline">\(\xi &lt; 0\)</span> the terms alternate in sign and cancel.
+The sum of their absolute values is <span class="math inline">\(T_f(|\xi|; \tau)\)</span>, and the series is used where this is less than <span class="math inline">\(10^5\)</span> times the sum.
+The series has no upper tail form, so differences between endpoints come from the lower transform and lose about <span class="math inline">\(10^{-16}\)</span> times the size of the terms over <span class="math inline">\(e^{r w_P} - 1\)</span>.
+In R the numerical path is used where that size is more than <span class="math inline">\(10^5\)</span> times the smaller of the CDF and its survival function, which is in the upper tail.
+In Stan the ODE is used where the size is more than <span class="math inline">\(10^5\)</span>, as the ODE has a larger absolute error below that.
+In the vectorised Stan PMF the ODE values are shifted by their difference from the series value at the delay before the switch, so the PMF across the switch is a difference of ODE values.
+The numerical path is also used where the terms cancel too much, and where <span class="math inline">\(|\xi| \tau \geq 400\)</span>.</p>
+</div>
+<div class="section level3" number="4.3">
+<h3 id="lognormal-delay-by-quadrature-or-series">
+<span class="header-section-number">4.3</span> Lognormal delay by quadrature or series<a class="anchor" aria-label="anchor" href="#lognormal-delay-by-quadrature-or-series"></a>
+</h3>
+<p>The lognormal has no closed form transform.
+With <span class="math inline">\(u = e^{\mu + \sigma z}\)</span> and <span class="math inline">\(z_\tau = (\log \tau - \mu) / \sigma\)</span>,</p>
+<p><span class="math display">\[
+T_f(\xi; \tau) = \int_{-\infty}^{z_\tau} e^{\xi e^{\mu + \sigma z}} \phi(z) ~dz,
+\]</span></p>
+<p>where <span class="math inline">\(\phi\)</span> is the standard normal density.
+The method depends on the sign of <span class="math inline">\(\xi = -r\)</span>.</p>
+<ul>
+<li>For <span class="math inline">\(r &gt; 0\)</span>, <span class="math inline">\(\xi &lt; 0\)</span>, the log of the integrand <span class="math inline">\(\ell(z) = -r e^{\mu + \sigma z} - z^2 / 2\)</span> is concave with one mode, <span class="math inline">\(z_0 = -W_0(r \sigma^2 e^\mu) / \sigma\)</span>, where <span class="math inline">\(W_0\)</span> is the principal branch of the Lambert W function.
+The integrand is below <span class="math inline">\(e^{-40}\)</span> of its peak beyond limits set from the curvature and the decay of the tilt.
+The total is integrated by two 32 point Gauss-Legendre panels that meet at the mode, once for all the points of a call.
+For a point left of the mode the lower transform is one panel that ends at the point.
+For a point right of the mode the upper transform is one panel that starts at the point.
+The other transform is the difference from the total, which is at least the mass on the other side of the mode, so it does not cancel.
+Each panel is split into <code>ceiling(sigma / 1.8)</code> equal panels for a larger <span class="math inline">\(\sigma\)</span>, which keeps the CDF accurate to about <span class="math inline">\(10^{-9}\)</span> to <span class="math inline">\(\sigma = 15\)</span>.</li>
+<li>For <span class="math inline">\(r &lt; 0\)</span>, <span class="math inline">\(\xi &gt; 0\)</span>, the transform is the series <span class="math inline">\(\sum_{k \geq 0} \xi^k m_k(\tau) / k!\)</span> in the partial moments <span class="math inline">\(m_k(\tau) = \int_0^\tau u^k f_T(u)~du = e^{k\mu + k^2\sigma^2/2}\,\Phi(z_\tau - k\sigma)\)</span>.
+All terms are positive, so the sum does not cancel.
+Past <span class="math inline">\(k = \xi \tau\)</span> the terms fall by at least a factor <span class="math inline">\(\xi \tau / (k + 1)\)</span>, so about <span class="math inline">\(\xi \tau + 9 \sqrt{\xi \tau} + 30\)</span> terms are needed.
+The total diverges, so there is no upper transform.</li>
+</ul>
+<p>The moments <span class="math inline">\(G_1\)</span>, <span class="math inline">\(G_2\)</span> and <span class="math inline">\(G_3\)</span> of the small tilt forms come from <span class="math inline">\(m_0\)</span> to <span class="math inline">\(m_3\)</span>.</p>
+</div>
+<div class="section level3" number="4.4">
+<h3 id="admissibility">
+<span class="header-section-number">4.4</span> Admissibility<a class="anchor" aria-label="anchor" href="#admissibility"></a>
+</h3>
+<p>The exponential and gamma forms need <span class="math inline">\(\lambda - \xi = \lambda + r &gt; 0\)</span> for the tilted delay distribution to exist.
+Where <span class="math inline">\(\lambda + r \leq 0\)</span> the methods use the numerical path, <code><a href="../reference/pcens_cdf.default.html">pcens_cdf.default()</a></code> in R and the ODE in Stan.
+In Stan <code>check_for_analytical_params()</code> makes the choice from the parameters.
+The normal form and the series for the Weibull and the generalised gamma have no restriction.
+The lognormal needs that <span class="math inline">\(r \sigma^2 e^\mu\)</span> is finite.
+For <span class="math inline">\(r &lt; 0\)</span> the series needs about <span class="math inline">\(\xi d + 9 \sqrt{\xi d} + 30\)</span> terms at a delay <span class="math inline">\(d\)</span>, so the numerical path is used past <span class="math inline">\(|r| d\)</span> of 200 in R and 60 in Stan, where it is faster.
+In Stan <code>check_for_analytical_delay()</code> makes this choice at each delay.
+The exception is a window that is wide in tilt terms, <span class="math inline">\(|r| w_P &gt; 2\)</span>, where the numerical path is less accurate in the lower tail.
+The series is kept there up to 20000 terms, which is <span class="math inline">\(|r| d\)</span> up to about 18700.
+For fewer than 10 quantiles in R the numerical method is used only where <span class="math inline">\(|r| w_P \leq 1\)</span>, where its error is about <span class="math inline">\(10^{-6}\)</span>.</p>
+</div>
+<div class="section level3" number="4.5">
+<h3 id="tilts-close-to-zero">
+<span class="header-section-number">4.5</span> Tilts close to zero<a class="anchor" aria-label="anchor" href="#tilts-close-to-zero"></a>
+</h3>
+<p>Equation <a href="#eq:exptilt">(4.1)</a> cancels as <span class="math inline">\(r \to 0\)</span>, and for a gamma delay loses precision in proportion to the shape.
+Two forms replace it, with <span class="math inline">\(G_k(t) = \int (t - u)^k f_T(u)~du\)</span> over the support up to <span class="math inline">\(t\)</span>.</p>
+<p>For <span class="math inline">\(|r| w_P &lt; 10^{-2}\)</span>, or <span class="math inline">\(10^{-3}\)</span> for delays on the reals, and <span class="math inline">\(|r| (|d| + w_P) &lt; 0.1\)</span>, expanding the window density in <span class="math inline">\(r\)</span> gives the uniform solution and its corrections to second order,</p>
+<p><span class="math display">\[
+\begin{aligned}
+F_{S_+}(d) = {} &amp; \frac{G_1(d) - G_1(q)}{w_P} + r \frac{G_2(d) - w_P G_1(d) - G_2(q) - w_P G_1(q)}{2 w_P} \\
+&amp; + r^2 \frac{2 \{G_3(d) - G_3(q)\} - 3 w_P \{G_2(d) + G_2(q)\} + w_P^2 \{G_1(d) - G_1(q)\}}{12 w_P} + O\big((r w_P)^3\big).
+\end{aligned}
+\]</span></p>
+<p>For a delay on the non-negative reals with <span class="math inline">\(d &lt; w_P\)</span>, where the terms at <span class="math inline">\(q\)</span> are zero, and <span class="math inline">\(|r| d &lt; 5 \times 10^{-3}\)</span>, the direct form cancels as <span class="math inline">\(d \to 0\)</span> and</p>
+<p><span class="math display">\[
+F_{S_+}(d) = \frac{r \{G_1(d) + r G_2(d) / 2 + r^2 G_3(d) / 6\}}{e^{r w_P} - 1} + O\big((r d)^3\big)
+\]</span></p>
+<p>is used instead.
+The relative truncation errors are below <span class="math inline">\((|r| w_P)^3 / 160\)</span> and <span class="math inline">\((|r| d)^3 / 24\)</span>, so both are below <span class="math inline">\(10^{-8}\)</span> at these limits.</p>
+<p>The first form subtracts terms of the size of <span class="math inline">\(|d| + w_P\)</span>, so it has a rounding error of about <span class="math inline">\(10^{-14} (|d| + w_P) / w_P \{1 + |r| (|d| + w_P)\}\)</span>.
+Equation <a href="#eq:exptilt">(4.1)</a> has a rounding error of about <span class="math inline">\(10^{-15} / (|r| w_P)\)</span> at any distance from the origin.
+The first form has the smaller error while <span class="math inline">\(|r| (|d| + w_P)\)</span> is below about 0.1, so equation <a href="#eq:exptilt">(4.1)</a> is used beyond that.</p>
+</div>
+</div>
+<div class="section level2" number="5">
 <h2 id="learning-more">
-<span class="header-section-number">4</span> Learning more<a class="anchor" aria-label="anchor" href="#learning-more"></a>
+<span class="header-section-number">5</span> Learning more<a class="anchor" aria-label="anchor" href="#learning-more"></a>
 </h2>
 <ul>
 <li>For more mathematical background on the analytic solutions see the <code><a href="../articles/why-it-works.html">vignette("why-it-works")</a></code>.</li>
@@ -553,6 +670,11 @@ Base R has no Pareto distribution, so in R <code><a href="../reference/pcens_cdf
 <div class="csl-left-margin">3. </div>
 <div class="csl-right-inline">Stacy, E. W. (1962). A generalization of the gamma distribution. <em>Ann. Math. Stat.</em>, <em>33</em>(3), 1187–1192. <a href="https://doi.org/10.1214/aoms/1177704481" class="external-link">https://doi.org/10.1214/aoms/1177704481</a>
 </div>
+</div>
+<div id="ref-TransformInPress" class="csl-entry">
+<div class="csl-left-margin">4. </div>
+<div class="csl-right-inline">
+<span class="nocase">Jamieson, N. et al.</span> (2026). <em>A transform-based marginalisation approach for non-uniform primary-censored epidemiological delays</em> [Unpublished manuscript].</div>
 </div>
 </div>
 </div>

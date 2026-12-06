@@ -82,6 +82,7 @@ if (!is.null(cmdstanr::cmdstan_version(error_on_NA = FALSE))) {
 #>   #include primarycensored.stan
 #>   #include primarycensored_ode.stan
 #>   #include primarycensored_analytical_cdf.stan
+#>   #include primarycensored_exptilt.stan
 #>   #include expgrowth.stan
 #> 
 #>   real partial_sum(array[] int groups, int start, int end,
