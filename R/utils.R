@@ -539,7 +539,7 @@ pcd_dist_name <- function(name, type = c("delay", "primary")) {
 #' Log-scale arithmetic helpers
 #'
 #' Vectorised. `.log_diff_exp()` gives `-Inf` rather than `NaN` for a zero or
-#' negative difference.
+#' negative difference, and `NA` where either input is missing.
 #'
 #' @param a,b,x Numeric vectors on the log scale.
 #'
@@ -549,7 +549,7 @@ pcd_dist_name <- function(name, type = c("delay", "primary")) {
 #'
 #' @keywords internal
 .log1m_exp <- function(x) {
-  near_zero <- x > -log(2)
+  near_zero <- !is.na(x) & x > -log(2)
   if (!any(near_zero)) {
     return(log1p(-exp(x)))
   }
@@ -567,6 +567,7 @@ pcd_dist_name <- function(name, type = c("delay", "primary")) {
   a <- rep_len(a, n)
   b <- rep_len(b, n)
   out <- rep(-Inf, n)
+  out[is.na(a) | is.na(b)] <- NA_real_
   ok <- !is.na(a) & !is.na(b) & a > b
   out[ok] <- a[ok] + .log1m_exp(b[ok] - a[ok])
   out
