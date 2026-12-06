@@ -7,9 +7,9 @@
 pcd_stan_compile_args(code = NULL, backend = c("cmdstanr", "rstan"))
 }
 \arguments{
-\item{code}{Character vector of Stan code, or \code{NULL}. When given, empty
-arguments are returned unless the code declares one of the C++
-functions without a body.}
+\item{code}{Character vector of Stan code, or \code{NULL} for code that declares
+the functions without a body. If given, arguments are returned only when
+the code uses one of the C++ functions; otherwise they are empty.}
 
 \item{backend}{Character string, the backend that compiles the model:
 "cmdstanr" or "rstan".}
@@ -25,17 +25,19 @@ the model compiles, for example with \code{withr::local_envvar()}.
 }
 }
 \description{
-Gives what rstan or cmdstanr need to compile Stan code that declares the
-functions that have a C++ version (see the \code{cpp} argument of
-\code{\link[=pcd_load_stan_functions]{pcd_load_stan_functions()}}). Packages that build their own models, for
-example with brms, can pass \code{stan_model_args} on and set \code{env} while the
-model compiles.
+Gives what rstan or cmdstanr need to compile Stan code that uses the
+functions that have a C++ version (see \code{\link[=pcd_stan_header]{pcd_stan_header()}}), for packages
+that build their own models, for example with brms.
 }
 \details{
-For cmdstanr the header from \code{\link[=pcd_stan_header]{pcd_stan_header()}} is passed as
-\code{user_header}. rstan places its \code{includes} inside the model's namespace,
-where the header cannot go, so the header is instead included through
-\code{PKG_CXXFLAGS} and \code{allow_undefined} is set.
+cmdstanr gets the header whether the code declares these functions without
+a body (\code{pcd_load_stan_functions(cpp = TRUE)}) or keeps the Stan bodies
+(\code{cpp = FALSE}). With the bodies the header's versions are used, and
+\code{brms::expose_functions()} and cmdstanr's model methods still work.
+rstan places its \code{includes} inside the model's namespace, where the header
+cannot go, so for declared functions the header is included through
+\code{PKG_CXXFLAGS}. rstan finds the header ambiguous with the Stan bodies, so
+code with the bodies gets nothing on rstan.
 }
 \examples{
 pcd_stan_compile_args(backend = "cmdstanr")

@@ -10,6 +10,7 @@
 ## New features
 
 - `pcd_stan_compile_args()` gives the arguments rstan or cmdstanr need to compile Stan code that uses the C++ functions, for packages that build their own models, for example with brms.
+  See #451.
 - `dprimarycensored()` and `pprimarycensored()` accept vectors for `pwindow`, `L` and `D`, as `dprimarycensored()` already did for `swindow`.
   Each must have length 1 or the length of `x` or `q`.
   The CDF is evaluated once per unique point for each `pwindow`, so data with mixed settings need only one call.
