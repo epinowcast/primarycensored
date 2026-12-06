@@ -736,6 +736,58 @@ primarycensored_tilt_pair(const T_t& t, const int& dist_id, const T_xi& xi,
   }
 }
 
+// Non-template overloads win over the templates stanc generates for the
+// Stan bodies, which rstan otherwise finds ambiguous with the one above.
+// One for each mix of var and double arguments with at least one var.
+inline Eigen::Matrix<stan::math::var, -1, 1> primarycensored_tilt_pair(
+    const stan::math::var& t, const int& dist_id, const double& xi,
+    const std::vector<double>& params, std::ostream* pstream__) {
+  return primarycensored_tilt_pair<stan::math::var, double, double>(
+      t, dist_id, xi, params, pstream__);
+}
+
+inline Eigen::Matrix<stan::math::var, -1, 1> primarycensored_tilt_pair(
+    const double& t, const int& dist_id, const stan::math::var& xi,
+    const std::vector<double>& params, std::ostream* pstream__) {
+  return primarycensored_tilt_pair<double, stan::math::var, double>(
+      t, dist_id, xi, params, pstream__);
+}
+
+inline Eigen::Matrix<stan::math::var, -1, 1> primarycensored_tilt_pair(
+    const double& t, const int& dist_id, const double& xi,
+    const std::vector<stan::math::var>& params, std::ostream* pstream__) {
+  return primarycensored_tilt_pair<double, double, stan::math::var>(
+      t, dist_id, xi, params, pstream__);
+}
+
+inline Eigen::Matrix<stan::math::var, -1, 1> primarycensored_tilt_pair(
+    const stan::math::var& t, const int& dist_id, const stan::math::var& xi,
+    const std::vector<double>& params, std::ostream* pstream__) {
+  return primarycensored_tilt_pair<stan::math::var, stan::math::var, double>(
+      t, dist_id, xi, params, pstream__);
+}
+
+inline Eigen::Matrix<stan::math::var, -1, 1> primarycensored_tilt_pair(
+    const stan::math::var& t, const int& dist_id, const double& xi,
+    const std::vector<stan::math::var>& params, std::ostream* pstream__) {
+  return primarycensored_tilt_pair<stan::math::var, double, stan::math::var>(
+      t, dist_id, xi, params, pstream__);
+}
+
+inline Eigen::Matrix<stan::math::var, -1, 1> primarycensored_tilt_pair(
+    const double& t, const int& dist_id, const stan::math::var& xi,
+    const std::vector<stan::math::var>& params, std::ostream* pstream__) {
+  return primarycensored_tilt_pair<double, stan::math::var, stan::math::var>(
+      t, dist_id, xi, params, pstream__);
+}
+
+inline Eigen::Matrix<stan::math::var, -1, 1> primarycensored_tilt_pair(
+    const stan::math::var& t, const int& dist_id, const stan::math::var& xi,
+    const std::vector<stan::math::var>& params, std::ostream* pstream__) {
+  return primarycensored_tilt_pair<stan::math::var, stan::math::var, stan::math::var>(
+      t, dist_id, xi, params, pstream__);
+}
+
 }  // namespace primarycensored
 
 namespace stan {
