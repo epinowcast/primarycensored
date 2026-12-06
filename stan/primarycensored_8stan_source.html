@@ -504,6 +504,48 @@ $(function(){ initResizable(false); });
 <div class="line"><a id="l00657" name="l00657"></a><span class="lineno">  657</span>  );</div>
 <div class="line"><a id="l00658" name="l00658"></a><span class="lineno">  658</span>}</div>
 </div>
+<div class="line"><a id="l00659" name="l00659"></a><span class="lineno">  659</span> </div>
+<div class="foldopen" id="foldopen00703" data-start="{" data-end="}">
+<div class="line"><a id="l00703" name="l00703"></a><span class="lineno"><a class="line" href="group__primary__censored__vectorized.html#ga32896c0db5b991b56e15c8d204f0763d">  703</a></span>real <a class="code hl_function" href="group__primary__censored__single.html#ga9dd889406826dfe58ea658440784c9a7">primarycensored_lpmf</a>(data array[] <span class="keywordtype">int</span> n, data array[] real points,</div>
+<div class="line"><a id="l00704" name="l00704"></a><span class="lineno">  704</span>                          data array[] <span class="keywordtype">int</span> lower_index,</div>
+<div class="line"><a id="l00705" name="l00705"></a><span class="lineno">  705</span>                          data array[] <span class="keywordtype">int</span> upper_index, data <span class="keywordtype">int</span> dist_id,</div>
+<div class="line"><a id="l00706" name="l00706"></a><span class="lineno">  706</span>                          array[] real params, data real pwindow,</div>
+<div class="line"><a id="l00707" name="l00707"></a><span class="lineno">  707</span>                          data real L, data real D, data <span class="keywordtype">int</span> primary_id,</div>
+<div class="line"><a id="l00708" name="l00708"></a><span class="lineno">  708</span>                          array[] real primary_params) {</div>
+<div class="line"><a id="l00709" name="l00709"></a><span class="lineno">  709</span>  <span class="keywordtype">int</span> n_points = size(points);</div>
+<div class="line"><a id="l00710" name="l00710"></a><span class="lineno">  710</span>  <span class="keywordflow">if</span> (n_points == 0) {</div>
+<div class="line"><a id="l00711" name="l00711"></a><span class="lineno">  711</span>    <span class="keywordflow">return</span> 0;</div>
+<div class="line"><a id="l00712" name="l00712"></a><span class="lineno">  712</span>  }</div>
+<div class="line"><a id="l00713" name="l00713"></a><span class="lineno">  713</span>  <span class="keywordflow">if</span> (points[1] &lt; L || points[n_points] &gt; D) {</div>
+<div class="line"><a id="l00714" name="l00714"></a><span class="lineno">  714</span>    reject(<span class="stringliteral">&quot;Points must be within [L, D]. They span &quot;</span>, points[1], <span class="stringliteral">&quot; to &quot;</span>,</div>
+<div class="line"><a id="l00715" name="l00715"></a><span class="lineno">  715</span>           points[n_points], <span class="stringliteral">&quot; and [L, D] is [&quot;</span>, L, <span class="stringliteral">&quot;, &quot;</span>, D, <span class="stringliteral">&quot;].&quot;</span>);</div>
+<div class="line"><a id="l00716" name="l00716"></a><span class="lineno">  716</span>  }</div>
+<div class="line"><a id="l00717" name="l00717"></a><span class="lineno">  717</span>  vector[n_points] log_cdfs;</div>
+<div class="line"><a id="l00718" name="l00718"></a><span class="lineno">  718</span>  <span class="keywordflow">for</span> (k in 1:n_points) {</div>
+<div class="line"><a id="l00719" name="l00719"></a><span class="lineno">  719</span>    log_cdfs[k] = <a class="code hl_function" href="group__primary__censored__single.html#ga9e88f6f30a8f32d8e4771826bf72e463">primarycensored_lcdf</a>(</div>
+<div class="line"><a id="l00720" name="l00720"></a><span class="lineno">  720</span>      points[k] | dist_id, params, pwindow,</div>
+<div class="line"><a id="l00721" name="l00721"></a><span class="lineno">  721</span>      <a class="code hl_function" href="group__delay__log__cdfs.html#gac677200fa47a95f644537be481450960">dist_has_positive_support</a>(dist_id) ? 0.0 : negative_infinity(),</div>
+<div class="line"><a id="l00722" name="l00722"></a><span class="lineno">  722</span>      positive_infinity(), primary_id, primary_params</div>
+<div class="line"><a id="l00723" name="l00723"></a><span class="lineno">  723</span>    );</div>
+<div class="line"><a id="l00724" name="l00724"></a><span class="lineno">  724</span>  }</div>
+<div class="line"><a id="l00725" name="l00725"></a><span class="lineno">  725</span>  real lp = 0;</div>
+<div class="line"><a id="l00726" name="l00726"></a><span class="lineno">  726</span>  <span class="keywordflow">for</span> (j in 1:size(n)) {</div>
+<div class="line"><a id="l00727" name="l00727"></a><span class="lineno">  727</span>    lp += n[j] * <a class="code hl_function" href="primarycensored_8stan.html#ae1d86b1a736b37951f85209433da14a3">primarycensored_log_cdf_diff</a>(</div>
+<div class="line"><a id="l00728" name="l00728"></a><span class="lineno">  728</span>      log_cdfs[upper_index[j]], log_cdfs[lower_index[j]]</div>
+<div class="line"><a id="l00729" name="l00729"></a><span class="lineno">  729</span>    );</div>
+<div class="line"><a id="l00730" name="l00730"></a><span class="lineno">  730</span>  }</div>
+<div class="line"><a id="l00731" name="l00731"></a><span class="lineno">  731</span>  <span class="comment">// Skip the normalization when F(L) = 0 makes it a no-op, as in the</span></div>
+<div class="line"><a id="l00732" name="l00732"></a><span class="lineno">  732</span>  <span class="comment">// per-delay overload</span></div>
+<div class="line"><a id="l00733" name="l00733"></a><span class="lineno">  733</span>  <span class="keywordflow">if</span> (!is_inf(D) || L &gt; 0 ||</div>
+<div class="line"><a id="l00734" name="l00734"></a><span class="lineno">  734</span>      (!is_inf(L) &amp;&amp; !<a class="code hl_function" href="group__delay__log__cdfs.html#gac677200fa47a95f644537be481450960">dist_has_positive_support</a>(dist_id))) {</div>
+<div class="line"><a id="l00735" name="l00735"></a><span class="lineno">  735</span>    vector[2] bounds = <a class="code hl_function" href="primarycensored_8stan.html#ae87aca017577bc03680c5f0bca4637e6">primarycensored_truncation_bounds</a>(</div>
+<div class="line"><a id="l00736" name="l00736"></a><span class="lineno">  736</span>      L, D, dist_id, params, pwindow, primary_id, primary_params</div>
+<div class="line"><a id="l00737" name="l00737"></a><span class="lineno">  737</span>    );</div>
+<div class="line"><a id="l00738" name="l00738"></a><span class="lineno">  738</span>    lp -= sum(n) * <a class="code hl_function" href="primarycensored_8stan.html#a265a7a4cb9d9f28774aa815d74570f47">primarycensored_log_normalizer</a>(bounds[2], bounds[1], L);</div>
+<div class="line"><a id="l00739" name="l00739"></a><span class="lineno">  739</span>  }</div>
+<div class="line"><a id="l00740" name="l00740"></a><span class="lineno">  740</span>  <span class="keywordflow">return</span> lp;</div>
+<div class="line"><a id="l00741" name="l00741"></a><span class="lineno">  741</span>}</div>
+</div>
 <div class="ttc" id="agroup__analytical__solution__helpers_html_ga33ffd426f455e48192a00c25d4ff6fe2"><div class="ttname"><a href="group__analytical__solution__helpers.html#ga33ffd426f455e48192a00c25d4ff6fe2">check_uniform_terms_params</a></div><div class="ttdeci">int check_uniform_terms_params(int dist_id, array[] real params)</div><div class="ttdef"><b>Definition</b> <a href="primarycensored__analytical__cdf_8stan_source.html#l00053">primarycensored_analytical_cdf.stan:53</a></div></div>
 <div class="ttc" id="agroup__analytical__solution__helpers_html_ga8849f96b10a4044e1e2dfbc40d2e5174"><div class="ttname"><a href="group__analytical__solution__helpers.html#ga8849f96b10a4044e1e2dfbc40d2e5174">check_for_analytical_vectorized</a></div><div class="ttdeci">int check_for_analytical_vectorized(int dist_id, int primary_id, data real pwindow)</div><div class="ttdef"><b>Definition</b> <a href="primarycensored__analytical__cdf_8stan_source.html#l00784">primarycensored_analytical_cdf.stan:784</a></div></div>
 <div class="ttc" id="agroup__analytical__solution__helpers_html_gafbcb39f95f9afcd6128039ece98c070a"><div class="ttname"><a href="group__analytical__solution__helpers.html#gafbcb39f95f9afcd6128039ece98c070a">check_for_analytical</a></div><div class="ttdeci">int check_for_analytical(int dist_id, int primary_id)</div><div class="ttdef"><b>Definition</b> <a href="primarycensored__analytical__cdf_8stan_source.html#l00076">primarycensored_analytical_cdf.stan:76</a></div></div>
