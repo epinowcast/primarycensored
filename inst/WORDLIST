@@ -5,6 +5,7 @@ CmdStanModel
 Codecov
 Cori
 Dirichlet
+EpiNow
 Formals
 Gumbel
 Inf
@@ -28,12 +29,14 @@ athowes
 autodiff
 avehtari
 barbora
+brms
 cdf
 cdot
 cens
 censdata
 cmdstan
 cmdstanr
+cmdstanr's
 disccensunifprim
 discretise
 discretised
@@ -44,6 +47,8 @@ dp
 dpcens
 dprimary
 dprimarycensored
+ds
+dt
 du
 dx
 dy
@@ -135,7 +140,3 @@ vee
 weibull
 weibullpartexp
 zsusswein
-arXiv
-ds
-dt
-EpiNow
