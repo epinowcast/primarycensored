@@ -106,14 +106,9 @@ the model compiles, for example with <code><a href="https://withr.r-lib.org/refe
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The header works whether the code declares these functions without a body
 (<code>pcd_load_stan_functions(cpp = TRUE)</code>) or keeps the Stan bodies
-(<code>cpp = FALSE</code>). With the bodies the header's versions are used for
-parameters, and <code>brms::expose_functions()</code>, cmdstanr's model methods and
-recompiling without the header still work.</p>
-<p>cmdstanr takes the header as <code>user_header</code>. rstan places its <code>includes</code>
-inside the model's namespace, where the header cannot go, so the header is
-included through <code>PKG_CXXFLAGS</code> instead. Set <code>env</code> again when an rstan model
-is recompiled, for example by <code>update(fit, recompile = TRUE)</code> in brms;
-without it, code with the Stan bodies compiles without the header.</p>
+(<code>cpp = FALSE</code>). cmdstanr takes it as <code>user_header</code>. rstan places its
+<code>includes</code> inside the model's namespace, where the header cannot go, so it
+is included through <code>PKG_CXXFLAGS</code> instead.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

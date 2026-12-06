@@ -18,8 +18,10 @@
 - [`pcd_stan_compile_args()`](https://primarycensored.epinowcast.org/dev/reference/pcd_stan_compile_args.md)
   gives the arguments rstan or cmdstanr need to compile Stan code that
   uses the C++ functions, for packages that build their own models, for
-  example with brms. See
-  [\#451](https://github.com/epinowcast/primarycensored/issues/451).
+  example with brms. It works whether the code keeps the Stan bodies of
+  these functions or declares them without a body. See
+  [\#451](https://github.com/epinowcast/primarycensored/issues/451) and
+  [\#454](https://github.com/epinowcast/primarycensored/issues/454).
 - [`dprimarycensored()`](https://primarycensored.epinowcast.org/dev/reference/dprimarycensored.md)
   and
   [`pprimarycensored()`](https://primarycensored.epinowcast.org/dev/reference/pprimarycensored.md)
@@ -61,14 +63,6 @@
 
 ### Bug fixes
 
-- The C++ header compiles with rstan when the Stan code keeps the bodies
-  of `primarycensored_uniform_lcdf()` and
-  `primarycensored_uniform_lcdf_vectorized()`. Overloads for `var`
-  parameters stop rstan finding the header’s versions and the Stan
-  bodies ambiguous, so
-  [`pcd_stan_compile_args()`](https://primarycensored.epinowcast.org/dev/reference/pcd_stan_compile_args.md)
-  now gives rstan the header for such code too. See
-  [\#452](https://github.com/epinowcast/primarycensored/issues/452).
 - [`pcd_as_stan_data()`](https://primarycensored.epinowcast.org/dev/reference/pcd_as_stan_data.md)
   now gives the discrete hazard models the same default prior on
   `log_sigma` as
