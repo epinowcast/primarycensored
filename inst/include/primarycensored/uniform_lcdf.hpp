@@ -957,16 +957,8 @@ inline T primarycensored_uniform_lcdf(const double& d, const int& dist_id,
   return internal::to_stan_scalar(pt, params);
 }
 
-/**
- * Overloads for `var` parameters
- *
- * Stan code that keeps the Stan bodies of these functions defines templates
- * with the same parameters in the model's namespace. The versions here are
- * found through argument-dependent lookup for `var` parameters, and two
- * equally good templates are ambiguous. These non-template overloads are
- * preferred over both, so the C++ versions are used whether or not the Stan
- * bodies are kept.
- */
+// Non-template overloads win over the templates stanc generates for the
+// Stan bodies, which rstan otherwise finds ambiguous with the ones above.
 inline stan::math::var primarycensored_uniform_lcdf(
     const double& d, const int& dist_id,
     const std::vector<stan::math::var>& params, const double& pwindow,
