@@ -14,9 +14,9 @@
 #'
 #' @param t Numeric vector of points.
 #'
-#' @param xi The tilt, a single number or, for `.pcens_tilt_transform()`, a
-#'   vector of the length of `t`. A window with tilt \eqn{\rho} needs
-#'   `xi = -rho`.
+#' @param xi The tilt, a single number or, for `.pcens_tilt_transform()` of
+#'   delays other than the lognormal, a vector of the length of `t`. A window
+#'   with tilt \eqn{\rho} needs `xi = -rho`.
 #'
 #' @param upper Logical. If `TRUE`, the transform over `(t, Inf)` rather than
 #'   up to `t`.

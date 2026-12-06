@@ -40,8 +40,8 @@
 #' It exists for every tilt, and needs \eqn{Q > 0} for
 #' `flexsurv::pgengamma()`.
 #' For \eqn{\rho > 0} its terms alternate in sign and cancel.
-#' Where they cancel badly, or \eqn{\rho q \ge 400}, the numerical method is
-#' used.
+#' Where they cancel badly, or \eqn{|\rho| q \ge 400}, the numerical method
+#' is used.
 #'
 #' The direct form cancels as \eqn{\rho \to 0}.
 #' With \eqn{G_k(t) = \int (t - u)^k f(u) du} up to \eqn{t}, two series in
@@ -61,9 +61,6 @@
 #'   Its relative error is below \eqn{(|\rho| q)^3 / 24}.
 #'
 #' Both errors are below \eqn{10^{-8}} at these limits.
-#'
-#' The CDF agrees with numerical integration to a relative 1e-6 in the
-#' package tests.
 #'
 #' @inherit pcens_cdf return
 #'

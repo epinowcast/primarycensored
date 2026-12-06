@@ -27,9 +27,9 @@
 
 \item{t}{Numeric vector of points.}
 
-\item{xi}{The tilt, a single number or, for \code{.pcens_tilt_transform()}, a
-vector of the length of \code{t}. A window with tilt \eqn{\rho} needs
-\code{xi = -rho}.}
+\item{xi}{The tilt, a single number or, for \code{.pcens_tilt_transform()} of
+delays other than the lognormal, a vector of the length of \code{t}. A window
+with tilt \eqn{\rho} needs \code{xi = -rho}.}
 
 \item{upper}{Logical. If \code{TRUE}, the transform over \verb{(t, Inf)} rather than
 up to \code{t}.}

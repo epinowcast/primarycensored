@@ -17,11 +17,8 @@
   The CDF is evaluated once per unique point for each `pwindow`, so data with mixed settings need only one call.
   `fitdistdoublecens()` uses the same code.
   See #376 and #390.
-- Added analytical solutions for an exponentially tilted primary event window (`dexpgrowth()`), in R and Stan, see `?pcens_cdf_exptilt`.
-  They cover exponential, gamma, normal, Weibull, generalised gamma and lognormal delays.
-  Weibull and generalised gamma use incomplete gamma series, and lognormal uses quadrature for `r > 0` and a series for `r < 0`.
-  The numerical path is used where a closed form loses precision or is slower, so results for these delays can differ at the 1e-5 level.
-  The numerical paths of `pcens_cdf()` and the Stan functions no longer return 0 or an error for delays that are small relative to the primary window.
+- Added analytical solutions for an exponentially tilted primary event window (`dexpgrowth()`) with exponential, gamma, normal, Weibull, generalised gamma and lognormal delays, in R and Stan, see `?pcens_cdf_exptilt`.
+  In Stan they use C++ versions with closed-form gradients, except for lognormal delays with `r > 0`.
   See #367, #368 and #369.
 - Stan has uniform primary analytical solutions for exponential, normal, beta, chi-square and Pareto delays.
   `pcens_cdf()` has them for exponential, normal, chi-square and beta delays.
@@ -36,6 +33,8 @@
 
 - `pcd_as_stan_data()` now gives the discrete hazard models the same default prior on `log_sigma` as `fitdistdoublecens()`, normal with mean `log(0.5)`, in place of mean 0.
 - `dprimarycensored()` and `pprimarycensored()` again take delay and primary distribution parameters given per row, with one value for each element of `x` or `q`. Since the vector settings were added they reused the first value for every row (#439).
+- The numerical paths of `pcens_cdf()` and the Stan functions no longer return 0 or an error for delays that are small relative to the primary window.
+  See #367.
 - A bug was fixed where Stan gradients for a Weibull delay with a uniform primary event were wrong far in the upper tail.
   Reverse-mode `gamma_p()` in Stan drops its gradients there, so `log_weibull_g()` now uses `gamma_lcdf()`, which gives the same values.
   See #364.
@@ -53,8 +52,6 @@
 - The uniform primary log CDFs for lognormal, gamma and Weibull delays have C++ versions with closed-form gradients, used by `primarycensored_lpmf()`, `primarycensored_lcdf()` and `primarycensored_sone_pmf_vectorized()`.
   `pcd_cmdstan_model()` uses them by default, and the new `pcd_stan_header()` gives the header to compile other models with.
   See #362.
-- The tilt transforms behind the exponentially tilted primary (`dexpgrowth()`) solutions for exponential, gamma, normal, Weibull and generalised gamma delays have C++ versions with closed-form gradients in the delay parameters and the growth rate.
-  Lognormal delays use them for the delay CDF and for `r < 0`, and the Stan quadrature for `r > 0`.
 - The analytical `pcens_cdf()` methods for gamma, lognormal, Weibull and generalised gamma delays with a uniform primary are faster.
   They cost less per call and, for 64 or more points on a lattice such as the one used by `dprimarycensored()` and `fitdistdoublecens()`, evaluate the delay terms once per distinct point.
   They also return 1 for `q = Inf`, where they returned `NaN`, and are accurate far in the upper tail and for windows much narrower than the delay.
