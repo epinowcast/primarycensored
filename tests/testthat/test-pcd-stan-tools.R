@@ -363,7 +363,16 @@ test_that("pcd_stan_compile_args gives nothing for code without C++", {
     pcd_stan_compile_args(backend = "cmdstanr")
   )
   expect_identical(
-    pcd_stan_compile_args(strsplit(declared, "\n")[[1]], "cmdstanr"),
+    pcd_stan_compile_args(
+      strsplit(declared, "\n", fixed = TRUE)[[1]], "cmdstanr"
+    ),
     pcd_stan_compile_args(backend = "cmdstanr")
+  )
+  vectorised <- pcd_load_stan_functions(
+    "primarycensored_uniform_lcdf_vectorized"
+  )
+  expect_identical(
+    pcd_stan_compile_args(vectorised, "rstan")$stan_model_args,
+    list(allow_undefined = TRUE)
   )
 })

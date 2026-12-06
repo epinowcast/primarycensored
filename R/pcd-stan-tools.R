@@ -30,6 +30,76 @@ pcd_stan_header <- function() {
   )
 }
 
+#' Compiler arguments for Stan code that uses the C++ functions
+#'
+#' Gives what rstan or cmdstanr need to compile Stan code that declares the
+#' functions that have a C++ version (see the `cpp` argument of
+#' [pcd_load_stan_functions()]). Packages that build their own models, for
+#' example with brms, can pass `stan_model_args` on and set `env` while the
+#' model compiles.
+#'
+#' For cmdstanr the header from [pcd_stan_header()] is passed as
+#' `user_header`. rstan places its `includes` inside the model's namespace,
+#' where the header cannot go, so the header is instead included through
+#' `PKG_CXXFLAGS` and `allow_undefined` is set.
+#'
+#' @param code Character vector of Stan code, or `NULL`. When given, empty
+#'   arguments are returned unless the code declares one of the C++
+#'   functions without a body.
+#'
+#' @param backend Character string, the backend that compiles the model:
+#'   "cmdstanr" or "rstan".
+#'
+#' @return A list with elements:
+#'   - `stan_model_args`: a list of arguments for
+#'     `cmdstanr::cmdstan_model()` or `rstan::stan_model()`, as taken by the
+#'     `stan_model_args` argument of `brms::brm()`.
+#'   - `env`: a named character vector of environment variables to set while
+#'     the model compiles, for example with `withr::local_envvar()`.
+#'
+#' @family stantools
+#'
+#' @export
+#' @examples
+#' pcd_stan_compile_args(backend = "cmdstanr")
+#'
+#' code <- pcd_load_stan_functions("primarycensored_lcdf", cpp = FALSE)
+#' pcd_stan_compile_args(code, backend = "rstan")
+pcd_stan_compile_args <- function(code = NULL,
+                                  backend = c("cmdstanr", "rstan")) {
+  backend <- match.arg(backend)
+  out <- list(stan_model_args = list(), env = character(0))
+  if (!is.null(code) && !.pcd_declares_cpp_functions(code)) {
+    return(out)
+  }
+  header <- pcd_stan_header()
+  if (backend == "cmdstanr") {
+    out$stan_model_args$user_header <- header
+  } else {
+    out$stan_model_args$allow_undefined <- TRUE
+    flags <- paste0("-include \"", header, "\"")
+    out$env <- c(
+      PKG_CXXFLAGS = trimws(paste(Sys.getenv("PKG_CXXFLAGS"), flags))
+    )
+  }
+  out
+}
+
+#' Whether Stan code declares a C++ function without a body
+#'
+#' @param code Character vector of Stan code.
+#'
+#' @return Logical.
+#' @noRd
+.pcd_declares_cpp_functions <- function(code) {
+  code <- paste(code, collapse = "\n")
+  pattern <- paste0(
+    "\\b(real|vector)\\s+(", paste(.pcd_cpp_functions(), collapse = "|"),
+    ")\\s*\\([^(){};]*\\)\\s*;"
+  )
+  grepl(pattern, code, perl = TRUE)
+}
+
 #' Copy the C++ header for the Stan functions
 #'
 #' Copies the header returned by [pcd_stan_header()], and the files it
