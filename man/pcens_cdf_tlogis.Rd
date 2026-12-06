@@ -72,10 +72,6 @@ normal form has no restriction.
 difference of about 1e-8 in general.
 In the far tails the error grows with the cancellation in the integral,
 to about 1e-7 for a scale much larger than the window.
-
-A new delay distribution is supported by methods for the internal tilt
-generics in \code{R/tilt_transform.R} and a \code{pcens_cdf} method for its class
-that calls \code{.pcens_cdf_tlogis()}.
 }
 \examples{
 # Normal delay, for example a difference of event times, with a logistic

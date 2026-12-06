@@ -159,11 +159,11 @@ pcens_cdf.default <- function(
   return(result)
 }
 
-#' Break points for a narrow primary event density
+#' Break points of the numerical method for a narrow primary event density
 #'
-#' For the truncated logistic primary ([dtlogis()]) the mass is within a few
-#' scales of the location, or of the nearest edge of the window. Other
-#' primaries have no break points.
+#' Only the truncated logistic primary ([dtlogis()]), or a wrapper named
+#' `"dtlogis"`, has break points. The truncated Gumbel primary has its own
+#' numerical path.
 #'
 #' @inheritParams pcens_cdf
 #'
@@ -171,15 +171,11 @@ pcens_cdf.default <- function(
 #'
 #' @noRd
 .primary_spike_breaks <- function(object, pwindow) {
-  is_tlogis <- identical(object$dprimary, dtlogis) ||
-    endsWith(class(object)[1L], "_dtlogis")
-  if (!is_tlogis) {
-    return(numeric(0))
+  if (identical(object$dprimary, dtlogis) ||
+    endsWith(class(object)[1L], "_dtlogis")) {
+    return(.tlogis_spike_breaks(object, pwindow))
   }
-  primary <- .tlogis_primary_args(object)
-  centre <- min(max(primary$location, 0), pwindow)
-  breaks <- centre + primary$scale * .tlogis_break_multiples
-  breaks[breaks > 0 & breaks < pwindow]
+  numeric(0)
 }
 
 #' Method for step CDF delay with general primary event distribution

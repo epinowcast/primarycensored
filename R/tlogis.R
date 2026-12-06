@@ -220,10 +220,6 @@ rtlogis <- function(n, min = 0, max = 1, location = 0, scale = 1) {
 attr(dtlogis, "name") <- "dtlogis"
 attr(ptlogis, "name") <- "ptlogis"
 
-# Multiples of the scale from the centre of the density at which the numerical
-# method breaks the integral. The mass beyond 30 scales is below 1e-13.
-.tlogis_break_multiples <- c(-30, -12, -6, -3, -1.5, 0, 1.5, 3, 6, 12, 30)
-
 #' Location and scale of the truncated logistic primary of a pcens object
 #'
 #' @param object A `pcens` object with a truncated logistic primary.

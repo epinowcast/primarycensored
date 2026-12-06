@@ -44,10 +44,6 @@
 #' In the far tails the error grows with the cancellation in the integral,
 #' to about 1e-7 for a scale much larger than the window.
 #'
-#' A new delay distribution is supported by methods for the internal tilt
-#' generics in `R/tilt_transform.R` and a `pcens_cdf` method for its class
-#' that calls `.pcens_cdf_tlogis()`.
-#'
 #' @inherit pcens_cdf return
 #'
 #' @family pcens
@@ -71,6 +67,41 @@
 #' )
 #' pcens_cdf(pgamma_obj, q = c(1, 4, 8), pwindow = 2)
 NULL
+
+# Truncation error of a series relative to the mass of the window. It is two
+# orders below the 1e-8 the CDF is tested to.
+.tlogis_tol <- 1e-10
+
+.tlogis_max_terms <- 64L
+
+# Middle candidate of the three tapers that .tlogis_series_terms() tries,
+# between the plain partial sum and the taper from the first term.
+.tlogis_taper <- 0.35
+
+# The small delay form has an error of about (q / scale)^2 / 6, below 2e-9 at
+# this ratio, where the direct form starts to cancel.
+.tlogis_small <- 1e-4
+
+# The numerical method splits the integral at these multiples of the scale
+# from the centre of the density. The mass beyond 30 scales is below 1e-13.
+.tlogis_break_multiples <- c(-30, -12, -6, -3, -1.5, 0, 1.5, 3, 6, 12, 30)
+
+#' Break points of the numerical method for a truncated logistic primary
+#'
+#' The mass is within a few scales of the location, or of the nearest edge
+#' of the window.
+#'
+#' @inheritParams pcens_cdf
+#'
+#' @return Numeric vector of break points inside `(0, pwindow)`.
+#'
+#' @noRd
+.tlogis_spike_breaks <- function(object, pwindow) {
+  primary <- .tlogis_primary_args(object)
+  centre <- min(max(primary$location, 0), pwindow)
+  breaks <- centre + primary$scale * .tlogis_break_multiples
+  breaks[breaks > 0 & breaks < pwindow]
+}
 
 #' @rdname pcens_cdf_tlogis
 #' @export
@@ -104,19 +135,6 @@ pcens_cdf.pcens_pnorm_dtlogis <- function(
 ) {
   .pcens_cdf_tlogis(object, q, pwindow, use_numeric)
 }
-
-# Target for the truncation error, relative to the mass of the window
-.tlogis_tol <- 1e-10
-
-# Most terms of a series before the numerical method is used
-.tlogis_max_terms <- 64L
-
-# Fraction of the terms of a series kept with weight 1 by the taper
-.tlogis_taper <- 0.35
-
-# Delays on the non-negative reals with q below this multiple of the scale
-# use the small delay form
-.tlogis_small <- 1e-4
 
 #' Number of terms and taper of a series for the truncated logistic window
 #'
@@ -296,6 +314,8 @@ pcens_cdf.pcens_pnorm_dtlogis <- function(
 #'
 #' Shared implementation of the [pcens_cdf_tlogis] methods. It dispatches
 #' on the delay class of `object` through the internal tilt generics.
+#' A new delay is supported by methods for those generics and a `pcens_cdf`
+#' method for its class that calls this function.
 #'
 #' @inheritParams pcens_cdf
 #'
