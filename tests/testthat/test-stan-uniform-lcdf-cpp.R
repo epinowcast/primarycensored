@@ -114,33 +114,35 @@ pmf_settings <- list(
   c(20, 2, 30.5, 1), c(20, 2.5, Inf, 1), c(20, -1.5, 21, 7), c(30, 3, 31, 2)
 )
 
-# Whether L is so far into the upper tail that 1 - F(L) < 1e-4, using
-# 1 - F(L) <= S_T(L - pwindow). The truncation normaliser is then a
-# difference of log CDFs close to 0. It amplifies differences of about
-# 1e-13 in the special functions by 1 / (1 - F(L)), past the gradient
-# tolerance of 1e-8.
+# Whether L is so far into the upper tail that 1 - F(L) < 1e-4, with
+# 1 - F(L) the mean of S_T over [L - pwindow, L]. The truncation
+# normaliser is then a difference of log CDFs close to 0. It amplifies
+# differences of about 1e-13 in the special functions by 1 / (1 - F(L)),
+# past the gradient tolerance of 1e-8.
 far_upper_L <- function(dist_id, params, setting) {
   at <- setting[2] - setting[4]
   if (!is.finite(at) || at <= 0) {
     return(FALSE)
   }
-  surv <- switch(as.character(dist_id),
-    "1" = stats::plnorm(at, params[1], params[2], lower.tail = FALSE),
-    "2" = stats::pgamma(at, params[1], params[2], lower.tail = FALSE),
-    "3" = stats::pweibull(at, params[1], params[2], lower.tail = FALSE),
-    "4" = stats::pexp(at, params[1], lower.tail = FALSE),
-    "5" = stats::pgamma(
-      (at / params[2])^params[1], params[3],
-      lower.tail = FALSE
-    ),
-    "13" = stats::pchisq(at, params[1], lower.tail = FALSE),
-    "16" = stats::pgamma(params[2] / at, params[1]),
-    "18" = stats::pnorm(at, params[1], params[2], lower.tail = FALSE),
-    "19" = stats::pgamma(0.5 / at, params[1] / 2),
-    "21" = min(1, (params[1] / at)^params[2]),
-    "22" = stats::pgamma(params[1] * params[2]^2 / 2 / at, params[1] / 2)
-  )
-  surv < 1e-4
+  surv <- function(at) {
+    switch(as.character(dist_id),
+      "1" = stats::plnorm(at, params[1], params[2], lower.tail = FALSE),
+      "2" = stats::pgamma(at, params[1], params[2], lower.tail = FALSE),
+      "3" = stats::pweibull(at, params[1], params[2], lower.tail = FALSE),
+      "4" = stats::pexp(at, params[1], lower.tail = FALSE),
+      "5" = stats::pgamma(
+        (at / params[2])^params[1], params[3],
+        lower.tail = FALSE
+      ),
+      "13" = stats::pchisq(at, params[1], lower.tail = FALSE),
+      "16" = stats::pgamma(params[2] / at, params[1]),
+      "18" = stats::pnorm(at, params[1], params[2], lower.tail = FALSE),
+      "19" = stats::pgamma(0.5 / at, params[1] / 2),
+      "21" = pmin(1, (params[1] / at)^params[2]),
+      "22" = stats::pgamma(params[1] * params[2]^2 / 2 / at, params[1] / 2)
+    )
+  }
+  stats::integrate(surv, at, setting[2])$value / setting[4] < 1e-4
 }
 
 pmf_data <- function(dist_id, setting, w) {
