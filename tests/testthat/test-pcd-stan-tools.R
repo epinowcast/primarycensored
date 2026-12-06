@@ -336,3 +336,69 @@ test_that("pcd_load_stan_functions keeps one primarycensored_lpmf overload", {
 test_that("pcd_stan_functions lists overloaded functions once", {
   expect_identical(sum(pcd_stan_functions() == "primarycensored_lpmf"), 1L)
 })
+
+test_that("pcd_stan_compile_args gives the header for each backend", {
+  header <- pcd_stan_header()
+  cmdstan <- pcd_stan_compile_args(backend = "cmdstanr")
+  expect_identical(cmdstan$stan_model_args, list(user_header = header))
+  expect_identical(cmdstan$env, character(0))
+  withr::local_envvar(PKG_CXXFLAGS = "-O2")
+  rstan <- pcd_stan_compile_args(backend = "rstan")
+  expect_identical(rstan$stan_model_args, list(allow_undefined = TRUE))
+  expect_identical(
+    rstan$env, c(PKG_CXXFLAGS = paste0("-O2 -include \"", header, "\""))
+  )
+  expect_error(pcd_stan_compile_args(backend = "stan"), "should be one of")
+})
+
+test_that("pcd_stan_compile_args follows how the code uses the C++ functions", {
+  empty <- list(stan_model_args = list(), env = character(0))
+  cmdstan <- pcd_stan_compile_args(backend = "cmdstanr")
+  rstan <- pcd_stan_compile_args(backend = "rstan")
+  none <- pcd_load_stan_functions("expgrowth_pdf")
+  expect_identical(pcd_stan_compile_args(none, "cmdstanr"), empty)
+  expect_identical(pcd_stan_compile_args(none, "rstan"), empty)
+  funcs <- c("primarycensored_uniform_lcdf", "primarycensored_lcdf")
+  # With the Stan bodies, the header's versions take over on cmdstanr, but
+  # rstan finds the two ambiguous
+  bodies <- pcd_load_stan_functions(funcs, dependencies = TRUE, cpp = FALSE)
+  expect_identical(pcd_stan_compile_args(bodies, "cmdstanr"), cmdstan)
+  expect_identical(pcd_stan_compile_args(bodies, "rstan"), empty)
+  declared <- pcd_load_stan_functions(funcs, dependencies = TRUE)
+  expect_identical(pcd_stan_compile_args(declared, "cmdstanr"), cmdstan)
+  expect_identical(pcd_stan_compile_args(declared, "rstan"), rstan)
+  expect_identical(
+    pcd_stan_compile_args(
+      strsplit(declared, "\n", fixed = TRUE)[[1]], "rstan"
+    ),
+    rstan
+  )
+  vectorised <- pcd_load_stan_functions(
+    "primarycensored_uniform_lcdf_vectorized"
+  )
+  expect_identical(pcd_stan_compile_args(vectorised, "rstan"), rstan)
+})
+
+test_that("pcd_stan_compile_args compiles Stan bodies with the header on cmdstanr", { # nolint: line_length_linter.
+  skip_on_cran()
+  skip_if_not_installed("cmdstanr")
+  skip_if(is.null(cmdstanr::cmdstan_version(error_on_NA = FALSE)))
+  functions <- pcd_load_stan_functions(
+    "primarycensored_lpmf", dependencies = TRUE, wrap_in_block = TRUE,
+    cpp = FALSE
+  )
+  code <- paste0(functions, "
+parameters {
+  real mu;
+}
+model {
+  target += primarycensored_lpmf(2 | 1, {mu, 0.5}, 1, 3, 0, 10, 1, {0.0});
+}")
+  path <- cmdstanr::write_stan_file(code, basename = "pcd_compile_args")
+  args <- pcd_stan_compile_args(code, "cmdstanr")
+  model <- suppressMessages(suppressWarnings(do.call(
+    cmdstanr::cmdstan_model,
+    c(list(path, force_recompile = TRUE), args$stan_model_args)
+  )))
+  expect_true(file.exists(model$exe_file()))
+})
