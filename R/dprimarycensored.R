@@ -141,7 +141,8 @@ dprimarycensored <- function(
   )
   pcens_obj <- .build_pcens(
     pdist, dprimary, primary_args, pprimary, list(...),
-    pwindow = pwindow, D = D, check = check
+    pwindow = pwindow, D = D, check = check,
+    n = length(x)
   )
 
   pcens_pmf(

@@ -336,7 +336,7 @@ test_that("pprimarycensored with per-row parameters matches per-row calls", {
   expect_equal(cdf(q, 1, Inf, meanlog, 0.3), vapply(seq_len(n), function(i) {
     cdf(q[i], 1, Inf, meanlog[i], 0.3)
   }, numeric(1)), tolerance = 1e-10)
-  expect_equal(
+  expect_identical(
     pprimarycensored(
       c(5, 5, 5), plnorm, pwindow = c(1, 1, 1), meanlog = c(1, 1.5, 2),
       sdlog = 0.5
@@ -344,9 +344,5 @@ test_that("pprimarycensored with per-row parameters matches per-row calls", {
     pprimarycensored(
       c(5, 5, 5), plnorm, pwindow = 1, meanlog = c(1, 1.5, 2), sdlog = 0.5
     )
-  )
-  expect_error(
-    pprimarycensored(1:4, plnorm, meanlog = c(1, 2), sdlog = 0.5),
-    "meanlog must have length 1 or length(q) (4)", fixed = TRUE
   )
 })

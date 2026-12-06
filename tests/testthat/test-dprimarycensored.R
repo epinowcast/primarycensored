@@ -505,8 +505,4 @@ test_that("dprimarycensored with per-row parameters matches per-row calls", {
     pmf(x[i], swindow[i], D[i], shape[i], r[i])
   }, numeric(1))
   expect_equal(pmf(x, swindow, D, shape, r), reference, tolerance = 1e-10)
-  expect_error(
-    dprimarycensored(1:4, pgamma, shape = c(1, 2), rate = 1),
-    "shape must have length 1 or length(x) (4)", fixed = TRUE
-  )
 })

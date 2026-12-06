@@ -154,7 +154,8 @@ pprimarycensored <- function(
   )
   pcens_obj <- .build_pcens(
     pdist, dprimary, primary_args, pprimary, list(...),
-    pwindow = pwindow, D = D, check = check
+    pwindow = pwindow, D = D, check = check,
+    n = length(q)
   )
 
   .normalise_cdf(pcens_obj, q, pwindow, L, D)
@@ -184,6 +185,7 @@ pprimarycensored <- function(
     return(numeric(0))
   }
   if (all(lengths(list(pwindow, L, D)) == 1L) &&
+        length(unlist(.row_args(object, length(q)))) == 0L &&
         (length(q) < 64L || !anyDuplicated(q))) {
     # Pooling only pays for long inputs with repeated points
     bounds <- c(L, D)
