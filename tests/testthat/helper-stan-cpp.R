@@ -88,9 +88,12 @@ expect_cpp_values_match <- function(models, data, theta, info) {
     info = info
   )
   finite <- is.finite(stan)
+  # The C++ tilt transforms sum their series in a different order from Stan,
+  # and the tilted direct form cancels for small tilts
+  tol <- if (data$primary_id == 2L) 1e-10 else 1e-13
   testthat::expect_equal(
     cpp[finite], stan[finite],
-    tolerance = 1e-13, info = info
+    tolerance = tol, info = info
   )
 }
 
@@ -126,7 +129,9 @@ expect_cpp_gradient_matches <- function(models, data, theta, info,
   }
   stan <- stan_log_prob(models$stan, data, upars)
   cpp <- stan_log_prob(models[[model]], data, upars)
-  testthat::expect_equal(cpp$lp, stan$lp, tolerance = 1e-12, info = info)
+  # As for the values, with the tilt the C++ and Stan sums differ in order
+  lp_tol <- if (data$primary_id == 2L) 1e-10 else 1e-12
+  testthat::expect_equal(cpp$lp, stan$lp, tolerance = lp_tol, info = info)
   testthat::expect_equal(
     cpp$grad, stan$grad,
     tolerance = 1e-8, info = info
