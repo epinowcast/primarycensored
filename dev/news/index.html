@@ -85,7 +85,8 @@
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
-<ul><li>
+<ul><li>The C++ header compiles with rstan when the Stan code keeps the bodies of <code>primarycensored_uniform_lcdf()</code> and <code>primarycensored_uniform_lcdf_vectorized()</code>. Overloads for <code>var</code> parameters stop rstan finding the header’s versions and the Stan bodies ambiguous, so <code><a href="../reference/pcd_stan_compile_args.html">pcd_stan_compile_args()</a></code> now gives rstan the header for such code too. See <a href="https://github.com/epinowcast/primarycensored/issues/452" class="external-link">#452</a>.</li>
+<li>
 <code><a href="../reference/pcd_as_stan_data.html">pcd_as_stan_data()</a></code> now gives the discrete hazard models the same default prior on <code>log_sigma</code> as <code><a href="../reference/fitdistdoublecens.html">fitdistdoublecens()</a></code>, normal with mean <code>log(0.5)</code>, in place of mean 0.</li>
 <li>
 <code><a href="../reference/dprimarycensored.html">dprimarycensored()</a></code> and <code><a href="../reference/pprimarycensored.html">pprimarycensored()</a></code> again take delay and primary distribution parameters given per row, with one value for each element of <code>x</code> or <code>q</code>. Since the vector settings were added they reused the first value for every row (<a href="https://github.com/epinowcast/primarycensored/issues/439" class="external-link">#439</a>).</li>

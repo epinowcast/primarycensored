@@ -15,9 +15,9 @@ pcd_stan_compile_args(code = NULL, backend = c("cmdstanr", "rstan"))
 
 - code:
 
-  Character vector of Stan code, or `NULL` for code that declares the
-  functions without a body. If given, arguments are returned only when
-  the code uses one of the C++ functions; otherwise they are empty.
+  Character vector of Stan code, or `NULL`. If given, arguments are
+  returned only when the code uses one of the C++ functions; otherwise
+  they are empty.
 
 - backend:
 
@@ -39,14 +39,18 @@ A list with elements:
 
 ## Details
 
-cmdstanr gets the header whether the code declares these functions
-without a body (`pcd_load_stan_functions(cpp = TRUE)`) or keeps the Stan
-bodies (`cpp = FALSE`). With the bodies the header's versions are used,
-and `brms::expose_functions()` and cmdstanr's model methods still work.
-rstan places its `includes` inside the model's namespace, where the
-header cannot go, so for declared functions the header is included
-through `PKG_CXXFLAGS`. rstan finds the header ambiguous with the Stan
-bodies, so code with the bodies gets nothing on rstan.
+The header works whether the code declares these functions without a
+body (`pcd_load_stan_functions(cpp = TRUE)`) or keeps the Stan bodies
+(`cpp = FALSE`). With the bodies the header's versions are used for
+parameters, and `brms::expose_functions()`, cmdstanr's model methods and
+recompiling without the header still work.
+
+cmdstanr takes the header as `user_header`. rstan places its `includes`
+inside the model's namespace, where the header cannot go, so the header
+is included through `PKG_CXXFLAGS` instead. Set `env` again when an
+rstan model is recompiled, for example by
+`update(fit, recompile = TRUE)` in brms; without it, code with the Stan
+bodies compiles without the header.
 
 ## See also
 

@@ -61,6 +61,14 @@
 
 ### Bug fixes
 
+- The C++ header compiles with rstan when the Stan code keeps the bodies
+  of `primarycensored_uniform_lcdf()` and
+  `primarycensored_uniform_lcdf_vectorized()`. Overloads for `var`
+  parameters stop rstan finding the header’s versions and the Stan
+  bodies ambiguous, so
+  [`pcd_stan_compile_args()`](https://primarycensored.epinowcast.org/dev/reference/pcd_stan_compile_args.md)
+  now gives rstan the header for such code too. See
+  [\#452](https://github.com/epinowcast/primarycensored/issues/452).
 - [`pcd_as_stan_data()`](https://primarycensored.epinowcast.org/dev/reference/pcd_as_stan_data.md)
   now gives the discrete hazard models the same default prior on
   `log_sigma` as

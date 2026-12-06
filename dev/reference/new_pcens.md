@@ -149,13 +149,13 @@ new_pcens(
 #>     }
 #>     .Call(C_pgamma, q, shape, scale, lower.tail, log.p)
 #> }
-#> <bytecode: 0x5fdac8fe5f98>
+#> <bytecode: 0x5fb28ddda338>
 #> <environment: namespace:stats>
 #> 
 #> $dprimary
 #> function (x, min = 0, max = 1, log = FALSE) 
 #> .Call(C_dunif, x, min, max, log)
-#> <bytecode: 0x5fdac3b460f8>
+#> <bytecode: 0x5fb28a239a70>
 #> <environment: namespace:stats>
 #> 
 #> $primary_args
@@ -177,7 +177,7 @@ new_pcens(
 #> $pprimary
 #> function (q, min = 0, max = 1, lower.tail = TRUE, log.p = FALSE) 
 #> .Call(C_punif, q, min, max, lower.tail, log.p)
-#> <bytecode: 0x5fdac90f0c28>
+#> <bytecode: 0x5fb28e0ed170>
 #> <environment: namespace:stats>
 #> 
 #> $args
