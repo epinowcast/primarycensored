@@ -147,7 +147,8 @@ dtlogis <- function(x, min = 0, max = 1, location = 0, scale = 1,
   .tlogis_check(min, max, location, scale)
   result <- stats::dlogis(x, location, scale, log = TRUE) -
     .tlogis_log_diff(min, max, location, scale)
-  result[x < min | x > max] <- -Inf
+  result[!is.na(x) & (x < min | x > max)] <- -Inf
+  result[is.na(x)] <- NA_real_
   if (log) {
     result
   } else {
@@ -168,6 +169,7 @@ ptlogis <- function(q, min = 0, max = 1, location = 0, scale = 1,
   } else {
     .tlogis_log_diff(inside, max, location, scale) - log_mass
   }
+  result[is.na(q)] <- NA_real_
   if (log.p) {
     result
   } else {
