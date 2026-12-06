@@ -170,9 +170,9 @@ expect_matches_per_row <- function(delays, case) {
   )
   # The likelihood is the log density less its value with all counts 0
   # nolint start: object_usage_linter.
-  log_prob <- stan_log_prob(pcens_test_model, stan_data, init)
+  log_prob <- stan_model_log_prob(pcens_test_model, stan_data, init)
   stan_data$interval_n[] <- 0L
-  prior <- stan_log_prob(pcens_test_model, stan_data, init)
+  prior <- stan_model_log_prob(pcens_test_model, stan_data, init)
   lpmf_params <- if (is.null(case$np_pmf)) {
     case$params
   } else {
