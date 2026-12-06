@@ -46,6 +46,14 @@
   and otherwise use the numerical path. See
   [\#377](https://github.com/epinowcast/primarycensored/issues/377).
 
+### Documentation
+
+- A new vignette,
+  [`vignette("analytical-gradients")`](https://primarycensored.epinowcast.org/dev/articles/analytical-gradients.md),
+  explains with schematics how the C++ versions compute the gradients of
+  the analytical solutions, how they are tested, how much faster they
+  are, and how to use them in your own Stan code.
+
 ### Bug fixes
 
 - [`pcd_as_stan_data()`](https://primarycensored.epinowcast.org/dev/reference/pcd_as_stan_data.md)
@@ -90,6 +98,14 @@
   [`pcd_stan_header()`](https://primarycensored.epinowcast.org/dev/reference/pcd_stan_header.md)
   gives the header to compile other models with. See
   [\#362](https://github.com/epinowcast/primarycensored/issues/362).
+- Exponential, generalised gamma, chi-square, inverse gamma, inverse
+  chi-square, scaled inverse chi-square, normal and Pareto delays with a
+  uniform primary also have C++ versions of their log CDFs. A gradient
+  in
+  [`pcd_cmdstan_model()`](https://primarycensored.epinowcast.org/dev/reference/pcd_cmdstan_model.md)
+  is 1.6 times faster for exponential, normal and Pareto delays and 3.2
+  to 5.7 times faster for the others. See
+  [\#431](https://github.com/epinowcast/primarycensored/issues/431).
 - The analytical
   [`pcens_cdf()`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.md)
   methods for gamma, lognormal, Weibull and generalised gamma delays

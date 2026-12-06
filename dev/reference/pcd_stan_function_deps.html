@@ -36,6 +36,7 @@ in topological order (dependencies before the functions that use them)."><meta p
     <li><h6 class="dropdown-header" data-toc-skip>──── Methodology ────</h6></li>
     <li><a class="dropdown-item" href="../articles/why-it-works.html">Why it works</a></li>
     <li><a class="dropdown-item" href="../articles/analytic-solutions.html">Analytic solutions for censored delay distributions</a></li>
+    <li><a class="dropdown-item" href="../articles/analytical-gradients.html">Analytical gradients for faster model fitting</a></li>
     <li><h6 class="dropdown-header" data-toc-skip>──── Fitting delay distributions ────</h6></li>
     <li><a class="dropdown-item" href="../articles/fitting-dists-with-stan.html">Fitting distributions using primarycensored and cmdstan</a></li>
     <li><a class="dropdown-item" href="../articles/fitting-dists-with-fitdistrplus.html">Fitting distributions using primarycensored and fitdistrplus</a></li>
@@ -144,8 +145,8 @@ them. The requested function itself is included as the last element.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [29] "primarycensored_invgamma_uniform_terms"   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [30] "primarycensored_pareto_uniform_terms"     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [31] "primarycensored_uniform_terms"            </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [32] "primarycensored_uniform_lcdf"             </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [33] "dist_has_positive_support"                </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [32] "dist_has_positive_support"                </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [33] "primarycensored_uniform_lcdf"             </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [34] "primarycensored_analytical_lcdf_raw"      </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [35] "primarycensored_analytical_lcdf"          </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [36] "primarycensored_analytical_cdf"           </span>

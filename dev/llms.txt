@@ -389,6 +389,12 @@ distributions to doubly censored data
 - [Analytic solutions for censored delay
   distributions](https://primarycensored.epinowcast.org/dev/articles/analytic-solutions.md):
 
+- [Analytical gradients for faster model
+  fitting](https://primarycensored.epinowcast.org/dev/articles/analytical-gradients.md):
+
+  How primarycensored computes the gradients of its analytical solutions
+  in closed form, why this makes Stan models faster, and how to use it.
+
 - [Fitting distributions using primarycensored and
   fitdistrplus](https://primarycensored.epinowcast.org/dev/articles/fitting-dists-with-fitdistrplus.md):
 
