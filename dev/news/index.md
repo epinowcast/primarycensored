@@ -15,6 +15,11 @@
 
 ### New features
 
+- [`pcd_stan_compile_args()`](https://primarycensored.epinowcast.org/dev/reference/pcd_stan_compile_args.md)
+  gives the arguments rstan or cmdstanr need to compile Stan code that
+  uses the C++ functions, for packages that build their own models, for
+  example with brms. See
+  [\#451](https://github.com/epinowcast/primarycensored/issues/451).
 - [`dprimarycensored()`](https://primarycensored.epinowcast.org/dev/reference/dprimarycensored.md)
   and
   [`pprimarycensored()`](https://primarycensored.epinowcast.org/dev/reference/pprimarycensored.md)
