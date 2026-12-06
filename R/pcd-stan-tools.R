@@ -36,18 +36,21 @@ pcd_stan_header <- function() {
 #' functions that have a C++ version (see [pcd_stan_header()]), for packages
 #' that build their own models, for example with brms.
 #'
-#' cmdstanr gets the header whether the code declares these functions without
-#' a body (`pcd_load_stan_functions(cpp = TRUE)`) or keeps the Stan bodies
-#' (`cpp = FALSE`). With the bodies the header's versions are used, and
-#' `brms::expose_functions()` and cmdstanr's model methods still work.
-#' rstan places its `includes` inside the model's namespace, where the header
-#' cannot go, so for declared functions the header is included through
-#' `PKG_CXXFLAGS`. rstan finds the header ambiguous with the Stan bodies, so
-#' code with the bodies gets nothing on rstan.
+#' The header works whether the code declares these functions without a body
+#' (`pcd_load_stan_functions(cpp = TRUE)`) or keeps the Stan bodies
+#' (`cpp = FALSE`). With the bodies the header's versions are used for
+#' parameters, and `brms::expose_functions()`, cmdstanr's model methods and
+#' recompiling without the header still work.
 #'
-#' @param code Character vector of Stan code, or `NULL` for code that declares
-#'   the functions without a body. If given, arguments are returned only when
-#'   the code uses one of the C++ functions; otherwise they are empty.
+#' cmdstanr takes the header as `user_header`. rstan places its `includes`
+#' inside the model's namespace, where the header cannot go, so the header is
+#' included through `PKG_CXXFLAGS` instead. Set `env` again when an rstan model
+#' is recompiled, for example by `update(fit, recompile = TRUE)` in brms;
+#' without it, code with the Stan bodies compiles without the header.
+#'
+#' @param code Character vector of Stan code, or `NULL`. If given, arguments
+#'   are returned only when the code uses one of the C++ functions; otherwise
+#'   they are empty.
 #'
 #' @param backend Character string, the backend that compiles the model:
 #'   "cmdstanr" or "rstan".
@@ -71,8 +74,7 @@ pcd_stan_compile_args <- function(code = NULL,
                                   backend = c("cmdstanr", "rstan")) {
   backend <- match.arg(backend)
   out <- list(stan_model_args = list(), env = character(0))
-  declared <- is.null(code) || .pcd_declares_cpp_functions(code)
-  if (!declared && (backend == "rstan" || !.pcd_uses_cpp_functions(code))) {
+  if (!is.null(code) && !.pcd_uses_cpp_functions(code)) {
     return(out)
   }
   header <- pcd_stan_header()
@@ -97,24 +99,6 @@ pcd_stan_compile_args <- function(code = NULL,
 .pcd_uses_cpp_functions <- function(code) {
   funcs <- paste(.pcd_cpp_functions(), collapse = "|")
   any(grepl(paste0("\\b(", funcs, ")\\b"), code, perl = TRUE))
-}
-
-#' Whether Stan code declares a C++ function without a body
-#'
-#' A declaration is a return type, the name and the arguments, then `;`. The
-#' type rules out a call such as `return f(x);`.
-#'
-#' @param code Character vector of Stan code.
-#'
-#' @return Logical.
-#' @noRd
-.pcd_declares_cpp_functions <- function(code) {
-  code <- paste(code, collapse = "\n")
-  funcs <- paste(.pcd_cpp_functions(), collapse = "|")
-  pattern <- paste0(
-    "\\b(?!return\\b)\\w+\\s+(", funcs, ")\\s*\\([^(){};]*\\)\\s*;"
-  )
-  grepl(pattern, code, perl = TRUE)
 }
 
 #' Copy the C++ header for the Stan functions
