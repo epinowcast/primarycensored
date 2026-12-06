@@ -6,8 +6,8 @@
  * functions primarycensored_uniform_lcdf() and
  * primarycensored_uniform_lcdf_vectorized(), for lognormal, gamma, Weibull,
  * exponential, generalised gamma, chi-square, inverse gamma, inverse
- * chi-square, scaled inverse chi-square and Pareto delays with a uniform
- * primary.
+ * chi-square, scaled inverse chi-square, Pareto and normal delays with a
+ * uniform primary.
  *
  * Their Stan bodies, in inst/stan/functions/primarycensored_analytical_cdf.stan
  * of the primarycensored package, are the reference. Values match the Stan
@@ -15,8 +15,9 @@
  *
  * With G(t) = t F_T(t) - M(t) = E[(t - T)^+], where M is the partial
  * expectation, the censored CDF is (G(d) - G(q)) / pwindow with
- * q = max(d - pwindow, 0). Writing T = T(theta, U) for a base variable U
- * gives dG/dtheta = -E[dT/dtheta 1{T < t}], so
+ * q = max(d - pwindow, 0) (d - pwindow for the normal). Writing
+ * T = T(theta, U) for a base variable U gives
+ * dG/dtheta = -E[dT/dtheta 1{T < t}], so
  *   d lcdf / dtheta = (dG/dtheta(d) - dG/dtheta(q)) / (G(d) - G(q)).
  * Below, r = M / (t F_T), L_a = d log P(a, x) / da for the regularised
  * lower incomplete gamma P, and dG/dtheta is given divided by the first Stan
@@ -41,6 +42,8 @@
  * Pareto (y_min, alpha), whose first Stan term is G, L = log(t / y_min):
  *   dG/dy_min = -(t F_T - G) / (y_min G),
  *   dG/dalpha = y_min int_0^L v exp(-(alpha - 1) v) dv / G.
+ * Normal (mu, sigma), whose first Stan term is G, z = (t - mu) / sigma:
+ *   dG/dmu = -Phi(z) / G,  dG/dsigma = phi(z) / G.
  * Each function is one autodiff node.
  *
  * The functions are put in stan::math. For var arguments argument-dependent
@@ -376,6 +379,43 @@ inline Node pareto_node(double t, double y_min, double alpha, bool grad) {
 }
 
 /**
+ * Normal terms at t, as primarycensored_normal_uniform_terms(). The first
+ * term is log G and the second is -inf.
+ *
+ * @param t Delay.
+ * @param mu Mean.
+ * @param sigma Standard deviation.
+ * @param grad Whether to compute dG.
+ * @return The node at t.
+ */
+inline Node normal_node(double t, double mu, double sigma, bool grad) {
+  Node nd;
+  const double z = (t - mu) / sigma;
+  const double log_phi = stan::math::std_normal_lpdf(z);
+  double log_g;
+  if (z < -10) {
+    // z * Phi(z) and phi(z) cancel, so use the asymptotic series
+    const double y = 1 / (z * z);
+    double term = 1;
+    double series = 1;
+    for (int k = 1; k <= 20; ++k) {
+      term *= -(2 * k + 1) * y;
+      series += term;
+    }
+    log_g = log_phi + std::log(y) + std::log(series);
+  } else {
+    log_g = std::log(std::exp(log_phi)
+                     + z * 0.5 * std::erfc(-z / stan::math::SQRT_TWO));
+  }
+  nd.log_tF = std::log(sigma) + log_g;
+  if (grad) {
+    nd.dG[0] = -std::exp(stan::math::std_normal_lcdf(z) - nd.log_tF);
+    nd.dG[1] = std::exp(log_phi - nd.log_tF);
+  }
+  return nd;
+}
+
+/**
  * Generalised gamma terms at t, as primarycensored_gengamma_uniform_terms().
  *
  * @param t Delay, an integer.
@@ -574,6 +614,7 @@ inline std::size_t n_params(int dist_id) {
     case 2:
     case 3:
     case 16:
+    case 18:
     case 21:
     case 22:
       return 2;
@@ -583,6 +624,16 @@ inline std::size_t n_params(int dist_id) {
       return 0;
   }
 }
+
+/**
+ * Whether the delay has support on the positive reals only, as
+ * dist_has_positive_support() in Stan. Otherwise q = d - pwindow is not
+ * clipped at 0.
+ *
+ * @param dist_id Delay distribution.
+ * @return Whether the support is positive.
+ */
+inline bool positive_support(int dist_id) { return dist_id != 18; }
 
 /**
  * Node at t for the given delay distribution.
@@ -610,6 +661,8 @@ inline Node node(int dist_id, double t, const std::vector<double>& p,
       return chi_square_node(t, p[0], grad);
     case 16:
       return invgamma_node(t, p[0], p[1], grad);
+    case 18:
+      return normal_node(t, p[0], p[1], grad);
     case 19:
       return inv_chi_square_node(t, p[0], grad);
     case 21:
@@ -648,7 +701,7 @@ struct Point {
  * primarycensored_uniform_lcdf_from_terms() does in Stan.
  *
  * @param nd Node at d.
- * @param nq Node at q = max(d - pwindow, 0).
+ * @param nq Node at q, see lcdf_at().
  * @param log_w log(pwindow).
  * @param grad Whether to compute the gradient.
  * @return The log CDF at d. Its gradient is 0 where it is -inf or clamped
@@ -678,7 +731,8 @@ inline Point combine(const Node& nd, const Node& nq, double log_w,
 }
 
 /**
- * Log CDF at a single delay d, with q = max(d - pwindow, 0).
+ * Log CDF at a single delay d, with q = max(d - pwindow, 0), or
+ * q = d - pwindow for a delay on the reals.
  *
  * @param dist_id Delay distribution.
  * @param d Delay.
@@ -689,7 +743,8 @@ inline Point combine(const Node& nd, const Node& nq, double log_w,
  */
 inline Point lcdf_at(int dist_id, double d, double pwindow,
                      const std::vector<double>& p, bool grad) {
-  const double q = std::max(d - pwindow, 0.0);
+  const double q = positive_support(dist_id) ? std::max(d - pwindow, 0.0)
+                                             : d - pwindow;
   return combine(node(dist_id, d, p, grad), node(dist_id, q, p, grad),
                  std::log(pwindow), grad);
 }
@@ -717,13 +772,14 @@ inline std::vector<Point> lcdf_at_integers(int start, int n, int dist_id,
     return out;
   }
   const double log_w = std::log(static_cast<double>(pw));
-  const int first = std::max(start - pw, 0);
+  const bool positive = positive_support(dist_id);
+  const int first = positive ? std::max(start - pw, 0) : start - pw;
   std::vector<Node> nodes(n - first + 1);
   for (int t = first; t <= n; ++t) {
     nodes[t - first] = node(dist_id, t, p, grad);
   }
   for (int d = start; d <= n; ++d) {
-    const int q = std::max(d - pw, 0);
+    const int q = positive ? std::max(d - pw, 0) : d - pw;
     out[d - 1] = combine(nodes[d - first], nodes[q - first], log_w, grad);
   }
   return out;

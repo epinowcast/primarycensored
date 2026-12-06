@@ -25,6 +25,9 @@ cpp_cases <- list(
   list(dist_id = 16L, params = list(
     c(3, 10), c(1.5, 2), c(4.3, 12), c(2.5, 0.5), c(40, 200)
   )),
+  list(dist_id = 18L, params = list(
+    c(8, 2), c(3, 0.5), c(-2, 1), c(20, 5), c(0.5, 3), c(40, 1)
+  )),
   list(dist_id = 19L, params = list(5, 2.5, 12)),
   list(dist_id = 21L, params = list(
     c(1, 2), c(0.5, 1), c(2, 3.5), c(0.3, 0.7), c(1.5, 1.02), c(0.9, 2),
@@ -130,6 +133,7 @@ far_upper_L <- function(dist_id, params, setting) {
     ),
     "13" = stats::pchisq(at, params[1], lower.tail = FALSE),
     "16" = stats::pgamma(params[2] / at, params[1]),
+    "18" = stats::pnorm(at, params[1], params[2], lower.tail = FALSE),
     "19" = stats::pgamma(0.5 / at, params[1] / 2),
     "21" = min(1, (params[1] / at)^params[2]),
     "22" = stats::pgamma(params[1] * params[2]^2 / 2 / at, params[1] / 2)

@@ -56,7 +56,8 @@ cpp_probe_code <- function(data_code, out_code) {
     "\n  vector[N] w;\n}\n",
     "parameters {\n  vector[n_params] theta;\n}\n",
     "transformed parameters {\n  array[n_params] real params;\n",
-    "  params[1] = dist_id == 1 ? theta[1] : exp(theta[1]);\n",
+    "  params[1] = dist_id == 1 || dist_id == 18 ? theta[1]",
+    " : exp(theta[1]);\n",
     "  for (i in 2:n_params) params[i] = exp(theta[i]);\n}\n",
     "model {\n  vector[N] out;\n", out_code, "\n",
     "  for (i in 1:N) {\n",
@@ -68,7 +69,7 @@ cpp_probe_code <- function(data_code, out_code) {
 
 # Unconstrained parameters for the probe models.
 cpp_probe_theta <- function(dist_id, params) {
-  if (dist_id == 1L) c(params[1], log(params[2])) else log(params)
+  if (dist_id %in% c(1L, 18L)) c(params[1], log(params[2])) else log(params)
 }
 
 # Expects the C++ and Stan values of `out` to match, including which are
