@@ -336,3 +336,34 @@ test_that("pcd_load_stan_functions keeps one primarycensored_lpmf overload", {
 test_that("pcd_stan_functions lists overloaded functions once", {
   expect_identical(sum(pcd_stan_functions() == "primarycensored_lpmf"), 1L)
 })
+
+test_that("pcd_stan_compile_args gives the header for each backend", {
+  header <- pcd_stan_header()
+  cmdstan <- pcd_stan_compile_args(backend = "cmdstanr")
+  expect_identical(cmdstan$stan_model_args, list(user_header = header))
+  expect_identical(cmdstan$env, character(0))
+  withr::local_envvar(PKG_CXXFLAGS = "-O2")
+  rstan <- pcd_stan_compile_args(backend = "rstan")
+  expect_identical(rstan$stan_model_args, list(allow_undefined = TRUE))
+  expect_identical(
+    rstan$env, c(PKG_CXXFLAGS = paste0("-O2 -include \"", header, "\""))
+  )
+  expect_error(pcd_stan_compile_args(backend = "stan"))
+})
+
+test_that("pcd_stan_compile_args gives nothing for code without C++", {
+  empty <- list(stan_model_args = list(), env = character(0))
+  funcs <- c("primarycensored_uniform_lcdf", "primarycensored_lcdf")
+  plain <- pcd_load_stan_functions(funcs, dependencies = TRUE, cpp = FALSE)
+  expect_identical(pcd_stan_compile_args(plain, "rstan"), empty)
+  expect_identical(pcd_stan_compile_args(plain, "cmdstanr"), empty)
+  declared <- pcd_load_stan_functions(funcs, dependencies = TRUE)
+  expect_identical(
+    pcd_stan_compile_args(declared, "cmdstanr"),
+    pcd_stan_compile_args(backend = "cmdstanr")
+  )
+  expect_identical(
+    pcd_stan_compile_args(strsplit(declared, "\n")[[1]], "cmdstanr"),
+    pcd_stan_compile_args(backend = "cmdstanr")
+  )
+})
