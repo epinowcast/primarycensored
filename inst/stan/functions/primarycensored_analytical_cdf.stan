@@ -31,12 +31,13 @@ int check_for_uniform_terms(int dist_id, int primary_id) {
   *
   * @return 1 for lognormal (1), gamma (2), Weibull (3), exponential (4),
   * generalised gamma (5), chi-square (13), inverse gamma (16), inverse
-  * chi-square (19) and scaled inverse chi-square (22) delays, 0 otherwise
+  * chi-square (19), Pareto (21) and scaled inverse chi-square (22) delays, 0
+  * otherwise
   */
 int check_for_cpp_uniform(int dist_id) {
   return dist_id == 1 || dist_id == 2 || dist_id == 3 || dist_id == 4 ||
     dist_id == 5 || dist_id == 13 || dist_id == 16 || dist_id == 19 ||
-    dist_id == 22;
+    dist_id == 21 || dist_id == 22;
 }
 
 /**

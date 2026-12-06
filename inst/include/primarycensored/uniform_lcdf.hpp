@@ -6,7 +6,8 @@
  * functions primarycensored_uniform_lcdf() and
  * primarycensored_uniform_lcdf_vectorized(), for lognormal, gamma, Weibull,
  * exponential, generalised gamma, chi-square, inverse gamma, inverse
- * chi-square and scaled inverse chi-square delays with a uniform primary.
+ * chi-square, scaled inverse chi-square and Pareto delays with a uniform
+ * primary.
  *
  * Their Stan bodies, in inst/stan/functions/primarycensored_analytical_cdf.stan
  * of the primarycensored package, are the reference. Values match the Stan
@@ -37,6 +38,9 @@
  *   dG/dalpha = N_alpha - r (N_{alpha - 1} - 1 / (alpha - 1)),
  *   dG/dbeta = -r / beta.
  * The chi-square and inverse chi-square families follow by the chain rule.
+ * Pareto (y_min, alpha), whose first Stan term is G, L = log(t / y_min):
+ *   dG/dy_min = -(t F_T - G) / (y_min G),
+ *   dG/dalpha = y_min int_0^L v exp(-(alpha - 1) v) dv / G.
  * Each function is one autodiff node.
  *
  * The functions are put in stan::math. For var arguments argument-dependent
@@ -270,7 +274,6 @@ inline Node weibull_node(double t, double k, double lambda, bool grad) {
   return nd;
 }
 
-
 /**
  * Exponential terms at t, as primarycensored_exponential_uniform_terms().
  * log_tF holds log G(t) and log_M is -inf.
@@ -306,6 +309,68 @@ inline Node exponential_node(double t, double rate, bool grad) {
     // dG/drate = (t F_T - G) / rate
     const double log_tF = std::log(t) + stan::math::log1m_exp(-x);
     nd.dG[0] = std::expm1(log_tF - nd.log_tF) / rate;
+  }
+  return nd;
+}
+
+/**
+ * Pareto terms at t, as primarycensored_pareto_uniform_terms(). The first
+ * term is log G and the second is -inf.
+ *
+ * @param t Delay, an integer.
+ * @param y_min Scale, the lower end of the support.
+ * @param alpha Shape.
+ * @param grad Whether to compute dG.
+ * @return The node at t.
+ */
+inline Node pareto_node(double t, double y_min, double alpha, bool grad) {
+  Node nd;
+  if (t <= y_min) {
+    return nd;
+  }
+  const double L = std::log(t) - std::log(y_min);
+  const double e = alpha - 1;
+  double log_G_over_y_min;
+  if (L * std::max(1.0, std::abs(e)) < 0.1) {
+    // sum_{n >= 2} L^n / n! * (1 + (-1)^n e^(n - 1))
+    double power = L;
+    double e_power = 1;
+    double g = 0;
+    for (int n = 2; n <= 14; ++n) {
+      power *= L / n;
+      e_power *= e;
+      g += power * (1 + (n % 2 == 0 ? e_power : -e_power));
+    }
+    log_G_over_y_min = std::log(g);
+  } else {
+    const double u = -e * L;
+    // expm1(u) / u, with a series near 0 as in Stan
+    const double expm1_over_u
+        = std::abs(u) < 1e-4 ? 1 + u * (0.5 + u * (1.0 / 6 + u * (1.0 / 24)))
+                             : std::expm1(u) / u;
+    log_G_over_y_min = std::log(std::expm1(L) - L * expm1_over_u);
+  }
+  nd.log_tF = std::log(y_min) + log_G_over_y_min;
+  if (grad) {
+    // dG/dy_min = -(t F_T - G) / y_min
+    const double log_tF = std::log(t) + stan::math::log1m_exp(-alpha * L);
+    nd.dG[0] = -std::expm1(log_tF - nd.log_tF) / y_min;
+    // dG/dalpha = y_min int_0^L v exp(-e v) dv
+    const double eL = e * L;
+    double integral;
+    if (std::abs(eL) < 0.1) {
+      // L^2 sum_n (-e L)^n / (n! (n + 2))
+      double term = 1;
+      double sum = 0.5;
+      for (int n = 1; n <= 15; ++n) {
+        term *= -eL / n;
+        sum += term / (n + 2);
+      }
+      integral = L * L * sum;
+    } else {
+      integral = (-std::expm1(-eL) - eL * std::exp(-eL)) / (e * e);
+    }
+    nd.dG[1] = integral * std::exp(-log_G_over_y_min);
   }
   return nd;
 }
@@ -509,6 +574,7 @@ inline std::size_t n_params(int dist_id) {
     case 2:
     case 3:
     case 16:
+    case 21:
     case 22:
       return 2;
     case 5:
@@ -546,6 +612,8 @@ inline Node node(int dist_id, double t, const std::vector<double>& p,
       return invgamma_node(t, p[0], p[1], grad);
     case 19:
       return inv_chi_square_node(t, p[0], grad);
+    case 21:
+      return pareto_node(t, p[0], p[1], grad);
     default:
       return scaled_inv_chi_square_node(t, p[0], p[1], grad);
   }
