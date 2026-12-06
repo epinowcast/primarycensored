@@ -35,8 +35,9 @@ stan_gradient_at <- function(model, data, init, epsilon = 1e-6) {
 }
 
 # Returns the log density at `init`. `model` must be compiled with
-# `compile_model_methods = TRUE`.
-stan_log_prob <- function(model, data, init) {
+# `compile_model_methods = TRUE`. Not named stan_log_prob(), which
+# helper-stan-cpp.R defines for models that need the C++ header.
+stan_model_log_prob <- function(model, data, init) {
   fit <- suppressMessages(suppressWarnings(model$sample(
     data = data, init = list(init), chains = 1, iter_sampling = 1,
     fixed_param = TRUE, refresh = 0, show_messages = FALSE
