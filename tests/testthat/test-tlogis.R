@@ -179,6 +179,18 @@ test_that("tlogis functions recycle arguments and keep names", {
   expect_length(rtlogis(0, 0, 1, 0.5, 1), 0L)
 })
 
+test_that("tlogis functions return NA for NA input", {
+  expect_identical(dtlogis(c(NA, 0.5), 0, 1, 0.5, 0.3)[1], NA_real_)
+  expect_identical(
+    dtlogis(c(NA, 0.5), 0, 1, 0.5, 0.3, log = TRUE)[1], NA_real_
+  )
+  for (lower in c(TRUE, FALSE)) {
+    p <- ptlogis(c(NA, 0.5), 0, 1, 0.5, 0.3, lower.tail = lower)
+    expect_identical(p[1], NA_real_, info = paste("lower.tail", lower))
+    expect_false(is.na(p[2]))
+  }
+})
+
 test_that("tlogis functions check their arguments", {
   expect_error(dtlogis(0.5, 0, 1, 0.5, 0), "scale")
   expect_error(dtlogis(0.5, 0, 1, 0.5, -1), "scale")
@@ -317,6 +329,26 @@ test_that("the numerical CDF resolves a narrow truncated logistic primary", {
       }
     }
   }
+})
+
+test_that("only a truncated logistic primary gets break points", {
+  tlogis <- new_pcens(
+    pdist = pgamma, dprimary = dtlogis,
+    primary_args = list(location = 0.7, scale = 0.01), shape = 2, rate = 1
+  )
+  breaks <- .primary_spike_breaks(tlogis, 2)
+  expect_gt(length(breaks), 0L)
+  expect_true(all(breaks > 0 & breaks < 2))
+  expect_true(any(abs(breaks - 0.7) < 1e-12))
+  uniform <- new_pcens(
+    pdist = pgamma, dprimary = dunif, shape = 2, rate = 1
+  )
+  expect_length(.primary_spike_breaks(uniform, 2), 0L)
+  growth <- new_pcens(
+    pdist = pgamma, dprimary = dexpgrowth,
+    primary_args = list(r = 0.5), shape = 2, rate = 1
+  )
+  expect_length(.primary_spike_breaks(growth, 2), 0L)
 })
 
 test_that("the numerical CDF resolves a named wrapper of dtlogis", {
