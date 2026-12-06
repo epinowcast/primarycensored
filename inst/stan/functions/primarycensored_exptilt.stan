@@ -481,7 +481,8 @@ vector primarycensored_lognormal_tilt_pair(real t, real mu, real sigma,
   * @ingroup tilt_transforms
   *
   * Computed once per call and passed to log_tilt_transform_pair_shared(). It
-  * has length 4 and is 0 for delays whose transform has no shared setup.
+  * has length 4 and is 0 for delays whose transform has no shared setup, and
+  * where check_for_tilt_transform() is 0.
   *
   * @param dist_id Distribution identifier, see check_for_tilt_transform()
   * @param xi Tilt
@@ -490,7 +491,8 @@ vector primarycensored_lognormal_tilt_pair(real t, real mu, real sigma,
   * @return Vector of 4 shared quantities
   */
 vector log_tilt_transform_context(int dist_id, real xi, array[] real params) {
-  if (dist_id == 1 && xi < 0) {
+  if (dist_id == 1 && xi < 0
+      && check_for_tilt_transform(dist_id, xi, params)) {
     return primarycensored_lognormal_tilt_bump(params[1], params[2], -xi);
   }
   return rep_vector(0, 4);
