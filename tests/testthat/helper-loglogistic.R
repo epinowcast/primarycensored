@@ -216,11 +216,11 @@ expect_ll_gradient <- function(model, case, point, vectorised = FALSE,
     ),
     init = list(scale = case$params[1], shape = case$params[2])
   )
-  expect_false(res$gradient_not_finite, info = label)
-  expect_false(res$rejected, info = label)
-  expect_true(all(is.finite(res$gradient)), info = label)
+  testthat::expect_false(res$gradient_not_finite, info = label)
+  testthat::expect_false(res$rejected, info = label)
+  testthat::expect_true(all(is.finite(res$gradient)), info = label)
   allowed <- tolerance * pmax(abs(res$finite_diff), 1e-2)
-  expect_true(
+  testthat::expect_true(
     all(abs(res$gradient - res$finite_diff) <= allowed),
     info = paste0(
       label, ": gradient ", toString(signif(res$gradient, 5)),
