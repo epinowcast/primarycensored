@@ -40,7 +40,7 @@ test_that("tilt transforms match numerical integration of the density", {
         next
       }
       expect_true(.pcens_tilt_available(obj, xi), info = family$label)
-      lower <- .pcens_tilt_transform(obj, ts, xi)
+      lower <- .pcens_tilt_transform(obj, ts, xi, FALSE)
       upper <- .pcens_tilt_transform(obj, ts, xi, upper = TRUE)
       expected <- vapply(ts, function(t) {
         stats::integrate(
@@ -59,7 +59,7 @@ test_that("tilt transforms match numerical integration of the density", {
 test_that("tilt transforms are 0 or total below the support of positive
   delays", {
   obj <- exptilt_object(families[[3]], 0.2)
-  expect_identical(.pcens_tilt_transform(obj, c(-2, 0), -0.3), c(-Inf, -Inf))
+  expect_identical(.pcens_tilt_transform(obj, c(-2, 0), -0.3, FALSE), c(-Inf, -Inf))
   total <- (1.3 / (1.3 + 0.3))^0.6
   expect_equal(
     exp(.pcens_tilt_transform(obj, c(-2, 0), -0.3, upper = TRUE)),

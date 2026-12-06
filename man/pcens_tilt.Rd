@@ -10,7 +10,7 @@
 \alias{.pcens_tilt_pair}
 \title{Tilt transforms of delay distributions}
 \usage{
-.pcens_tilt_transform(object, t, xi, upper = FALSE)
+.pcens_tilt_transform(object, t, xi, upper)
 
 .pcens_tilt_available(object, xi)
 
@@ -18,7 +18,7 @@
 
 .pcens_tilt_moments(object, t)
 
-.pcens_tilt_fits(object, t, xi, pwindow = 0)
+.pcens_tilt_fits(object, t, xi, pwindow)
 
 .pcens_tilt_pair(object, t, xi)
 }

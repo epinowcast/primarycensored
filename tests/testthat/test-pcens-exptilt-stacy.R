@@ -11,7 +11,7 @@ test_that("the series transform matches quadrature of the density", {
   for (family in stacy_families) {
     obj <- exptilt_object(family, 0.2)
     for (xi in c(-1, -0.25, -0.05, 0.05, 0.25)) {
-      actual <- .pcens_tilt_transform(obj, ts, xi)
+      actual <- .pcens_tilt_transform(obj, ts, xi, FALSE)
       keep <- !is.na(actual)
       expect_true(any(keep))
       expect_equal(
@@ -21,10 +21,10 @@ test_that("the series transform matches quadrature of the density", {
     }
     # A vector tilt gives the transform at each point and tilt
     expect_identical(
-      c(.pcens_tilt_transform(obj, ts[2:3], c(-0.25, 0.05))),
+      c(.pcens_tilt_transform(obj, ts[2:3], c(-0.25, 0.05), FALSE)),
       c(
-        .pcens_tilt_transform(obj, ts[2], -0.25),
-        .pcens_tilt_transform(obj, ts[3], 0.05)
+        .pcens_tilt_transform(obj, ts[2], -0.25, FALSE),
+        .pcens_tilt_transform(obj, ts[3], 0.05, FALSE)
       )
     )
   }
@@ -32,9 +32,9 @@ test_that("the series transform matches quadrature of the density", {
 
 test_that("the series is NaN where its terms cancel or do not converge", {
   obj <- exptilt_object(stacy_families[[2]], 1)
-  expect_false(anyNA(.pcens_tilt_transform(obj, c(0.4, 3), -1)))
-  expect_true(is.na(.pcens_tilt_transform(obj, 30, -1)))
-  expect_true(all(is.na(.pcens_tilt_transform(obj, c(1000, 2000), 0.5))))
+  expect_false(anyNA(.pcens_tilt_transform(obj, c(0.4, 3), -1, FALSE)))
+  expect_true(is.na(.pcens_tilt_transform(obj, 30, -1, FALSE)))
+  expect_true(all(is.na(.pcens_tilt_transform(obj, c(1000, 2000), 0.5, FALSE))))
   # The default integration has a relative tolerance of about 1e-4
   expect_equal(
     pcens_cdf(obj, c(0.5, 30, 2000), 2),
@@ -48,7 +48,7 @@ test_that("the xi = 0 transform is the delay CDF and its survival function", {
   for (family in stacy_families) {
     obj <- exptilt_object(family, 0.2)
     expect_equal(
-      c(.pcens_tilt_transform(obj, ts, 0)), log(exptilt_cdf(family)(ts)),
+      c(.pcens_tilt_transform(obj, ts, 0, FALSE)), log(exptilt_cdf(family)(ts)),
       tolerance = 1e-13
     )
     # The survival function underflows before its log does
@@ -61,7 +61,7 @@ test_that("the xi = 0 transform is the delay CDF and its survival function", {
       upper[is.finite(expected)], expected[is.finite(expected)],
       tolerance = 1e-9
     )
-    lower <- c(.pcens_tilt_transform(obj, c(-2, 0), -0.3))
+    lower <- c(.pcens_tilt_transform(obj, c(-2, 0), -0.3, FALSE))
     expect_identical(lower, c(-Inf, -Inf))
     expect_true(all(is.na(.pcens_tilt_transform(obj, 1, -0.3, upper = TRUE))))
   }

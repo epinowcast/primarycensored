@@ -281,7 +281,7 @@ test_that("Stan tilt transforms and moments match the R versions", {
       info <- exptilt_case_label(case, xi = xi)
       expect_equal(
         vapply(ts, tilt_lower, numeric(1), case$dist_id, xi, case$params),
-        .pcens_tilt_transform(obj, ts, xi), info = info
+        .pcens_tilt_transform(obj, ts, xi, FALSE), info = info
       )
       expect_equal(
         vapply(ts, tilt_upper, numeric(1), case$dist_id, xi, case$params),

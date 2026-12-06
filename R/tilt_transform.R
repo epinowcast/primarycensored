@@ -42,7 +42,7 @@
 NULL
 
 #' @rdname pcens_tilt
-.pcens_tilt_transform <- function(object, t, xi, upper = FALSE) {
+.pcens_tilt_transform <- function(object, t, xi, upper) {
   UseMethod(".pcens_tilt_transform")
 }
 
@@ -62,7 +62,7 @@ NULL
 }
 
 #' @rdname pcens_tilt
-.pcens_tilt_fits <- function(object, t, xi, pwindow = 0) {
+.pcens_tilt_fits <- function(object, t, xi, pwindow) {
   UseMethod(".pcens_tilt_fits")
 }
 
@@ -72,13 +72,13 @@ NULL
 }
 
 #' @exportS3Method
-.pcens_tilt_fits.default <- function(object, t, xi, pwindow = 0) {
+.pcens_tilt_fits.default <- function(object, t, xi, pwindow) {
   rep(TRUE, length(t))
 }
 
 #' @exportS3Method
 .pcens_tilt_pair.default <- function(object, t, xi) {
-  lower <- .pcens_tilt_transform(object, t, xi)
+  lower <- .pcens_tilt_transform(object, t, xi, FALSE)
   structure(
     cbind(lower = lower, upper = .pcens_tilt_transform(object, t, xi, TRUE)),
     log_loss = attr(lower, "log_loss")
@@ -124,7 +124,7 @@ NULL
 }
 
 #' @exportS3Method
-.pcens_tilt_transform.pcens_pgamma <- function(object, t, xi, upper = FALSE) {
+.pcens_tilt_transform.pcens_pgamma <- function(object, t, xi, upper) {
   # Gamma CDF with rate - xi times the total (rate / (rate - xi))^shape
   p <- .gamma_shape_rate(object)
   tilted_rate <- rep_len(p$rate - xi, length(t))
@@ -161,7 +161,7 @@ NULL
 }
 
 #' @exportS3Method
-.pcens_tilt_transform.pcens_pexp <- function(object, t, xi, upper = FALSE) {
+.pcens_tilt_transform.pcens_pexp <- function(object, t, xi, upper) {
   rate <- .exp_rate(object)
   tilted_rate <- rep_len(rate - xi, length(t))
   log_total <- log(rate) - log(tilted_rate)
@@ -203,7 +203,7 @@ NULL
 }
 
 #' @exportS3Method
-.pcens_tilt_transform.pcens_pnorm <- function(object, t, xi, upper = FALSE) {
+.pcens_tilt_transform.pcens_pnorm <- function(object, t, xi, upper) {
   # Completing the square gives a normal with mean mean + xi sd^2. The
   # standardised point is formed as below to avoid rounding.
   p <- .norm_mean_sd(object)

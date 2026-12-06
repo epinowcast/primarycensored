@@ -62,7 +62,7 @@ test_that("Stan Stacy transforms match the R transforms", {
       stan <- t(vapply(
         ts, log_tilt_transform_pair, numeric(3), case$dist_id, xi, case$params
       ))
-      expected <- .pcens_tilt_transform(obj, ts, xi)
+      expected <- .pcens_tilt_transform(obj, ts, xi, FALSE)
       info <- stacy_label(case, xi = xi)
       keep <- !is.na(stan[, 1]) & !is.na(expected)
       expect_true(any(keep), info = info)

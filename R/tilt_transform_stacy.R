@@ -186,7 +186,7 @@
 #' @return Numeric vector of log transforms with the attribute `log_loss`.
 #'
 #' @noRd
-.stacy_log_transform <- function(t, xi, shape, scale, k, upper = FALSE) {
+.stacy_log_transform <- function(t, xi, shape, scale, k, upper) {
   out <- rep(if (upper) 0 else -Inf, length(t))
   log_loss <- rep(0, length(t))
   if (xi != 0 && upper) {
@@ -241,7 +241,7 @@
 
 .stacy_tilt_available <- function(object, xi) !is.null(.stacy_params(object))
 
-.stacy_tilt_transform <- function(object, t, xi, upper = FALSE) {
+.stacy_tilt_transform <- function(object, t, xi, upper) {
   p <- .stacy_params(object)
   if (length(xi) == 1L) {
     return(.stacy_log_transform(t, xi, p$shape, p$scale, p$k, upper))

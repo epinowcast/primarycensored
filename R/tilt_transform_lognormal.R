@@ -164,7 +164,7 @@
 # xi^k m_k(t) / k!. The number of terms doubles up to `.lnorm_max_terms`
 # until the last is below exp(-40) of the largest. Points are taken in blocks
 # of at most `cells` terms to bound the memory.
-.lnorm_tilt_series <- function(t, meanlog, sdlog, xi, cells = 1e6) {
+.lnorm_tilt_series <- function(t, meanlog, sdlog, xi, cells) {
   out <- rep(-Inf, length(t))
   positive <- which(t > 0)
   if (length(positive) == 0L) {
@@ -216,6 +216,9 @@
 
 .lnorm_max_terms <- 20000L
 
+# Most series terms evaluated at once, to bound the memory
+.lnorm_series_cells <- 1e6
+
 # Largest xi t for the series, a speed cut-off against the numerical method
 # set separately from the Stan cut-off, which is set for the ODE
 .lnorm_series_max_xt <- 200
@@ -252,7 +255,7 @@
   }
   if (xi > 0) {
     return(cbind(
-      lower = .lnorm_tilt_series(t, meanlog, sdlog, xi),
+      lower = .lnorm_tilt_series(t, meanlog, sdlog, xi, .lnorm_series_cells),
       upper = rep(Inf, length(t))
     ))
   }
@@ -274,7 +277,11 @@
 }
 
 #' @exportS3Method
-.pcens_tilt_fits.pcens_plnorm <- function(object, t, xi, pwindow = 0) {
+.pcens_tilt_fits.pcens_plnorm <- function(object, t, xi, pwindow) {
+  if (length(t) < .lnorm_exptilt_min_q &&
+    abs(xi) * pwindow <= .lnorm_exptilt_min_xw) {
+    return(rep(FALSE, length(t)))
+  }
   if (xi <= 0) {
     return(rep(TRUE, length(t)))
   }
@@ -284,7 +291,7 @@
 }
 
 #' @exportS3Method
-.pcens_tilt_transform.pcens_plnorm <- function(object, t, xi, upper = FALSE) {
+.pcens_tilt_transform.pcens_plnorm <- function(object, t, xi, upper) {
   p <- .lnorm_meanlog_sdlog(object)
   .lnorm_tilt_pair(t, p$meanlog, p$sdlog, xi)[, if (upper) 2L else 1L]
 }

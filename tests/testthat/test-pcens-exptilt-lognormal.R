@@ -47,7 +47,7 @@ test_that("the lognormal transform matches a reference integral", {
         "meanlog %g, sdlog %g, xi %g", case$meanlog, case$sdlog, xi
       )
       lower <- lnorm_tilt_reference(t, case$meanlog, case$sdlog, xi)
-      actual <- .pcens_tilt_transform(obj, t, xi)
+      actual <- .pcens_tilt_transform(obj, t, xi, FALSE)
       # Values that underflow to a few hundred are not compared
       keep <- lower > -700
       expect_lt(max(abs(actual[keep] - lower[keep])), 1e-9, label = info)
@@ -74,13 +74,13 @@ test_that("the pair of transforms is the lower and upper transform", {
   for (xi in c(-1, -0.2, 0, 0.3)) {
     pair <- .pcens_tilt_pair(obj, t, xi)
     expect_identical(colnames(pair), c("lower", "upper"))
-    expect_identical(pair[, 1], .pcens_tilt_transform(obj, t, xi))
+    expect_identical(pair[, 1], .pcens_tilt_transform(obj, t, xi, FALSE))
     expect_identical(pair[, 2], .pcens_tilt_transform(obj, t, xi, upper = TRUE))
   }
   # The default method of the generic gives the same from the two transforms
   gamma_obj <- exptilt_object(exptilt_families()[[3]], 0.2)
   pair <- .pcens_tilt_pair(gamma_obj, t, -0.2)
-  expect_identical(pair[, 1], .pcens_tilt_transform(gamma_obj, t, -0.2))
+  expect_identical(pair[, 1], .pcens_tilt_transform(gamma_obj, t, -0.2, FALSE))
   expect_identical(
     pair[, 2], .pcens_tilt_transform(gamma_obj, t, -0.2, upper = TRUE)
   )
@@ -111,8 +111,8 @@ test_that("the lognormal transform at xi = 0 is the CDF", {
 
 test_that("the lognormal transform is zero or total below the support", {
   obj <- lnorm_object(cases[[1]], 0.2)
-  expect_identical(.pcens_tilt_transform(obj, c(-2, 0), -0.3), c(-Inf, -Inf))
-  expect_identical(.pcens_tilt_transform(obj, c(-2, 0), 0.3), c(-Inf, -Inf))
+  expect_identical(.pcens_tilt_transform(obj, c(-2, 0), -0.3, FALSE), c(-Inf, -Inf))
+  expect_identical(.pcens_tilt_transform(obj, c(-2, 0), 0.3, FALSE), c(-Inf, -Inf))
   upper <- .pcens_tilt_transform(obj, c(-2, 0, 1e-300), -0.3, upper = TRUE)
   expect_identical(upper[1], upper[2])
   expect_equal(upper[3], upper[1], tolerance = 1e-12)
@@ -148,8 +148,8 @@ test_that("the lognormal series agrees with quadrature for a small tilt", {
   # zero by the first order change in the tilt
   obj <- lnorm_object(cases[[1]], 0.1)
   t <- c(0.5, 3, 9, 30)
-  lower_minus <- .pcens_tilt_transform(obj, t, -1e-7)
-  lower_plus <- .pcens_tilt_transform(obj, t, 1e-7)
+  lower_minus <- .pcens_tilt_transform(obj, t, -1e-7, FALSE)
+  lower_plus <- .pcens_tilt_transform(obj, t, 1e-7, FALSE)
   expect_equal(lower_minus, lower_plus, tolerance = 1e-5)
   expect_equal(
     0.5 * (lower_minus + lower_plus), plnorm(t, 1.6, 0.5, log.p = TRUE),
@@ -160,7 +160,7 @@ test_that("the lognormal series agrees with quadrature for a small tilt", {
 test_that("the lognormal series needs many terms for a large tilt times t", {
   obj <- lnorm_object(cases[[2]], 0.1)
   t <- c(1, 50, 400)
-  lower <- .pcens_tilt_transform(obj, t, 0.5)
+  lower <- .pcens_tilt_transform(obj, t, 0.5, FALSE)
   expected <- lnorm_tilt_reference(t, 0, 1, 0.5)
   expect_lt(max(abs(lower - expected)), 1e-9)
 })
@@ -333,7 +333,7 @@ test_that("the lognormal series is kept only up to the point where the
   )
   # Without a window the numerical method is used past the cut-off
   expect_identical(
-    .pcens_tilt_fits(obj, c(190, 210), 1), c(TRUE, FALSE)
+    .pcens_tilt_fits(obj, c(190, 210), 1, 0), c(TRUE, FALSE)
   )
   expect_identical(
     .pcens_tilt_fits(obj, c(210, 500, 1e4, 2e4), 1, 2.5),
@@ -483,7 +483,7 @@ test_that("the lognormal transform agrees with the delays it generalises", {
     meanlog = log(2), sdlog = 0.02
   )
   t <- c(1, 3)
-  lower <- .pcens_tilt_transform(obj, t, -0.3)
+  lower <- .pcens_tilt_transform(obj, t, -0.3, FALSE)
   expect_equal(exp(lower[1]), 0, tolerance = 1e-12)
   expect_equal(exp(lower[2]), exp(-0.3 * 2), tolerance = 2e-3)
 })
@@ -525,17 +525,17 @@ test_that("a missing tilt is an error for the lognormal with few quantiles", {
 
 test_that("the lognormal series stops where it needs too many terms", {
   expect_error(
-    .lnorm_tilt_series(1e6, 0, 1, 1), "needs more than 20000 terms"
+    .lnorm_tilt_series(1e6, 0, 1, 1, 1e6), "needs more than 20000 terms"
   )
   # A large tilt times the point still gives a finite transform
-  lower <- .lnorm_tilt_series(c(10, 2000), 0, 1, 1)
+  lower <- .lnorm_tilt_series(c(10, 2000), 0, 1, 1, 1e6)
   expect_true(all(is.finite(lower)))
   expect_lt(lower[1], lower[2])
 })
 
 test_that("the lognormal series gives the same values in blocks", {
   t <- seq(0.5, 300, length.out = 41)
-  whole <- .lnorm_tilt_series(t, 1, 0.7, 1)
+  whole <- .lnorm_tilt_series(t, 1, 0.7, 1, 1e6)
   expect_identical(.lnorm_tilt_series(t, 1, 0.7, 1, cells = 1000), whole)
   expect_identical(.lnorm_tilt_series(t, 1, 0.7, 1, cells = 1), whole)
 })

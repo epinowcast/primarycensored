@@ -142,10 +142,7 @@ pcens_cdf.pcens_plnorm_dexpgrowth <- function(
   pwindow,
   use_numeric = FALSE
 ) {
-  .pcens_cdf_exptilt(
-    object, q, pwindow, use_numeric,
-    min_q = .lnorm_exptilt_min_q, min_xw = .lnorm_exptilt_min_xw
-  )
+  .pcens_cdf_exptilt(object, q, pwindow, use_numeric)
 }
 
 #' @rdname pcens_cdf_exptilt
@@ -218,25 +215,10 @@ pcens_cdf.pcens_pgengamma_dexpgrowth <- function(
 #'
 #' @inheritParams pcens_cdf
 #'
-#' @param min_q Number of quantiles below which the numerical method is
-#'   used, for delays whose transform has a fixed cost. The default 0 always
-#'   uses the closed forms.
-#'
-#' @param min_xw Largest \eqn{|\rho| w} at which `min_q` applies. The
-#'   numerical method loses accuracy for a larger tilt times the window, so
-#'   the closed forms are used there for any number of quantiles.
-#'
 #' @return Vector of CDFs.
 #'
 #' @keywords internal
-.pcens_cdf_exptilt <- function(
-  object,
-  q,
-  pwindow,
-  use_numeric = FALSE,
-  min_q = 0L,
-  min_xw = Inf
-) {
+.pcens_cdf_exptilt <- function(object, q, pwindow, use_numeric) {
   if (isTRUE(use_numeric)) {
     return(pcens_cdf.default(object, q, pwindow, use_numeric))
   }
@@ -251,13 +233,8 @@ pcens_cdf.pcens_pgengamma_dexpgrowth <- function(
   result[!is.na(q) & q == -Inf] <- 0
   finite <- which(is.finite(q))
   if (length(finite) > 0L) {
-    # Use the numerical method for the q where the transform does not fit.
-    # With fewer than `min_q` quantiles and a small |rho| w, `fits` stays
-    # FALSE and every point uses the numerical method.
-    fits <- rep(FALSE, length(finite))
-    if (length(finite) >= min_q || abs(rho) * pwindow > min_xw) {
-      fits <- .pcens_tilt_fits(object, q[finite], -rho, pwindow)
-    }
+    # Use the numerical method for the q where the transform does not fit
+    fits <- .pcens_tilt_fits(object, q[finite], -rho, pwindow)
     result[finite[fits]] <- .exptilt_cdf_finite(
       object, q[finite[fits]], pwindow, rho
     )
