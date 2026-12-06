@@ -447,7 +447,7 @@ Base R has no Pareto distribution, so in R `pcens_cdf()` uses this solution for 
 # Transform based solutions for exponentially tilted primary event times
 
 The uniform solutions above need the CDF and the partial expectation of the delay.
-For an exponentially tilted primary event time both are special cases of the truncated exponential-moment transform of the delay density,
+Following Jamieson et al. [@TransformInPress], for an exponentially tilted primary event time both are special cases of the truncated exponential-moment transform of the delay density,
 
 $$
 T_f(\xi; \tau) = \int_{-\infty}^{\tau} e^{\xi u} f_T(u) ~du,

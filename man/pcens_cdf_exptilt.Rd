@@ -51,6 +51,8 @@ They honour \code{use_numeric}, and use the numerical method of
 \code{\link[=pcens_cdf.default]{pcens_cdf.default()}} when no closed form applies.
 }
 \details{
+The solutions follow the transform-based approach of Jamieson et al. (in
+press), see \code{vignette("analytic-solutions")}.
 With window width \eqn{w}, delay CDF \eqn{F} and
 \eqn{J(x) = \int e^{-\rho u} f(u) du} up to \eqn{x}, the CDF at \eqn{q} is
 \deqn{
