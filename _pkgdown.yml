@@ -31,6 +31,8 @@ navbar:
         href: articles/why-it-works.html
       - text: "Analytic solutions for censored delay distributions"
         href: articles/analytic-solutions.html
+      - text: "Analytical gradients for faster model fitting"
+        href: articles/analytical-gradients.html
       - text: "──── Fitting delay distributions ────"
         href: null
       - text: "Fitting distributions using primarycensored and cmdstan"

@@ -76,6 +76,7 @@ pcd_load_stan_functions(
 }
 \seealso{
 Tools for working with package Stan functions
+\code{\link{pcd_stan_compile_args}()},
 \code{\link{pcd_stan_dist_id}()},
 \code{\link{pcd_stan_files}()},
 \code{\link{pcd_stan_function_deps}()},

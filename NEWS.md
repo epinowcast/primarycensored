@@ -12,6 +12,9 @@
 
 ## New features
 
+- `pcd_stan_compile_args()` gives the arguments rstan or cmdstanr need to compile Stan code that uses the C++ functions, for packages that build their own models, for example with brms.
+  It works whether the code keeps the Stan bodies of these functions or declares them without a body.
+  See #451 and #454.
 - `dprimarycensored()` and `pprimarycensored()` accept vectors for `pwindow`, `L` and `D`, as `dprimarycensored()` already did for `swindow`.
   Each must have length 1 or the length of `x` or `q`.
   The CDF is evaluated once per unique point for each `pwindow`, so data with mixed settings need only one call.
@@ -28,6 +31,10 @@
   `pcens_cdf()` has them for `extraDistr::pinvgamma()` and `extraDistr::pinvchisq()`, which need the suggested extraDistr package.
   They need a finite mean and otherwise use the numerical path.
   See #377.
+
+## Documentation
+
+- A new vignette, `vignette("analytical-gradients")`, explains with schematics how the C++ versions compute the gradients of the analytical solutions, how they are tested, how much faster they are, and how to use them in your own Stan code.
 
 ## Bug fixes
 
@@ -52,6 +59,9 @@
 - The uniform primary log CDFs for lognormal, gamma and Weibull delays have C++ versions with closed-form gradients, used by `primarycensored_lpmf()`, `primarycensored_lcdf()` and `primarycensored_sone_pmf_vectorized()`.
   `pcd_cmdstan_model()` uses them by default, and the new `pcd_stan_header()` gives the header to compile other models with.
   See #362.
+- Exponential, generalised gamma, chi-square, inverse gamma, inverse chi-square, scaled inverse chi-square, normal and Pareto delays with a uniform primary also have C++ versions of their log CDFs.
+  A gradient in `pcd_cmdstan_model()` is 1.6 times faster for exponential, normal and Pareto delays and 3.2 to 5.7 times faster for the others.
+  See #431.
 - The analytical `pcens_cdf()` methods for gamma, lognormal, Weibull and generalised gamma delays with a uniform primary are faster.
   They cost less per call and, for 64 or more points on a lattice such as the one used by `dprimarycensored()` and `fitdistdoublecens()`, evaluate the delay terms once per distinct point.
   They also return 1 for `q = Inf`, where they returned `NaN`, and are accurate far in the upper tail and for windows much narrower than the delay.

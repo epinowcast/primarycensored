@@ -21,6 +21,28 @@ cpp_cases <- list(
   list(dist_id = 3L, primary = "uniform", params = list(
     c(1.5, 5), c(0.7, 2), c(3, 30), c(5, 0.8), c(0.8, 3)
   )),
+  list(dist_id = 4L, primary = "uniform", params = list(0.4, 0.05, 2, 10)),
+  list(dist_id = 5L, primary = "uniform", params = list(
+    c(1.5, 3, 2), c(0.7, 4, 3), c(2, 6, 0.5), c(1, 5, 1), c(3, 8, 20),
+    c(1.5, 3, 30), c(0.4, 0.5, 8)
+  )),
+  list(dist_id = 13L, primary = "uniform", params = list(3, 0.8, 10, 40)),
+  list(dist_id = 16L, primary = "uniform", params = list(
+    c(3, 10), c(1.5, 2), c(4.3, 12), c(2.5, 0.5), c(40, 200)
+  )),
+  list(dist_id = 18L, primary = "uniform", params = list(
+    c(8, 2), c(3, 0.5), c(-2, 1), c(20, 5), c(0.5, 3), c(40, 1)
+  )),
+  list(dist_id = 19L, primary = "uniform", params = list(5, 2.5, 12)),
+  # The finite-difference test uses the first case, so its y_min is not an
+  # integer delay, where G has a kink
+  list(dist_id = 21L, primary = "uniform", params = list(
+    c(0.9, 2), c(1, 2), c(0.5, 1), c(2, 3.5), c(0.3, 0.7), c(1.5, 1.02),
+    c(0.99, 1.5)
+  )),
+  list(dist_id = 22L, primary = "uniform", params = list(
+    c(5, 2), c(3, 0.5), c(10, 4)
+  )),
   list(dist_id = 1L, primary = "tilt", params = list(
     c(1.5, 0.5), c(0.2, 1.2), c(3, 0.3)
   )),
@@ -125,22 +147,18 @@ pair_models <- function() {
 pair_points <- c(-2, 0, 0.5, 1, 3, 10, 40, 100)
 scalar_delays <- c(0, 0.5, 1, 1.5, 2.5, 4, 7, 10.25, 15.3, 25, 40, 64.5)
 
-# Whether L is so far into the upper tail that 1 - F(L) < 1e-4, using
-# 1 - F(L) <= S_T(L - pwindow). The truncation normaliser is then a
-# difference of log CDFs close to 0. It amplifies differences of about
-# 1e-13 in the special functions by 1 / (1 - F(L)), past the gradient
-# tolerance of 1e-8.
+# Whether L is so far into the upper tail that 1 - F(L) < 1e-4, with
+# 1 - F(L) the mean of S_T over [L - pwindow, L]. The truncation
+# normaliser is then a difference of log CDFs close to 0. It amplifies
+# differences of about 1e-13 in the special functions by 1 / (1 - F(L)),
+# past the gradient tolerance of 1e-8.
 far_upper_L <- function(dist_id, params, setting) {
   at <- setting[2] - setting[4]
-  if (!dist_id %in% 1:3 || !is.finite(at) || at <= 0) {
+  if (!is.finite(at) || at <= 0) {
     return(FALSE)
   }
-  surv <- switch(dist_id,
-    stats::plnorm(at, params[1], params[2], lower.tail = FALSE),
-    stats::pgamma(at, params[1], params[2], lower.tail = FALSE),
-    stats::pweibull(at, params[1], params[2], lower.tail = FALSE)
-  )
-  surv < 1e-4
+  surv <- function(at) delay_survival(dist_id, params, at)
+  stats::integrate(surv, at, setting[2])$value / setting[4] < 1e-4
 }
 
 no_skip <- function(dist_id, params, setting) FALSE
@@ -291,7 +309,8 @@ test_that("C++ vectorized gradient with the nested autodiff dP/da matches
   for_each_case(
     probe, stats::runif,
     function(data, theta, info) {
-      if (data$dist_id == 1L) {
+      # Gamma, Weibull, generalised gamma and chi-square use dP/da
+      if (!data$dist_id %in% c(2L, 3L, 5L, 13L)) {
         return()
       }
       expect_cpp_gradient_matches(
