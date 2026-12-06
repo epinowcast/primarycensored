@@ -31,6 +31,7 @@
 
 ## Bug fixes
 
+- The C++ header compiles with rstan when the Stan code keeps the bodies of `primarycensored_uniform_lcdf()` and `primarycensored_uniform_lcdf_vectorized()`. Overloads for `var` parameters stop rstan finding the header's versions and the Stan bodies ambiguous, so `pcd_stan_compile_args()` now gives rstan the header for such code too. See #452.
 - `pcd_as_stan_data()` now gives the discrete hazard models the same default prior on `log_sigma` as `fitdistdoublecens()`, normal with mean `log(0.5)`, in place of mean 0.
 - `dprimarycensored()` and `pprimarycensored()` again take delay and primary distribution parameters given per row, with one value for each element of `x` or `q`. Since the vector settings were added they reused the first value for every row (#439).
 - A bug was fixed where Stan gradients for a Weibull delay with a uniform primary event were wrong far in the upper tail.
