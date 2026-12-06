@@ -92,6 +92,11 @@
   With `dependencies = TRUE` it now also includes functions passed as arguments, such as ODE right-hand sides.
   See #378 and #421.
 
+## Documentation
+
+- The "Analytic solutions" vignette now covers every primary event window and delay with an analytic solution, written as sums of transforms of the delay density.
+  See #375.
+
 # primarycensored 1.6.0
 
 This release makes `dprimarycensored()`, `pprimarycensored()`, `new_pcens()` and `fitdistdoublecens()` substantially faster.
