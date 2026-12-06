@@ -96,10 +96,10 @@ Define a fitdistrplus compatible wrapper around pprimarycensored
   Optional environment shared across calls with the same `params`,
   `pdist` and `dprimary`, as made by
   [`.build_pcens_closures()`](https://primarycensored.epinowcast.org/reference/dot-build_pcens_closures.md).
-  The `pcens` object and the grouping of `params` are built on the first
-  call and kept in it, and later calls only
+  The `pcens` object is built on the first call and kept in it, and
+  later calls only
   [update()](https://primarycensored.epinowcast.org/reference/update.pcens.md)
-  the parameters. `NULL` (the default) builds them on every call.
+  the parameters. `NULL` (the default) builds it on every call.
 
 - ...:
 

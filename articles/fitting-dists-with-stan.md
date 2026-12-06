@@ -256,13 +256,13 @@ naive_fit
 ```
 
     ##  variable       mean     median   sd  mad         q5        q95 rhat ess_bulk
-    ##     lp__  -381721.38 -381721.10 0.99 0.76 -381723.44 -381720.42 1.00     1817
-    ##     mu         -0.60      -0.60 0.01 0.01      -0.62      -0.58 1.00     1601
-    ##     sigma       5.10       5.10 0.01 0.01       5.08       5.11 1.00     3935
+    ##     lp__  -381721.35 -381721.04 0.97 0.72 -381723.36 -381720.41 1.00     1815
+    ##     mu         -0.60      -0.60 0.01 0.01      -0.62      -0.58 1.01     1246
+    ##     sigma       5.10       5.10 0.01 0.01       5.08       5.12 1.00     4173
     ##  ess_tail
-    ##      2101
-    ##      1882
-    ##      2752
+    ##      2319
+    ##      1597
+    ##      3218
 
 You may see a warning that `NAs introduced by coercion` this can be
 ignored as it is an artefact of this simple example model.
@@ -358,15 +358,151 @@ primarycensored_fit <- primarycensored_model$sample(
   chains = 4,
   parallel_chains = 4,
   refresh = ifelse(interactive(), 50, 0),
-  show_messages = interactive()
+  show_messages = TRUE
 )
+```
+
+    ## Running MCMC with 4 parallel chains...
+
+    ## Chain 2 Informational Message: The current Metropolis proposal is about to be rejected because of the following issue:
+
+    ## Chain 2 Exception: Exception: Exception: Exception: Exception: Exception: Exception: Exception: lognormal_lcdf: Scale parameter is inf, but must be positive finite! (in '/home/runner/work/_temp/Library/primarycensored/stan/functions/primarycensored_analytical_cdf.stan', line 183, column 2, included from
+
+    ## Chain 2 '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 7, column 4) (in '/home/runner/work/_temp/Library/primarycensored/stan/functions/primarycensored_analytical_cdf.stan', line 535, column 4, included from
+
+    ## Chain 2 '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 7, column 4) (in '/home/runner/work/_temp/Library/primarycensored/stan/functions/primarycensored_analytical_cdf.stan', line 886, column 2, included from
+
+    ## Chain 2 '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 7, column 4) (in '/home/runner/work/_temp/Library/primarycensored/stan/functions/primarycensored_analytical_cdf.stan', line 667, column 4, included from
+
+    ## Chain 2 '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 7, column 4) (in '/home/runner/work/_temp/Library/primarycensored/stan/functions/primarycensored_analytical_cdf.stan', line 721, column 2, included from
+
+    ## Chain 2 '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 7, column 4) (in '/home/runner/work/_temp/Library/primarycensored/stan/functions/primarycensored.stan', line 251, column 4, included from
+
+    ## Chain 2 '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 4, column 4) (in '/home/runner/work/_temp/Library/primarycensored/stan/functions/primarycensored.stan', line 330, column 2, included from
+
+    ## Chain 2 '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 4, column 4) (in '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 32, column 6 to line 36, column 8)
+
+    ## Chain 2 If this warning occurs sporadically, such as for highly constrained variable types like covariance matrices, then the sampler is fine,
+
+    ## Chain 2 but if this warning occurs often then your model may be either severely ill-conditioned or misspecified.
+
+    ## Chain 2
+
+    ## Chain 2 Informational Message: The current Metropolis proposal is about to be rejected because of the following issue:
+
+    ## Chain 2 Exception: Exception: Exception: Exception: Exception: Exception: Exception: Exception: lognormal_lcdf: Scale parameter is inf, but must be positive finite! (in '/home/runner/work/_temp/Library/primarycensored/stan/functions/primarycensored_analytical_cdf.stan', line 183, column 2, included from
+
+    ## Chain 2 '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 7, column 4) (in '/home/runner/work/_temp/Library/primarycensored/stan/functions/primarycensored_analytical_cdf.stan', line 535, column 4, included from
+
+    ## Chain 2 '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 7, column 4) (in '/home/runner/work/_temp/Library/primarycensored/stan/functions/primarycensored_analytical_cdf.stan', line 886, column 2, included from
+
+    ## Chain 2 '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 7, column 4) (in '/home/runner/work/_temp/Library/primarycensored/stan/functions/primarycensored_analytical_cdf.stan', line 667, column 4, included from
+
+    ## Chain 2 '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 7, column 4) (in '/home/runner/work/_temp/Library/primarycensored/stan/functions/primarycensored_analytical_cdf.stan', line 721, column 2, included from
+
+    ## Chain 2 '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 7, column 4) (in '/home/runner/work/_temp/Library/primarycensored/stan/functions/primarycensored.stan', line 251, column 4, included from
+
+    ## Chain 2 '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 4, column 4) (in '/home/runner/work/_temp/Library/primarycensored/stan/functions/primarycensored.stan', line 330, column 2, included from
+
+    ## Chain 2 '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 4, column 4) (in '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 32, column 6 to line 36, column 8)
+
+    ## Chain 2 If this warning occurs sporadically, such as for highly constrained variable types like covariance matrices, then the sampler is fine,
+
+    ## Chain 2 but if this warning occurs often then your model may be either severely ill-conditioned or misspecified.
+
+    ## Chain 2
+
+    ## Chain 2 Informational Message: The current Metropolis proposal is about to be rejected because of the following issue:
+
+    ## Chain 2 Exception: Exception: Exception: Exception: Exception: Exception: Exception: Exception: lognormal_lcdf: Scale parameter is inf, but must be positive finite! (in '/home/runner/work/_temp/Library/primarycensored/stan/functions/primarycensored_analytical_cdf.stan', line 183, column 2, included from
+
+    ## Chain 2 '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 7, column 4) (in '/home/runner/work/_temp/Library/primarycensored/stan/functions/primarycensored_analytical_cdf.stan', line 535, column 4, included from
+
+    ## Chain 2 '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 7, column 4) (in '/home/runner/work/_temp/Library/primarycensored/stan/functions/primarycensored_analytical_cdf.stan', line 886, column 2, included from
+
+    ## Chain 2 '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 7, column 4) (in '/home/runner/work/_temp/Library/primarycensored/stan/functions/primarycensored_analytical_cdf.stan', line 667, column 4, included from
+
+    ## Chain 2 '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 7, column 4) (in '/home/runner/work/_temp/Library/primarycensored/stan/functions/primarycensored_analytical_cdf.stan', line 721, column 2, included from
+
+    ## Chain 2 '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 7, column 4) (in '/home/runner/work/_temp/Library/primarycensored/stan/functions/primarycensored.stan', line 251, column 4, included from
+
+    ## Chain 2 '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 4, column 4) (in '/home/runner/work/_temp/Library/primarycensored/stan/functions/primarycensored.stan', line 330, column 2, included from
+
+    ## Chain 2 '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 4, column 4) (in '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 32, column 6 to line 36, column 8)
+
+    ## Chain 2 If this warning occurs sporadically, such as for highly constrained variable types like covariance matrices, then the sampler is fine,
+
+    ## Chain 2 but if this warning occurs often then your model may be either severely ill-conditioned or misspecified.
+
+    ## Chain 2
+
+    ## Chain 2 Informational Message: The current Metropolis proposal is about to be rejected because of the following issue:
+
+    ## Chain 2 Exception: Exception: Exception: Exception: Exception: Exception: Exception: Exception: lognormal_lcdf: Scale parameter is inf, but must be positive finite! (in '/home/runner/work/_temp/Library/primarycensored/stan/functions/primarycensored_analytical_cdf.stan', line 183, column 2, included from
+
+    ## Chain 2 '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 7, column 4) (in '/home/runner/work/_temp/Library/primarycensored/stan/functions/primarycensored_analytical_cdf.stan', line 535, column 4, included from
+
+    ## Chain 2 '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 7, column 4) (in '/home/runner/work/_temp/Library/primarycensored/stan/functions/primarycensored_analytical_cdf.stan', line 886, column 2, included from
+
+    ## Chain 2 '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 7, column 4) (in '/home/runner/work/_temp/Library/primarycensored/stan/functions/primarycensored_analytical_cdf.stan', line 667, column 4, included from
+
+    ## Chain 2 '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 7, column 4) (in '/home/runner/work/_temp/Library/primarycensored/stan/functions/primarycensored_analytical_cdf.stan', line 721, column 2, included from
+
+    ## Chain 2 '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 7, column 4) (in '/home/runner/work/_temp/Library/primarycensored/stan/functions/primarycensored.stan', line 251, column 4, included from
+
+    ## Chain 2 '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 4, column 4) (in '/home/runner/work/_temp/Library/primarycensored/stan/functions/primarycensored.stan', line 330, column 2, included from
+
+    ## Chain 2 '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 4, column 4) (in '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 32, column 6 to line 36, column 8)
+
+    ## Chain 2 If this warning occurs sporadically, such as for highly constrained variable types like covariance matrices, then the sampler is fine,
+
+    ## Chain 2 but if this warning occurs often then your model may be either severely ill-conditioned or misspecified.
+
+    ## Chain 2
+
+    ## Chain 4 Informational Message: The current Metropolis proposal is about to be rejected because of the following issue:
+
+    ## Chain 4 Exception: Exception: Exception: Exception: Exception: Exception: Exception: Exception: lognormal_lcdf: Scale parameter is inf, but must be positive finite! (in '/home/runner/work/_temp/Library/primarycensored/stan/functions/primarycensored_analytical_cdf.stan', line 183, column 2, included from
+
+    ## Chain 4 '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 7, column 4) (in '/home/runner/work/_temp/Library/primarycensored/stan/functions/primarycensored_analytical_cdf.stan', line 535, column 4, included from
+
+    ## Chain 4 '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 7, column 4) (in '/home/runner/work/_temp/Library/primarycensored/stan/functions/primarycensored_analytical_cdf.stan', line 886, column 2, included from
+
+    ## Chain 4 '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 7, column 4) (in '/home/runner/work/_temp/Library/primarycensored/stan/functions/primarycensored_analytical_cdf.stan', line 667, column 4, included from
+
+    ## Chain 4 '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 7, column 4) (in '/home/runner/work/_temp/Library/primarycensored/stan/functions/primarycensored_analytical_cdf.stan', line 721, column 2, included from
+
+    ## Chain 4 '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 7, column 4) (in '/home/runner/work/_temp/Library/primarycensored/stan/functions/primarycensored.stan', line 251, column 4, included from
+
+    ## Chain 4 '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 4, column 4) (in '/home/runner/work/_temp/Library/primarycensored/stan/functions/primarycensored.stan', line 330, column 2, included from
+
+    ## Chain 4 '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 4, column 4) (in '/tmp/Rtmpv9RjO3/model-265971e2623c.stan', line 32, column 6 to line 36, column 8)
+
+    ## Chain 4 If this warning occurs sporadically, such as for highly constrained variable types like covariance matrices, then the sampler is fine,
+
+    ## Chain 4 but if this warning occurs often then your model may be either severely ill-conditioned or misspecified.
+
+    ## Chain 4
+
+    ## Chain 1 finished in 3.4 seconds.
+    ## Chain 3 finished in 3.3 seconds.
+    ## Chain 2 finished in 3.5 seconds.
+    ## Chain 4 finished in 3.6 seconds.
+    ## 
+    ## All 4 chains finished successfully.
+    ## Mean chain execution time: 3.4 seconds.
+    ## Total execution time: 3.7 seconds.
+
+``` r
+
+for (o in primarycensored_fit$output()) cat(utils::head(o, 80), sep = "\n", file = stderr())
 primarycensored_fit
 ```
 
     ##  variable     mean   median   sd  mad       q5      q95 rhat ess_bulk ess_tail
-    ##     lp__  -3422.77 -3422.47 1.01 0.74 -3424.70 -3421.80 1.00     1338     1847
-    ##     mu        1.55     1.54 0.05 0.05     1.47     1.63 1.00     1239     1369
-    ##     sigma     0.78     0.78 0.03 0.03     0.73     0.84 1.00     1232     1365
+    ##     lp__  -3422.73 -3422.45 0.95 0.71 -3424.62 -3421.80 1.00     1261     1702
+    ##     mu        1.55     1.54 0.05 0.04     1.48     1.63 1.00     1064     1425
+    ##     sigma     0.78     0.78 0.03 0.03     0.73     0.83 1.00     1068     1313
 
 We see that the model has converged and the diagnostics look good. We
 also see that the posterior means are very near the true parameters and
@@ -422,19 +558,19 @@ pcd_fit
     ## Warning: NAs introduced by coercion
 
     ##        variable     mean   median   sd  mad       q5      q95 rhat ess_bulk
-    ##  lp__           -3422.70 -3422.42 0.96 0.70 -3424.57 -3421.79 1.00     1407
-    ##  params[1]          1.54     1.54 0.04 0.04     1.47     1.62 1.00     1228
-    ##  params[2]          0.78     0.78 0.03 0.03     0.73     0.83 1.00     1151
+    ##  lp__           -3422.72 -3422.41 0.98 0.71 -3424.74 -3421.79 1.00     1469
+    ##  params[1]          1.54     1.54 0.04 0.04     1.47     1.62 1.00     1262
+    ##  params[2]          0.78     0.78 0.03 0.03     0.73     0.83 1.00     1260
     ##  np_pmf[1]          1.00     1.00 0.00 0.00     1.00     1.00   NA       NA
-    ##  lpmf_params[1]     1.54     1.54 0.04 0.04     1.47     1.62 1.00     1228
-    ##  lpmf_params[2]     0.78     0.78 0.03 0.03     0.73     0.83 1.00     1151
+    ##  lpmf_params[1]     1.54     1.54 0.04 0.04     1.47     1.62 1.00     1262
+    ##  lpmf_params[2]     0.78     0.78 0.03 0.03     0.73     0.83 1.00     1260
     ##  ess_tail
-    ##      2008
-    ##      1564
-    ##      1300
+    ##      2275
+    ##      1261
+    ##      1399
     ##        NA
-    ##      1564
-    ##      1300
+    ##      1261
+    ##      1399
 
 In this model we have a generic `params` vector that contains the
 parameters for the delay distribution. In this case these are `mu` and

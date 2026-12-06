@@ -2,7 +2,7 @@
 
 Analytical solution for the generalised gamma distribution in the Stacy
 parameterisation used by
-[`flexsurv::pgengamma.orig()`](http://chjackson.github.io/flexsurv-dev/reference/GenGamma.orig.md),
+[`flexsurv::pgengamma.orig()`](https://chjackson.github.io/flexsurv/reference/GenGamma.orig.html),
 with parameters `shape`, `scale` and `k`. The delay CDF is \\F_T(t) =
 P(k, (t / \theta)^a)\\ with \\P\\ the regularised lower incomplete gamma
 function, \\a\\ the `shape` and \\\theta\\ the `scale`. The mean is

@@ -7,7 +7,11 @@ user-specified Stan files.
 ## Usage
 
 ``` r
-pcd_cmdstan_model(include_paths = primarycensored::pcd_stan_path(), ...)
+pcd_cmdstan_model(
+  include_paths = primarycensored::pcd_stan_path(),
+  ...,
+  cpp = TRUE
+)
 ```
 
 ## Arguments
@@ -21,6 +25,22 @@ pcd_cmdstan_model(include_paths = primarycensored::pcd_stan_path(), ...)
 - ...:
 
   Additional arguments passed to cmdstanr::cmdstan_model().
+
+- cpp:
+
+  Logical, whether to use the faster C++ versions of the Stan functions
+  that have one (see
+  [`pcd_stan_header()`](https://primarycensored.epinowcast.org/reference/pcd_stan_header.md)).
+  When TRUE, and `include_paths` contains
+  [`pcd_stan_path()`](https://primarycensored.epinowcast.org/reference/pcd_stan_path.md),
+  the Stan files are written to a directory in the session's temporary
+  directory with those functions declared without a body. That directory
+  replaces
+  [`pcd_stan_path()`](https://primarycensored.epinowcast.org/reference/pcd_stan_path.md)
+  in `include_paths`, the header is passed as `user_header` unless one
+  is given in `...`, and the model is compiled there unless `dir` is
+  given in `...`. Later calls in the same session reuse the compiled
+  model. Default is TRUE.
 
 ## Value
 

@@ -27,6 +27,7 @@
 <url><loc>https://primarycensored.epinowcast.org/reference/dot-check_named_list.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/reference/dot-check_primary_names.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/reference/dot-check_pwindow.html</loc></url>
+<url><loc>https://primarycensored.epinowcast.org/reference/dot-check_setting_lengths.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/reference/dot-check_truncation_bounds.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/reference/dot-check_truncation_bounds_df.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/reference/dot-delay_args.html</loc></url>
@@ -49,9 +50,8 @@
 <url><loc>https://primarycensored.epinowcast.org/reference/dot-new_pcens.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/reference/dot-norm_shortfall.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/reference/dot-normalise_cdf.html</loc></url>
-<url><loc>https://primarycensored.epinowcast.org/reference/dot-param_groups.html</loc></url>
-<url><loc>https://primarycensored.epinowcast.org/reference/dot-pcens_cdf_at.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/reference/dot-pcens_cdf_gengamma_unif.html</loc></url>
+<url><loc>https://primarycensored.epinowcast.org/reference/dot-pcens_cdf_pooled.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/reference/dot-pcens_cdf_uniform.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/reference/dot-pcens_density.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/reference/dot-ppcens.html</loc></url>
@@ -61,7 +61,9 @@
 <url><loc>https://primarycensored.epinowcast.org/reference/dot-resolve_pdist.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/reference/dot-resolve_pprimary.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/reference/dot-resolve_primary_args.html</loc></url>
+<url><loc>https://primarycensored.epinowcast.org/reference/dot-row_groups.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/reference/dot-same_primary.html</loc></url>
+<url><loc>https://primarycensored.epinowcast.org/reference/dot-shared_value.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/reference/dot-sort_eps_names.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/reference/dot-uniform_endpoint_diff.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/reference/dot-uniform_window_cdf.html</loc></url>
@@ -82,6 +84,7 @@
 <url><loc>https://primarycensored.epinowcast.org/reference/pcd_stan_files.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/reference/pcd_stan_function_deps.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/reference/pcd_stan_functions.html</loc></url>
+<url><loc>https://primarycensored.epinowcast.org/reference/pcd_stan_header.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/reference/pcd_stan_path.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/reference/pcens_cdf.default.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/reference/pcens_cdf.html</loc></url>

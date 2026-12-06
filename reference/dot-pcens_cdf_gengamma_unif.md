@@ -25,7 +25,7 @@ methods.
 - shape, scale, k:
 
   Generalised gamma parameters in the Stacy parameterisation of
-  [`flexsurv::pgengamma.orig()`](http://chjackson.github.io/flexsurv-dev/reference/GenGamma.orig.md).
+  [`flexsurv::pgengamma.orig()`](https://chjackson.github.io/flexsurv/reference/GenGamma.orig.html).
 
 ## Value
 

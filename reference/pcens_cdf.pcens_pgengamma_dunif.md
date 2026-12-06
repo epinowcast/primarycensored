@@ -2,7 +2,7 @@
 
 Analytical solution for the generalised gamma distribution in the
 Prentice parameterisation used by
-[`flexsurv::pgengamma()`](http://chjackson.github.io/flexsurv-dev/reference/GenGamma.md),
+[`flexsurv::pgengamma()`](https://chjackson.github.io/flexsurv/reference/GenGamma.html),
 with parameters `mu`, `sigma` and `Q`. For `Q > 0` this is mapped to the
 Stacy parameterisation of
 [`pcens_cdf.pcens_pgengamma.orig_dunif()`](https://primarycensored.epinowcast.org/reference/pcens_cdf.pcens_pgengamma.orig_dunif.md)

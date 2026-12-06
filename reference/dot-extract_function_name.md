@@ -4,7 +4,7 @@ This helper function extracts the base name of a function, removing
 namespace prefixes. Base R distribution functions are identified from
 the C routine they call. Functions exported by another package (for
 example
-[`flexsurv::pgengamma.orig()`](http://chjackson.github.io/flexsurv-dev/reference/GenGamma.orig.md))
+[`flexsurv::pgengamma.orig()`](https://chjackson.github.io/flexsurv/reference/GenGamma.orig.html))
 are identified by their exported name.
 
 ## Usage

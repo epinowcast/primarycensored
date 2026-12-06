@@ -162,9 +162,12 @@ The function creates a `pcens` object with
 [`new_pcens()`](https://primarycensored.epinowcast.org/reference/new_pcens.md)
 and computes the PMF with
 [`pcens_pmf()`](https://primarycensored.epinowcast.org/reference/pcens_pmf.md).
-This evaluates the CDF once for all unique points (including both \\d\\
-and \\d + \text{swindow}\\) and reuses these values to calculate the PMF
-for each input value.
+This evaluates the CDF once for all unique points (including \\d\\,
+\\d + \text{swindow}\\, `L` and `D`) for each value of `pwindow`, and
+reuses these values to calculate the PMF for each input value.
+`pwindow`, `swindow`, `L` and `D` must each have length 1 or the length
+of `x`. The delay and primary event distribution parameters must be
+single values.
 
 When the secondary censoring interval extends past the upper truncation
 point (\\d + \text{swindow} \> D\\) but the lower endpoint satisfies \\d
@@ -207,7 +210,7 @@ density is found from the name of `pdist` (for example
 [`dgamma()`](https://rdrr.io/r/stats/GammaDist.html) for
 [`pgamma()`](https://rdrr.io/r/stats/GammaDist.html)) and an error is
 raised if it cannot be found. Densities are normalised for truncation in
-the same way as probabilities. `swindow` may be a vector, so densities
+the same way as probabilities. As `swindow` may be a vector, densities
 and probabilities can be mixed in one call.
 
 ## See also
@@ -245,4 +248,11 @@ dprimarycensored(
   pwindow = 1, swindow = 0, shape = 1.5, scale = 2.0
 )
 #> [1] 0.2978115 0.3343091 0.2086035
+
+# Example: a primary window and truncation point per observation
+dprimarycensored(
+  c(1, 2, 3), pweibull,
+  pwindow = c(1, 2, 1), D = c(10, 10, Inf), shape = 1.5, scale = 2.0
+)
+#> [1] 0.3463322 0.3101660 0.1504490
 ```

@@ -7,7 +7,7 @@ negative or `-Inf` for delay distributions with support below zero.
 ## Usage
 
 ``` r
-.check_truncation_bounds(L, D)
+.check_truncation_bounds(L, D, vector = FALSE)
 ```
 
 ## Arguments
@@ -19,6 +19,11 @@ negative or `-Inf` for delay distributions with support below zero.
 - D:
 
   Upper truncation bound
+
+- vector:
+
+  Logical; if `TRUE`, `L` and `D` may be vectors, and the first row with
+  `L >= D` is reported.
 
 ## Value
 

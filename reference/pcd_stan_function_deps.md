@@ -36,6 +36,7 @@ Tools for working with package Stan functions
 [`pcd_stan_dist_id()`](https://primarycensored.epinowcast.org/reference/pcd_stan_dist_id.md),
 [`pcd_stan_files()`](https://primarycensored.epinowcast.org/reference/pcd_stan_files.md),
 [`pcd_stan_functions()`](https://primarycensored.epinowcast.org/reference/pcd_stan_functions.md),
+[`pcd_stan_header()`](https://primarycensored.epinowcast.org/reference/pcd_stan_header.md),
 [`pcd_stan_path()`](https://primarycensored.epinowcast.org/reference/pcd_stan_path.md)
 
 ## Examples
@@ -58,29 +59,31 @@ pcd_stan_function_deps("primarycensored_lpmf")
 #> [13] "discretestep_lcdf"                        
 #> [14] "hazards_to_pmf"                           
 #> [15] "discretehazard_lcdf"                      
-#> [16] "primarycensored_uniform_lcdf_from_terms"  
-#> [17] "gamma_lcdf_logx"                          
-#> [18] "gamma_log_rate"                           
-#> [19] "primarycensored_gamma_uniform_terms"      
-#> [20] "lognormal_lcdf_underflows"                
-#> [21] "primarycensored_lognormal_uniform_terms"  
-#> [22] "log_weibull_g"                            
-#> [23] "primarycensored_weibull_uniform_terms"    
-#> [24] "gengamma_lcdf"                            
-#> [25] "primarycensored_gengamma_uniform_terms"   
-#> [26] "primarycensored_exponential_uniform_terms"
-#> [27] "primarycensored_normal_uniform_terms"     
-#> [28] "primarycensored_beta_uniform_terms"       
-#> [29] "primarycensored_inv_gamma_lcdf"           
-#> [30] "primarycensored_invgamma_uniform_terms"   
-#> [31] "primarycensored_pareto_uniform_terms"     
-#> [32] "primarycensored_uniform_terms"            
-#> [33] "primarycensored_analytical_lcdf_raw"      
-#> [34] "primarycensored_analytical_lcdf"          
-#> [35] "primarycensored_analytical_cdf"           
-#> [36] "primarycensored_cdf"                      
-#> [37] "primarycensored_lcdf"                     
-#> [38] "primarycensored_lpmf"                     
+#> [16] "check_for_cpp_uniform"                    
+#> [17] "primarycensored_uniform_lcdf_from_terms"  
+#> [18] "gamma_lcdf_logx"                          
+#> [19] "gamma_log_rate"                           
+#> [20] "primarycensored_gamma_uniform_terms"      
+#> [21] "lognormal_lcdf_underflows"                
+#> [22] "primarycensored_lognormal_uniform_terms"  
+#> [23] "log_weibull_g"                            
+#> [24] "primarycensored_weibull_uniform_terms"    
+#> [25] "gengamma_lcdf"                            
+#> [26] "primarycensored_gengamma_uniform_terms"   
+#> [27] "primarycensored_exponential_uniform_terms"
+#> [28] "primarycensored_normal_uniform_terms"     
+#> [29] "primarycensored_beta_uniform_terms"       
+#> [30] "primarycensored_inv_gamma_lcdf"           
+#> [31] "primarycensored_invgamma_uniform_terms"   
+#> [32] "primarycensored_pareto_uniform_terms"     
+#> [33] "primarycensored_uniform_terms"            
+#> [34] "primarycensored_uniform_lcdf"             
+#> [35] "primarycensored_analytical_lcdf_raw"      
+#> [36] "primarycensored_analytical_lcdf"          
+#> [37] "primarycensored_analytical_cdf"           
+#> [38] "primarycensored_cdf"                      
+#> [39] "primarycensored_lcdf"                     
+#> [40] "primarycensored_lpmf"                     
 
 # A function with no dependencies
 pcd_stan_function_deps("expgrowth_pdf")

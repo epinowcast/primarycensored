@@ -317,7 +317,7 @@ Which was also found by Cori *et al*^(\[[2](#ref-cori2013new)\]).
 
 The generalised gamma distribution, in the parameterisation of
 Stacy^(\[[3](#ref-stacy1962generalization)\]) as implemented by
-[`flexsurv::pgengamma.orig()`](http://chjackson.github.io/flexsurv-dev/reference/GenGamma.orig.md),
+[`flexsurv::pgengamma.orig()`](https://chjackson.github.io/flexsurv/reference/GenGamma.orig.html),
 has the density function:
 
 \\ f_T(z; a, \theta, k) = \begin{cases}

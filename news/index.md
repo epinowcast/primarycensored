@@ -2,8 +2,31 @@
 
 ## primarycensored (development version)
 
+### Breaking changes
+
+- [`pcd_load_stan_functions()`](https://primarycensored.epinowcast.org/reference/pcd_load_stan_functions.md)
+  now declares the functions that have a C++ version without a body,
+  through its new `cpp` argument. Code that uses them must be compiled
+  with the header from
+  [`pcd_stan_header()`](https://primarycensored.epinowcast.org/reference/pcd_stan_header.md),
+  which is copied next to `output_file` when writing to a file. Use
+  `cpp = FALSE` for Stan code that compiles on its own. See
+  [\#362](https://github.com/epinowcast/primarycensored/issues/362).
+
 ### New features
 
+- [`dprimarycensored()`](https://primarycensored.epinowcast.org/reference/dprimarycensored.md)
+  and
+  [`pprimarycensored()`](https://primarycensored.epinowcast.org/reference/pprimarycensored.md)
+  accept vectors for `pwindow`, `L` and `D`, as
+  [`dprimarycensored()`](https://primarycensored.epinowcast.org/reference/dprimarycensored.md)
+  already did for `swindow`. Each must have length 1 or the length of
+  `x` or `q`. The CDF is evaluated once per unique point for each
+  `pwindow`, so data with mixed settings need only one call.
+  [`fitdistdoublecens()`](https://primarycensored.epinowcast.org/reference/fitdistdoublecens.md)
+  uses the same code. See
+  [\#376](https://github.com/epinowcast/primarycensored/issues/376) and
+  [\#390](https://github.com/epinowcast/primarycensored/issues/390).
 - Stan has uniform primary analytical solutions for exponential, normal,
   beta, chi-square and Pareto delays.
   [`pcens_cdf()`](https://primarycensored.epinowcast.org/reference/pcens_cdf.md)
@@ -46,6 +69,15 @@
 
 ### Performance
 
+- The uniform primary log CDFs for lognormal, gamma and Weibull delays
+  have C++ versions with closed-form gradients, used by
+  `primarycensored_lpmf()`, `primarycensored_lcdf()` and
+  `primarycensored_sone_pmf_vectorized()`.
+  [`pcd_cmdstan_model()`](https://primarycensored.epinowcast.org/reference/pcd_cmdstan_model.md)
+  uses them by default, and the new
+  [`pcd_stan_header()`](https://primarycensored.epinowcast.org/reference/pcd_stan_header.md)
+  gives the header to compile other models with. See
+  [\#362](https://github.com/epinowcast/primarycensored/issues/362).
 - The analytical
   [`pcens_cdf()`](https://primarycensored.epinowcast.org/reference/pcens_cdf.md)
   methods for gamma, lognormal, Weibull and generalised gamma delays
@@ -224,9 +256,9 @@ and
   distribution with a uniform primary event, in R and Stan. In R,
   [`pcens_cdf()`](https://primarycensored.epinowcast.org/reference/pcens_cdf.md)
   gains methods for
-  [`flexsurv::pgengamma.orig()`](http://chjackson.github.io/flexsurv-dev/reference/GenGamma.orig.md)
+  [`flexsurv::pgengamma.orig()`](https://chjackson.github.io/flexsurv/reference/GenGamma.orig.html)
   (Stacy parameterisation, always analytical) and
-  [`flexsurv::pgengamma()`](http://chjackson.github.io/flexsurv-dev/reference/GenGamma.md)
+  [`flexsurv::pgengamma()`](https://chjackson.github.io/flexsurv/reference/GenGamma.html)
   (Prentice parameterisation, analytical for `Q > 0` and numeric
   otherwise).
   [`pprimarycensored()`](https://primarycensored.epinowcast.org/reference/pprimarycensored.md)
@@ -240,7 +272,7 @@ and
   [`pcd_cmdstan_model()`](https://primarycensored.epinowcast.org/reference/pcd_cmdstan_model.md).
   `flexsurv` has been added to `Suggests`.
 - Functions exported by other packages (for example
-  [`flexsurv::pgengamma.orig()`](http://chjackson.github.io/flexsurv-dev/reference/GenGamma.orig.md))
+  [`flexsurv::pgengamma.orig()`](https://chjackson.github.io/flexsurv/reference/GenGamma.orig.html))
   are now identified by name when passed as `pdist` or `dprimary`, so
   analytical solutions are used without needing
   [`add_name_attribute()`](https://primarycensored.epinowcast.org/reference/add_name_attribute.md).
