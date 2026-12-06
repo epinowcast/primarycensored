@@ -29,8 +29,10 @@ cpp_cases <- list(
     c(8, 2), c(3, 0.5), c(-2, 1), c(20, 5), c(0.5, 3), c(40, 1)
   )),
   list(dist_id = 19L, params = list(5, 2.5, 12)),
+  # The finite-difference test uses the first case, so its y_min is not an
+  # integer delay, where G has a kink
   list(dist_id = 21L, params = list(
-    c(1, 2), c(0.5, 1), c(2, 3.5), c(0.3, 0.7), c(1.5, 1.02), c(0.9, 2),
+    c(0.9, 2), c(1, 2), c(0.5, 1), c(2, 3.5), c(0.3, 0.7), c(1.5, 1.02),
     c(0.99, 1.5)
   )),
   list(dist_id = 22L, params = list(c(5, 2), c(3, 0.5), c(10, 4)))
