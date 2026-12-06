@@ -44,21 +44,23 @@ compile_cpp_and_stan <- function(model_code, name, fallback = FALSE) {
 }
 
 # Code for a probe model. Its parameters are on the unconstrained scale, so
-# there is no Jacobian term. stan_log_prob() and stan_gq() set `n_params`
-# from them. `out_code` fills `vector[N] out` from `dist_id`, `params` and
-# `pwindow`, and the data declared in `data_code`.
-# The target is the weighted sum of the finite elements of `out`, and `out`
-# is also a generated quantity.
+# there is no Jacobian term: theta holds the delay parameters, the first on
+# the identity scale for the lognormal (1) and normal (18) and the others on
+# the log scale, then the primary parameters. `out_code` fills
+# `vector[N] out` from `dist_id`, `params`, `primary_id`, `primary_params`
+# and the data declared in `data_code`. The target is the weighted sum of the
+# finite elements of `out`, and `out` is also a generated quantity.
 cpp_probe_code <- function(data_code, out_code) {
   paste0(
-    "data {\n  int dist_id;\n  int n_params;\n  real pwindow;\n  int N;\n",
-    data_code,
-    "\n  vector[N] w;\n}\n",
-    "parameters {\n  vector[n_params] theta;\n}\n",
+    "data {\n  int dist_id;\n  int n_params;\n  int primary_id;\n",
+    "  int n_primary;\n  int N;\n", data_code, "\n  vector[N] w;\n}\n",
+    "parameters {\n  vector[n_params + n_primary] theta;\n}\n",
     "transformed parameters {\n  array[n_params] real params;\n",
-    "  params[1] = dist_id == 1 || dist_id == 18 ? theta[1]",
-    " : exp(theta[1]);\n",
-    "  for (i in 2:n_params) params[i] = exp(theta[i]);\n}\n",
+    "  for (j in 1:n_params) {\n",
+    "    params[j] = (dist_id == 1 || dist_id == 18) && j == 1 ? theta[j]\n",
+    "      : exp(theta[j]);\n  }\n",
+    "  array[n_primary] real primary_params = to_array_1d(\n",
+    "    theta[(n_params + 1):(n_params + n_primary)]\n  );\n}\n",
     "model {\n  vector[N] out;\n", out_code, "\n",
     "  for (i in 1:N) {\n",
     "    if (!is_inf(out[i]) && !is_nan(out[i])) {\n",
@@ -67,15 +69,17 @@ cpp_probe_code <- function(data_code, out_code) {
   )
 }
 
-# Unconstrained parameters for the probe models.
-cpp_probe_theta <- function(dist_id, params) {
-  if (dist_id %in% c(1L, 18L)) c(params[1], log(params[2])) else log(params)
+# Unconstrained parameters of the probe models.
+cpp_probe_theta <- function(dist_id, params, primary_params) {
+  location <- seq_along(params) == 1L & dist_id %in% c(1L, 18L)
+  c(ifelse(location, params, log(abs(params))), primary_params)
 }
 
 # Expects the C++ and Stan values of `out` to match, including which are
-# infinite or NaN.
-expect_cpp_values_match <- function(models, data, params, info) {
-  init <- list(theta = cpp_probe_theta(data$dist_id, params))
+# infinite or NaN. `theta` is the unconstrained parameter vector of the
+# probe model.
+expect_cpp_values_match <- function(models, data, theta, info) {
+  init <- list(theta = theta)
   stan <- stan_gq(models$stan, data, init, "out")
   cpp <- stan_gq(models$cpp, data, init, "out")
   testthat::expect_identical(is.nan(cpp), is.nan(stan), info = info)
@@ -102,27 +106,30 @@ expect_cpp_values_match <- function(models, data, params, info) {
 # CDFs close to 0, so small differences in how Stan and the C++ code
 # differentiate the special functions are amplified by about 1 / PMF, as
 # described in issue 404. The C++ gradient is checked against a 50-digit
-# reference there instead. Elements whose cancellation error (see
-# pmf_cancellation_error()) is above 1e-12, the lp tolerance, also get
-# zero weight.
-expect_cpp_gradient_matches <- function(models, data, params, info,
-                                        model = "cpp", tolerance = 1e-8,
-                                        upper_tail = FALSE) {
-  upars <- list(theta = cpp_probe_theta(data$dist_id, params))
+# reference there instead. With a uniform primary, elements whose
+# cancellation error (see pmf_cancellation_error()) is above 1e-12, the lp
+# tolerance, also get zero weight.
+expect_cpp_gradient_matches <- function(models, data, theta, info,
+                                        upper_tail, model) {
+  upars <- list(theta = theta)
   out <- stan_gq(models$stan, data, upars, "out")
   data$w[!is.na(out) & out < -500] <- 0
   if (upper_tail) {
     past_mode <- seq_along(out) > which.max(out)
     data$w[past_mode & out < -10] <- 0
-    err <- pmf_cancellation_error(models$stan, data, params, upars, out)
-    data$w[is.na(err) | err > 1e-12] <- 0
+    if (data$primary_id == 1L) {
+      err <- pmf_cancellation_error(
+        models$stan, data, data$fixed, upars, out
+      )
+      data$w[is.na(err) | err > 1e-12] <- 0
+    }
   }
   stan <- stan_log_prob(models$stan, data, upars)
   cpp <- stan_log_prob(models[[model]], data, upars)
   testthat::expect_equal(cpp$lp, stan$lp, tolerance = 1e-12, info = info)
   testthat::expect_equal(
     cpp$grad, stan$grad,
-    tolerance = tolerance, info = info
+    tolerance = 1e-8, info = info
   )
 }
 
@@ -189,9 +196,8 @@ skip_if_no_log_prob <- function() {
 # models have only unconstrained parameters, so these are on the
 # unconstrained scale.
 stan_log_prob <- function(model, data, upars) {
-  data$n_params <- length(upars$theta)
   # A 1d array, so one parameter is not written to JSON as a scalar
-  upars$theta <- array(upars$theta, dim = data$n_params)
+  upars$theta <- array(upars$theta, dim = length(upars$theta))
   run_dir <- tempfile("logprob")
   dir.create(run_dir)
   data_file <- file.path(run_dir, "data.json")
@@ -218,8 +224,7 @@ stan_log_prob <- function(model, data, upars) {
 # Generated quantities named `name` at parameters `init` (a named list with
 # `theta`), at full precision.
 stan_gq <- function(model, data, init, name) {
-  data$n_params <- length(init$theta)
-  init$theta <- array(init$theta, dim = data$n_params)
+  init$theta <- array(init$theta, dim = length(init$theta))
   fit <- model$sample(
     data = data, init = list(init), fixed_param = TRUE, chains = 1,
     iter_sampling = 1, sig_figs = 18, refresh = 0, show_messages = FALSE,

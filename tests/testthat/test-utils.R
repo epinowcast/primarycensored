@@ -275,3 +275,13 @@ test_that(".same_primary matches names, aliases and function names", {
   expect_false(.same_primary("uniform", "pexpgrowth"))
   expect_false(.same_primary("dfoo", "pbar"))
 })
+
+test_that(".log_diff_exp() keeps missing inputs missing", {
+  expect_equal(.log_diff_exp(log(3), log(1)), log(2))
+  expect_identical(.log_diff_exp(0, 1), -Inf)
+  expect_identical(.log_diff_exp(-Inf, -Inf), -Inf)
+  out <- .log_diff_exp(c(log(3), NA, 1, NaN), c(log(1), 0, NA, 0))
+  expect_equal(out[1], log(2))
+  expect_true(all(is.na(out[2:4])))
+  expect_true(is.na(.log_diff_exp(NA_real_, 0)))
+})

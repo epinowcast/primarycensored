@@ -128,7 +128,8 @@ pcd_stan_compile_args <- function(code = NULL,
 .pcd_cpp_functions <- function() {
   c(
     "primarycensored_uniform_lcdf",
-    "primarycensored_uniform_lcdf_vectorized"
+    "primarycensored_uniform_lcdf_vectorized",
+    "primarycensored_tilt_pair"
   )
 }
 
