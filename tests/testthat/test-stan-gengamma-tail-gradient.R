@@ -42,7 +42,10 @@ gengamma_gradient_at <- function(model, d, params, pwindow = 1, L = 0,
   stan_gradient_at( # nolint: object_usage_linter.
     model,
     data = list(d = d, pwindow = pwindow, L = L, D = D),
-    init = list(shape = params[1], scale = params[2], k = params[3])
+    init = list(shape = params[1], scale = params[2], k = params[3]),
+    # The log CDF here is down to -2400, so the default step of 1e-6 leaves
+    # rounding noise above the tolerance on some platforms (#433)
+    epsilon = 1e-4
   )
 }
 

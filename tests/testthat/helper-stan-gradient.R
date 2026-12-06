@@ -7,11 +7,18 @@
 # error exceeds `error`, so it is set high here and the comparison is left
 # to the tests. A failed initialisation still errors, and is reported
 # through the flags, read from the captured CmdStan output.
-stan_gradient_at <- function(model, data, init) {
+#
+# `epsilon` is the finite-difference step. Where the target is large, as
+# deep in a tail, rounding in the target is about its ulp over `epsilon`,
+# so a larger step than CmdStan's default of 1e-6 gives a more accurate
+# finite difference.
+stan_gradient_at <- function(model, data, init, epsilon = 1e-6) {
   fit <- NULL
   out <- utils::capture.output(
     fit <- tryCatch( # nolint: implicit_assignment_linter.
-      model$diagnose(data = data, init = list(init), error = 1e10),
+      model$diagnose(
+        data = data, init = list(init), error = 1e10, epsilon = epsilon
+      ),
       error = function(e) NULL
     )
   )
