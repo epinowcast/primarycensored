@@ -16,6 +16,7 @@ cpp_cases <- list(
   list(dist_id = 3L, params = list(
     c(1.5, 5), c(0.7, 2), c(3, 30), c(5, 0.8), c(0.8, 3)
   )),
+  list(dist_id = 4L, params = list(0.4, 0.05, 2, 10)),
   list(dist_id = 5L, params = list(
     c(1.5, 3, 2), c(0.7, 4, 3), c(2, 6, 0.5), c(1, 5, 1), c(3, 8, 20),
     c(1.5, 3, 30), c(0.4, 0.5, 8)
@@ -118,6 +119,7 @@ far_upper_L <- function(dist_id, params, setting) {
     "1" = stats::plnorm(at, params[1], params[2], lower.tail = FALSE),
     "2" = stats::pgamma(at, params[1], params[2], lower.tail = FALSE),
     "3" = stats::pweibull(at, params[1], params[2], lower.tail = FALSE),
+    "4" = stats::pexp(at, params[1], lower.tail = FALSE),
     "5" = stats::pgamma(
       (at / params[2])^params[1], params[3],
       lower.tail = FALSE

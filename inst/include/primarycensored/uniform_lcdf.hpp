@@ -5,8 +5,8 @@
  * C++ versions, with closed-form gradients, of the primarycensored Stan
  * functions primarycensored_uniform_lcdf() and
  * primarycensored_uniform_lcdf_vectorized(), for lognormal, gamma, Weibull,
- * generalised gamma, chi-square, inverse gamma, inverse chi-square and
- * scaled inverse chi-square delays with a uniform primary.
+ * exponential, generalised gamma, chi-square, inverse gamma, inverse
+ * chi-square and scaled inverse chi-square delays with a uniform primary.
  *
  * Their Stan bodies, in inst/stan/functions/primarycensored_analytical_cdf.stan
  * of the primarycensored package, are the reference. Values match the Stan
@@ -18,14 +18,16 @@
  * gives dG/dtheta = -E[dT/dtheta 1{T < t}], so
  *   d lcdf / dtheta = (dG/dtheta(d) - dG/dtheta(q)) / (G(d) - G(q)).
  * Below, r = M / (t F_T), L_a = d log P(a, x) / da for the regularised
- * lower incomplete gamma P, and dG/dtheta is given divided by t F_T, which
- * keeps it finite where t F_T underflows.
+ * lower incomplete gamma P, and dG/dtheta is given divided by the first Stan
+ * term, t F_T, which keeps it finite where t F_T underflows.
  * Lognormal (mu, sigma), z = (log t - mu) / sigma:
  *   dG/dmu = -r,  dG/dsigma = -sigma r + phi(z) / F_T.
  * Gamma (k, beta), y = beta t:
  *   dG/dbeta = r / beta,  dG/dk = L_k(y) - r (1 / k + L_{k + 1}(y)).
  * Weibull (k, lambda), x = (t / lambda)^k, a = 1 + 1 / k:
  *   dG/dlambda = -r / lambda,  dG/dk = r (L_a(x) + psi(a)) / k^2.
+ * Exponential (rate), whose first Stan term is G and M = t F_T - G:
+ *   dG/drate = M / (rate G).
  * Generalised gamma (shape, scale, k), x = (t / scale)^shape,
  * a = k + 1 / shape:
  *   dG/dshape = r (L_a(x) + psi(a)) / shape^2,  dG/dscale = -r / scale,
@@ -268,6 +270,46 @@ inline Node weibull_node(double t, double k, double lambda, bool grad) {
   return nd;
 }
 
+
+/**
+ * Exponential terms at t, as primarycensored_exponential_uniform_terms().
+ * log_tF holds log G(t) and log_M is -inf.
+ *
+ * @param t Delay, an integer.
+ * @param rate Rate.
+ * @param grad Whether to compute dG.
+ * @return The node at t.
+ */
+inline Node exponential_node(double t, double rate, bool grad) {
+  Node nd;
+  if (t <= 0) {
+    return nd;
+  }
+  const double x = rate * t;
+  double log_x_shortfall;
+  if (x < 0.1) {
+    // x - 1 + exp(-x) = x^2 / 2 * sum_k 2 (-x)^k / (k + 2)!
+    double term = 1;
+    double series = 1;
+    for (int k = 1; k <= 10; ++k) {
+      term *= -x / (k + 2);
+      series += term;
+    }
+    log_x_shortfall
+        = 2 * std::log(x) - stan::math::LOG_TWO + std::log(series);
+  } else {
+    log_x_shortfall = stan::math::log_diff_exp(std::log(x),
+                                               stan::math::log1m_exp(-x));
+  }
+  nd.log_tF = log_x_shortfall - std::log(rate);
+  if (grad) {
+    // dG/drate = (t F_T - G) / rate
+    const double log_tF = std::log(t) + stan::math::log1m_exp(-x);
+    nd.dG[0] = std::expm1(log_tF - nd.log_tF) / rate;
+  }
+  return nd;
+}
+
 /**
  * Generalised gamma terms at t, as primarycensored_gengamma_uniform_terms().
  *
@@ -459,6 +501,7 @@ inline Node scaled_inv_chi_square_node(double t, double nu, double s,
  */
 inline std::size_t n_params(int dist_id) {
   switch (dist_id) {
+    case 4:
     case 13:
     case 19:
       return 1;
@@ -493,6 +536,8 @@ inline Node node(int dist_id, double t, const std::vector<double>& p,
       return gamma_node(t, p[0], p[1], grad);
     case 3:
       return weibull_node(t, p[0], p[1], grad);
+    case 4:
+      return exponential_node(t, p[0], grad);
     case 5:
       return gengamma_node(t, p[0], p[1], p[2], grad);
     case 13:
