@@ -4,8 +4,10 @@
 /**
  * C++ versions, with closed-form gradients, of the primarycensored Stan
  * functions primarycensored_uniform_lcdf() and
- * primarycensored_uniform_lcdf_vectorized(), for lognormal, gamma and
- * Weibull delays with a uniform primary.
+ * primarycensored_uniform_lcdf_vectorized(), for lognormal, gamma, Weibull,
+ * exponential, generalised gamma, chi-square, inverse gamma, inverse
+ * chi-square, scaled inverse chi-square, Pareto and normal delays with a
+ * uniform primary.
  *
  * Their Stan bodies, in inst/stan/functions/primarycensored_analytical_cdf.stan
  * of the primarycensored package, are the reference. Values match the Stan
@@ -13,32 +15,50 @@
  *
  * With G(t) = t F_T(t) - M(t) = E[(t - T)^+], where M is the partial
  * expectation, the censored CDF is (G(d) - G(q)) / pwindow with
- * q = max(d - pwindow, 0). Writing T = T(theta, U) for a base variable U
- * gives dG/dtheta = -E[dT/dtheta 1{T < t}], so
+ * q = max(d - pwindow, 0) (d - pwindow for the normal). Writing
+ * T = T(theta, U) for a base variable U gives
+ * dG/dtheta = -E[dT/dtheta 1{T < t}], so
  *   d lcdf / dtheta = (dG/dtheta(d) - dG/dtheta(q)) / (G(d) - G(q)).
+ * Below, r = M / (t F_T), L_a = d log P(a, x) / da for the regularised
+ * lower incomplete gamma P, and dG/dtheta is given divided by the first Stan
+ * term, t F_T, which keeps it finite where t F_T underflows.
  * Lognormal (mu, sigma), z = (log t - mu) / sigma:
- *   dG/dmu = -M,  dG/dsigma = -sigma M + t phi(z).
- * Gamma (k, beta), y = beta t, h = y^k e^{-y} / Gamma(k + 1),
- * P_a = dP/da for the regularised lower incomplete gamma P:
- *   dG/dbeta = M / beta,
- *   dG/dk = t P_a(k, y) - P(k + 1, y) / beta - (k / beta) P_a(k + 1, y),
- *   P_a(k + 1, y) = P_a(k, y) - h (log y - psi(k + 1)).
+ *   dG/dmu = -r,  dG/dsigma = -sigma r + phi(z) / F_T.
+ * Gamma (k, beta), y = beta t:
+ *   dG/dbeta = r / beta,  dG/dk = L_k(y) - r (1 / k + L_{k + 1}(y)).
  * Weibull (k, lambda), x = (t / lambda)^k, a = 1 + 1 / k:
- *   dG/dlambda = -M / lambda,
- *   dG/dk = lambda Gamma(a) (P_a(a, x) + P(a, x) psi(a)) / k^2.
+ *   dG/dlambda = -r / lambda,  dG/dk = r (L_a(x) + psi(a)) / k^2.
+ * Exponential (rate), whose first Stan term is G and M = t F_T - G:
+ *   dG/drate = M / (rate G).
+ * Generalised gamma (shape, scale, k), x = (t / scale)^shape,
+ * a = k + 1 / shape:
+ *   dG/dshape = r (L_a(x) + psi(a)) / shape^2,  dG/dscale = -r / scale,
+ *   dG/dk = L_k(x) - r (psi(a) - psi(k) + L_a(x)).
+ * Inverse gamma (alpha, beta), x = beta / t, with N_a = d log Q(a, x) / da
+ * for the regularised upper incomplete gamma Q:
+ *   dG/dalpha = N_alpha - r (N_{alpha - 1} - 1 / (alpha - 1)),
+ *   dG/dbeta = -r / beta.
+ * The chi-square and inverse chi-square families follow by the chain rule.
+ * Pareto (y_min, alpha), whose first Stan term is G, L = log(t / y_min):
+ *   dG/dy_min = -(t F_T - G) / (y_min G),
+ *   dG/dalpha = y_min int_0^L v exp(-(alpha - 1) v) dv / G.
+ * Normal (mu, sigma), whose first Stan term is G, z = (t - mu) / sigma:
+ *   dG/dmu = -Phi(z) / G,  dG/dsigma = phi(z) / G.
  * Each function is one autodiff node.
  *
  * The functions are put in stan::math. For var arguments argument-dependent
  * lookup also finds them, so they are used even if the Stan bodies are
  * compiled in alongside this header.
  *
- * P_a uses Eigen's igamma_der_a when Eigen is 3.4 or later (the #if below).
- * Otherwise, or if PRIMARYCENSORED_STAN_DPDA is defined, it is found by
- * nested autodiff (see dP_da()).
+ * dP/da uses Eigen's igamma_der_a when Eigen is 3.4 or later (the #if
+ * below). Otherwise, or if PRIMARYCENSORED_STAN_DPDA is defined, it is found
+ * by nested autodiff (see dP_da()).
  */
 
 #include <stan/math.hpp>
+#include <stan/math/fwd.hpp>
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <limits>
 #include <ostream>
@@ -58,10 +78,20 @@ namespace internal {
 constexpr double neg_inf = -std::numeric_limits<double>::infinity();
 
 /**
+ * Largest number of delay parameters.
+ */
+constexpr std::size_t max_params = 3;
+
+/**
+ * Gradient with respect to the delay parameters. Unused elements are 0.
+ */
+using Grad = std::array<double, max_params>;
+
+/**
  * Log CDF of a unit rate gamma from log(x), as gamma_lcdf_logx() in Stan.
  *
  * Sums the lower series below x = (a + 1) / 2 and calls gamma_lcdf()
- * elsewhere. The shape may be a var, which the dP/da fallback uses.
+ * elsewhere. The shape may be a var or fvar, which the gradients use.
  *
  * @param log_x Log of the argument.
  * @param a Shape, positive and finite.
@@ -114,18 +144,35 @@ inline double dP_da(double a, double x) {
 }
 
 /**
- * Terms and gradient pieces at one integer delay.
+ * Derivative of log P(a, x) with respect to a.
  *
- * log_tF and log_M are the two Stan terms. dG1 and dG2 are dG/dtheta for
- * the two parameters, except for lognormal, which keeps log_tphi and forms
- * the gradient on the log scale in scaled_dG().
+ * Where gamma_lcdf_logx() sums its series this differentiates the series in
+ * forward mode, which stays accurate however small P is. Elsewhere it is
+ * dP_da() / P.
+ *
+ * @param a Shape.
+ * @param log_x Log of the argument.
+ * @param log_P log P(a, exp(log_x)).
+ * @return d log P(a, x) / da.
+ */
+inline double dlogP_da(double a, double log_x, double log_P) {
+  const double x = std::exp(log_x);
+  if (x < 0.5 * (a + 1)) {
+    return gamma_lcdf_logx(log_x, stan::math::fvar<double>(a, 1)).d_;
+  }
+  return dP_da(a, x) * std::exp(-log_P);
+}
+
+/**
+ * Terms and gradient pieces at one delay.
+ *
+ * log_tF and log_M are the two Stan terms. dG is dG/dtheta divided by
+ * exp(log_tF), and is not used where log_tF is -inf.
  */
 struct Node {
   double log_tF = neg_inf;
   double log_M = neg_inf;
-  double log_tphi = neg_inf;
-  double dG1 = 0;
-  double dG2 = 0;
+  Grad dG{};
 };
 
 /**
@@ -134,9 +181,10 @@ struct Node {
  * @param t Delay, an integer.
  * @param mu Location on the log scale.
  * @param sigma Scale on the log scale.
+ * @param grad Whether to compute dG.
  * @return The node at t.
  */
-inline Node lognormal_node(double t, double mu, double sigma) {
+inline Node lognormal_node(double t, double mu, double sigma, bool grad) {
   Node nd;
   if (t <= 0) {
     return nd;
@@ -144,12 +192,19 @@ inline Node lognormal_node(double t, double mu, double sigma) {
   const double log_t = std::log(t);
   const double s2 = sigma * sigma;
   const double z = (log_t - mu) / sigma;
-  if (!(z < -38)) {
-    nd.log_tF = log_t + stan::math::lognormal_lcdf(t, mu, sigma);
-    nd.log_tphi = log_t - 0.5 * z * z - 0.5 * stan::math::LOG_TWO_PI;
+  if (z < -38) {
+    // The partial expectation term, at z - sigma, underflows too
+    return nd;
   }
+  nd.log_tF = log_t + stan::math::lognormal_lcdf(t, mu, sigma);
   if (!((log_t - (mu + s2)) / sigma < -38)) {
     nd.log_M = mu + 0.5 * s2 + stan::math::lognormal_lcdf(t, mu + s2, sigma);
+  }
+  if (grad) {
+    const double r = std::exp(nd.log_M - nd.log_tF);
+    const double log_tphi = log_t - 0.5 * z * z - 0.5 * stan::math::LOG_TWO_PI;
+    nd.dG[0] = -r;
+    nd.dG[1] = -sigma * r + std::exp(log_tphi - nd.log_tF);
   }
   return nd;
 }
@@ -160,7 +215,7 @@ inline Node lognormal_node(double t, double mu, double sigma) {
  * @param t Delay, an integer.
  * @param k Shape.
  * @param beta Rate, positive and finite.
- * @param grad Whether to compute dG1 and dG2.
+ * @param grad Whether to compute dG.
  * @return The node at t.
  */
 inline Node gamma_node(double t, double k, double beta, bool grad) {
@@ -176,16 +231,19 @@ inline Node gamma_node(double t, double k, double beta, bool grad) {
   const double log_y = log_t + log_beta;
   const double log_P_k1 = gamma_lcdf_logx(log_y, k + 1);
   const double log_h = k * log_y - std::exp(log_y) - stan::math::lgamma(k + 1);
-  nd.log_tF = log_t + stan::math::log_sum_exp(log_P_k1, log_h);
+  const double log_P_k = stan::math::log_sum_exp(log_P_k1, log_h);
+  nd.log_tF = log_t + log_P_k;
   nd.log_M = std::log(k) - log_beta + log_P_k1;
   if (grad) {
-    const double y = std::exp(log_y);
-    const double h = std::exp(log_h);
-    const double P_k1 = std::exp(log_P_k1);
-    const double dP_k = dP_da(k, y);
-    const double dP_k1 = dP_k - h * (log_y - stan::math::digamma(k + 1));
-    nd.dG1 = t * dP_k - P_k1 / beta - k / beta * dP_k1;
-    nd.dG2 = std::exp(nd.log_M) / beta;
+    // P(k, y) = P(k + 1, y) + h with dh/dk = h (log y - psi(k + 1))
+    const double L_k1 = dlogP_da(k + 1, log_y, log_P_k1);
+    const double L_k
+        = std::exp(log_P_k1 - log_P_k) * L_k1
+          + std::exp(log_h - log_P_k)
+                * (log_y - stan::math::digamma(k + 1));
+    const double r = std::exp(nd.log_M - nd.log_tF);
+    nd.dG[0] = L_k - r * (1 / k + L_k1);
+    nd.dG[1] = r / beta;
   }
   return nd;
 }
@@ -196,7 +254,7 @@ inline Node gamma_node(double t, double k, double beta, bool grad) {
  * @param t Delay, an integer.
  * @param k Shape.
  * @param lambda Scale.
- * @param grad Whether to compute dG1 and dG2.
+ * @param grad Whether to compute dG.
  * @return The node at t.
  */
 inline Node weibull_node(double t, double k, double lambda, bool grad) {
@@ -211,82 +269,451 @@ inline Node weibull_node(double t, double k, double lambda, bool grad) {
   nd.log_tF = std::log(t) + stan::math::weibull_lcdf(t, k, lambda);
   nd.log_M = std::log(lambda) + (log_P_a + stan::math::lgamma(a));
   if (grad) {
-    const double lg = lambda * stan::math::tgamma(a);
-    const double P_a = std::exp(log_P_a);
-    nd.dG1 = lg * (dP_da(a, x) + P_a * stan::math::digamma(a)) / (k * k);
-    nd.dG2 = -std::exp(nd.log_M) / lambda;
+    const double r = std::exp(nd.log_M - nd.log_tF);
+    const double L_a = dlogP_da(a, std::log(x), log_P_a);
+    nd.dG[0] = r * (L_a + stan::math::digamma(a)) / (k * k);
+    nd.dG[1] = -r / lambda;
   }
   return nd;
 }
 
 /**
+ * Exponential terms at t, as primarycensored_exponential_uniform_terms().
+ * log_tF holds log G(t) and log_M is -inf.
+ *
+ * @param t Delay, an integer.
+ * @param rate Rate.
+ * @param grad Whether to compute dG.
+ * @return The node at t.
+ */
+inline Node exponential_node(double t, double rate, bool grad) {
+  Node nd;
+  if (t <= 0) {
+    return nd;
+  }
+  const double x = rate * t;
+  double log_x_shortfall;
+  if (x < 0.1) {
+    // x - 1 + exp(-x) = x^2 / 2 * sum_k 2 (-x)^k / (k + 2)!
+    double term = 1;
+    double series = 1;
+    for (int k = 1; k <= 10; ++k) {
+      term *= -x / (k + 2);
+      series += term;
+    }
+    log_x_shortfall
+        = 2 * std::log(x) - stan::math::LOG_TWO + std::log(series);
+  } else {
+    log_x_shortfall = stan::math::log_diff_exp(std::log(x),
+                                               stan::math::log1m_exp(-x));
+  }
+  nd.log_tF = log_x_shortfall - std::log(rate);
+  if (grad) {
+    // dG/drate = (t F_T - G) / rate
+    const double log_tF = std::log(t) + stan::math::log1m_exp(-x);
+    nd.dG[0] = std::expm1(log_tF - nd.log_tF) / rate;
+  }
+  return nd;
+}
+
+/**
+ * Pareto terms at t, as primarycensored_pareto_uniform_terms(). The first
+ * term is log G and the second is -inf.
+ *
+ * @param t Delay, an integer.
+ * @param y_min Scale, the lower end of the support.
+ * @param alpha Shape.
+ * @param grad Whether to compute dG.
+ * @return The node at t.
+ */
+inline Node pareto_node(double t, double y_min, double alpha, bool grad) {
+  Node nd;
+  if (t <= y_min) {
+    return nd;
+  }
+  const double L = std::log(t) - std::log(y_min);
+  const double e = alpha - 1;
+  double log_G_over_y_min;
+  if (L * std::max(1.0, std::abs(e)) < 0.1) {
+    // sum_{n >= 2} L^n / n! * (1 + (-1)^n e^(n - 1))
+    double power = L;
+    double e_power = 1;
+    double g = 0;
+    for (int n = 2; n <= 14; ++n) {
+      power *= L / n;
+      e_power *= e;
+      g += power * (1 + (n % 2 == 0 ? e_power : -e_power));
+    }
+    log_G_over_y_min = std::log(g);
+  } else {
+    const double u = -e * L;
+    // expm1(u) / u, with a series near 0 as in Stan
+    const double expm1_over_u
+        = std::abs(u) < 1e-4 ? 1 + u * (0.5 + u * (1.0 / 6 + u * (1.0 / 24)))
+                             : std::expm1(u) / u;
+    log_G_over_y_min = std::log(std::expm1(L) - L * expm1_over_u);
+  }
+  nd.log_tF = std::log(y_min) + log_G_over_y_min;
+  if (grad) {
+    // dG/dy_min = -(t F_T - G) / y_min
+    const double log_tF = std::log(t) + stan::math::log1m_exp(-alpha * L);
+    nd.dG[0] = -std::expm1(log_tF - nd.log_tF) / y_min;
+    // dG/dalpha = y_min int_0^L v exp(-e v) dv
+    const double eL = e * L;
+    double integral;
+    if (std::abs(eL) < 0.1) {
+      // L^2 sum_n (-e L)^n / (n! (n + 2))
+      double term = 1;
+      double sum = 0.5;
+      for (int n = 1; n <= 15; ++n) {
+        term *= -eL / n;
+        sum += term / (n + 2);
+      }
+      integral = L * L * sum;
+    } else {
+      integral = (-std::expm1(-eL) - eL * std::exp(-eL)) / (e * e);
+    }
+    nd.dG[1] = integral * std::exp(-log_G_over_y_min);
+  }
+  return nd;
+}
+
+/**
+ * Normal terms at t, as primarycensored_normal_uniform_terms(). The first
+ * term is log G and the second is -inf.
+ *
+ * @param t Delay.
+ * @param mu Mean.
+ * @param sigma Standard deviation.
+ * @param grad Whether to compute dG.
+ * @return The node at t.
+ */
+inline Node normal_node(double t, double mu, double sigma, bool grad) {
+  Node nd;
+  const double z = (t - mu) / sigma;
+  const double log_phi = stan::math::std_normal_lpdf(z);
+  double log_g;
+  if (z < -10) {
+    // z * Phi(z) and phi(z) cancel, so use the asymptotic series
+    const double y = 1 / (z * z);
+    double term = 1;
+    double series = 1;
+    for (int k = 1; k <= 20; ++k) {
+      term *= -(2 * k + 1) * y;
+      series += term;
+    }
+    log_g = log_phi + std::log(y) + std::log(series);
+  } else {
+    log_g = std::log(std::exp(log_phi)
+                     + z * 0.5 * std::erfc(-z / stan::math::SQRT_TWO));
+  }
+  nd.log_tF = std::log(sigma) + log_g;
+  if (grad) {
+    nd.dG[0] = -std::exp(stan::math::std_normal_lcdf(z) - nd.log_tF);
+    nd.dG[1] = std::exp(log_phi - nd.log_tF);
+  }
+  return nd;
+}
+
+/**
+ * Generalised gamma terms at t, as primarycensored_gengamma_uniform_terms().
+ *
+ * @param t Delay, an integer.
+ * @param shape Shape.
+ * @param scale Scale.
+ * @param k Second shape.
+ * @param grad Whether to compute dG.
+ * @return The node at t.
+ */
+inline Node gengamma_node(double t, double shape, double scale, double k,
+                          bool grad) {
+  Node nd;
+  if (t <= 0) {
+    return nd;
+  }
+  // As gengamma_lcdf() in Stan, so the values match exactly
+  const double log_x = shape * (std::log(t) - std::log(scale));
+  const double a = k + 1 / shape;
+  const double log_P_k = gamma_lcdf_logx(log_x, k);
+  const double log_P_a = gamma_lcdf_logx(log_x, a);
+  nd.log_tF = std::log(t) + log_P_k;
+  nd.log_M = std::log(scale) + stan::math::lgamma(a) - stan::math::lgamma(k)
+             + log_P_a;
+  if (grad) {
+    const double r = std::exp(nd.log_M - nd.log_tF);
+    const double L_a = dlogP_da(a, log_x, log_P_a);
+    const double psi_a = stan::math::digamma(a);
+    nd.dG[0] = r * (L_a + psi_a) / (shape * shape);
+    nd.dG[1] = -r / scale;
+    nd.dG[2] = dlogP_da(k, log_x, log_P_k)
+               - r * (psi_a - stan::math::digamma(k) + L_a);
+  }
+  return nd;
+}
+
+/**
+ * Log CDF of an inverse gamma, as primarycensored_inv_gamma_lcdf() in Stan.
+ *
+ * The shape may be an fvar, which gives d log Q / dalpha for the
+ * regularised upper incomplete gamma Q, accurate however small Q is.
+ *
+ * @param y Positive value at which the log CDF is evaluated.
+ * @param alpha Shape.
+ * @param beta Scale.
+ * @return log Q(alpha, beta / y).
+ */
+template <typename T>
+inline T inv_gamma_lcdf(double y, const T& alpha, double beta) {
+  using stan::math::value_of;
+  const double x = beta / y;
+  const double a = value_of(alpha);
+  // Both need about 9 sqrt(alpha) terms at worst, near x = alpha + 1
+  double max_terms = 20 * std::sqrt(a) + 200;
+  if (x > a + 1) {
+    // Near an integer alpha the shape gradient converges after the value,
+    // see the Stan code
+    const bool near_int = std::abs(a - std::round(a)) < 1e-9;
+    if (near_int) {
+      max_terms += a + 50;
+    }
+    // Modified Lentz, with |c| and |d| floored at 1e-300
+    T b = x + 1 - alpha;
+    T c = 1e300;
+    T d = 1 / b;
+    T h = d;
+    bool converged = false;
+    int i = 0;
+    while (!converged) {
+      i += 1;
+      if (i > max_terms) {
+        throw std::domain_error(
+            "primarycensored_inv_gamma_lcdf: continued fraction did not "
+            "converge");
+      }
+      const T an = -i * (i - alpha);
+      b += 2;
+      d = an * d + b;
+      d = 1 / (std::abs(value_of(d)) < 1e-300 ? T(1e-300) : d);
+      c = b + an / c;
+      c = std::abs(value_of(c)) < 1e-300 ? T(1e-300) : c;
+      h *= d * c;
+      converged = std::abs(value_of(d * c) - 1) < 1e-15
+                  && (!near_int || i > a + 50);
+    }
+    return (alpha - 1) * std::log(x) - x - stan::math::lgamma(alpha)
+           + std::log(x) + stan::math::log(h);
+  }
+  T term = 1;
+  T series = 1;
+  int n = 0;
+  while (term >= 1e-17 * series) {
+    n += 1;
+    if (n > max_terms) {
+      throw std::domain_error(
+          "primarycensored_inv_gamma_lcdf: series did not converge");
+    }
+    term *= x / (alpha + n);
+    series += term;
+  }
+  return stan::math::log1m_exp(alpha * std::log(x) - x
+                               - stan::math::lgamma(alpha + 1)
+                               + stan::math::log(series));
+}
+
+/**
+ * Inverse gamma terms at t, as primarycensored_invgamma_uniform_terms().
+ *
+ * @param t Delay, an integer.
+ * @param alpha Shape, above 1.
+ * @param beta Scale.
+ * @param grad Whether to compute dG.
+ * @return The node at t.
+ */
+inline Node invgamma_node(double t, double alpha, double beta, bool grad) {
+  Node nd;
+  if (t <= 0) {
+    return nd;
+  }
+  using stan::math::fvar;
+  const double tangent = grad ? 1 : 0;
+  const fvar<double> log_Q
+      = inv_gamma_lcdf(t, fvar<double>(alpha, tangent), beta);
+  const fvar<double> log_Q1
+      = inv_gamma_lcdf(t, fvar<double>(alpha - 1, tangent), beta);
+  nd.log_tF = std::log(t) + log_Q.val_;
+  nd.log_M = std::log(beta) - std::log(alpha - 1) + log_Q1.val_;
+  if (grad) {
+    const double r = std::exp(nd.log_M - nd.log_tF);
+    nd.dG[0] = log_Q.d_ + r * (1 / (alpha - 1) - log_Q1.d_);
+    nd.dG[1] = -r / beta;
+  }
+  return nd;
+}
+
+/**
+ * Chi-square terms at t, from the gamma with shape nu / 2 and rate 1 / 2.
+ *
+ * @param t Delay, an integer.
+ * @param nu Degrees of freedom.
+ * @param grad Whether to compute dG.
+ * @return The node at t.
+ */
+inline Node chi_square_node(double t, double nu, bool grad) {
+  Node nd = gamma_node(t, nu / 2, 0.5, grad);
+  nd.dG = {nd.dG[0] / 2, 0, 0};
+  return nd;
+}
+
+/**
+ * Inverse chi-square terms at t, from the inverse gamma with shape nu / 2
+ * and scale 1 / 2.
+ *
+ * @param t Delay, an integer.
+ * @param nu Degrees of freedom, above 2.
+ * @param grad Whether to compute dG.
+ * @return The node at t.
+ */
+inline Node inv_chi_square_node(double t, double nu, bool grad) {
+  Node nd = invgamma_node(t, nu / 2, 0.5, grad);
+  nd.dG = {nd.dG[0] / 2, 0, 0};
+  return nd;
+}
+
+/**
+ * Scaled inverse chi-square terms at t, from the inverse gamma with shape
+ * nu / 2 and scale nu s^2 / 2.
+ *
+ * @param t Delay, an integer.
+ * @param nu Degrees of freedom, above 2.
+ * @param s Scale.
+ * @param grad Whether to compute dG.
+ * @return The node at t.
+ */
+inline Node scaled_inv_chi_square_node(double t, double nu, double s,
+                                       bool grad) {
+  Node nd = invgamma_node(t, nu / 2, nu * (s * s) / 2, grad);
+  const double d_alpha = nd.dG[0];
+  const double d_beta = nd.dG[1];
+  nd.dG = {d_alpha / 2 + d_beta * s * s / 2, d_beta * nu * s, 0};
+  return nd;
+}
+
+/**
+ * Number of delay parameters, or 0 for a delay without a C++ version.
+ *
+ * @param dist_id Delay distribution.
+ * @return The number of parameters.
+ */
+inline std::size_t n_params(int dist_id) {
+  switch (dist_id) {
+    case 4:
+    case 13:
+    case 19:
+      return 1;
+    case 1:
+    case 2:
+    case 3:
+    case 16:
+    case 18:
+    case 21:
+    case 22:
+      return 2;
+    case 5:
+      return 3;
+    default:
+      return 0;
+  }
+}
+
+/**
+ * Whether the delay has support on the positive reals only, as
+ * dist_has_positive_support() in Stan. Otherwise q = d - pwindow is not
+ * clipped at 0.
+ *
+ * @param dist_id Delay distribution.
+ * @return Whether the support is positive.
+ */
+inline bool positive_support(int dist_id) { return dist_id != 18; }
+
+/**
  * Node at t for the given delay distribution.
  *
- * @param dist_id 1 (lognormal), 2 (gamma) or 3 (Weibull).
+ * @param dist_id Delay distribution, see n_params().
  * @param t Delay, an integer.
- * @param p1 First parameter.
- * @param p2 Second parameter.
+ * @param p The delay parameters.
  * @param grad Whether gradient pieces are needed.
  * @return The node at t.
  */
-inline Node node(int dist_id, double t, double p1, double p2, bool grad) {
-  if (dist_id == 1) {
-    return lognormal_node(t, p1, p2);
-  } else if (dist_id == 2) {
-    return gamma_node(t, p1, p2, grad);
+inline Node node(int dist_id, double t, const Grad& p,
+                 bool grad) {
+  switch (dist_id) {
+    case 1:
+      return lognormal_node(t, p[0], p[1], grad);
+    case 2:
+      return gamma_node(t, p[0], p[1], grad);
+    case 3:
+      return weibull_node(t, p[0], p[1], grad);
+    case 4:
+      return exponential_node(t, p[0], grad);
+    case 5:
+      return gengamma_node(t, p[0], p[1], p[2], grad);
+    case 13:
+      return chi_square_node(t, p[0], grad);
+    case 16:
+      return invgamma_node(t, p[0], p[1], grad);
+    case 18:
+      return normal_node(t, p[0], p[1], grad);
+    case 19:
+      return inv_chi_square_node(t, p[0], grad);
+    case 21:
+      return pareto_node(t, p[0], p[1], grad);
+    default:
+      return scaled_inv_chi_square_node(t, p[0], p[1], grad);
   }
-  return weibull_node(t, p1, p2, grad);
 }
 
 /**
- * dG/dtheta at a node divided by A - B, with log_den = log(A - B).
+ * Add dG/dtheta at a node, divided by exp(log_den), to g. Nothing is added
+ * where log_tF is -inf.
  *
- * @param dist_id Delay distribution.
  * @param nd The node.
- * @param sigma Lognormal scale (unused otherwise).
- * @param log_den log(A - B).
- * @param g1 Set to dG/dtheta_1 / (A - B).
- * @param g2 Set to dG/dtheta_2 / (A - B).
+ * @param log_den Log of the denominator.
+ * @param sign 1 or -1.
+ * @param g The gradient to add to.
  */
-inline void scaled_dG(int dist_id, const Node& nd, double sigma,
-                      double log_den, double& g1, double& g2) {
-  if (dist_id == 1) {
-    const double M = std::exp(nd.log_M - log_den);
-    g1 = -M;
-    g2 = -sigma * M + std::exp(nd.log_tphi - log_den);
-  } else {
-    const double s = std::exp(-log_den);
-    g1 = nd.dG1 * s;
-    g2 = nd.dG2 * s;
+inline void add_scaled_dG(const Node& nd, double log_den, double sign,
+                          Grad& g) {
+  if (nd.log_tF == neg_inf) {
+    return;
+  }
+  const double s = sign * std::exp(nd.log_tF - log_den);
+  for (std::size_t j = 0; j < max_params; ++j) {
+    g[j] += nd.dG[j] * s;
   }
 }
 
 /**
- * A log CDF (or log PMF) value and its gradient with respect to the two
- * delay parameters.
+ * A log CDF (or log PMF) value and its gradient with respect to the delay
+ * parameters.
  */
 struct Point {
   double val = neg_inf;
-  double g1 = 0;
-  double g2 = 0;
+  Grad g{};
 };
 
 /**
  * Combine the nodes at d and q into the log CDF at d, as
  * primarycensored_uniform_lcdf_from_terms() does in Stan.
  *
- * @param dist_id Delay distribution.
  * @param nd Node at d.
- * @param nq Node at q = max(d - pwindow, 0).
- * @param q_pos Whether q > 0 (the node at q contributes to the gradient).
- * @param sigma Second parameter (the lognormal scale).
+ * @param nq Node at q, see lcdf_at().
  * @param log_w log(pwindow).
  * @param grad Whether to compute the gradient.
  * @return The log CDF at d. Its gradient is 0 where it is -inf or clamped
  * to 0, as in Stan.
  */
-inline Point combine(int dist_id, const Node& nd, const Node& nq, bool q_pos,
-                     double sigma, double log_w, bool grad) {
+inline Point combine(const Node& nd, const Node& nq, double log_w,
+                     bool grad) {
   Point pt;
   const double log_A = stan::math::log_sum_exp(nd.log_tF, nq.log_M);
   const double log_B = stan::math::log_sum_exp(nq.log_tF, nd.log_M);
@@ -301,34 +728,29 @@ inline Point combine(int dist_id, const Node& nd, const Node& nq, bool q_pos,
   }
   pt.val = log_cdf;
   if (grad && std::isfinite(log_den)) {
-    double d1, d2, q1 = 0, q2 = 0;
-    scaled_dG(dist_id, nd, sigma, log_den, d1, d2);
-    if (q_pos) {
-      scaled_dG(dist_id, nq, sigma, log_den, q1, q2);
-    }
-    pt.g1 = d1 - q1;
-    pt.g2 = d2 - q2;
+    add_scaled_dG(nd, log_den, 1, pt.g);
+    add_scaled_dG(nq, log_den, -1, pt.g);
   }
   return pt;
 }
 
 /**
- * Log CDF at a single delay d, with q = max(d - pwindow, 0).
+ * Log CDF at a single delay d, with q = max(d - pwindow, 0), or
+ * q = d - pwindow for a delay on the reals.
  *
  * @param dist_id Delay distribution.
  * @param d Delay.
  * @param pwindow Primary event window.
- * @param p1 First parameter.
- * @param p2 Second parameter.
+ * @param p The delay parameters.
  * @param grad Whether to compute the gradient.
  * @return The log CDF at d.
  */
-inline Point lcdf_at(int dist_id, double d, double pwindow, double p1,
-                     double p2, bool grad) {
-  const double q = std::max(d - pwindow, 0.0);
-  const Node nd = node(dist_id, d, p1, p2, grad);
-  const Node nq = node(dist_id, q, p1, p2, grad);
-  return combine(dist_id, nd, nq, q > 0, p2, std::log(pwindow), grad);
+inline Point lcdf_at(int dist_id, double d, double pwindow,
+                     const Grad& p, bool grad) {
+  const double q = positive_support(dist_id) ? std::max(d - pwindow, 0.0)
+                                             : d - pwindow;
+  return combine(node(dist_id, d, p, grad), node(dist_id, q, p, grad),
+                 std::log(pwindow), grad);
 }
 
 /**
@@ -339,13 +761,13 @@ inline Point lcdf_at(int dist_id, double d, double pwindow, double p1,
  * @param n Last delay.
  * @param dist_id Delay distribution.
  * @param pw Primary event window, a positive integer.
- * @param p1 First parameter.
- * @param p2 Second parameter.
+ * @param p The delay parameters.
  * @param grad Whether to compute the gradient.
  * @return Vector of n points; element d - 1 is the log CDF at d.
  */
 inline std::vector<Point> lcdf_at_integers(int start, int n, int dist_id,
-                                           int pw, double p1, double p2,
+                                           int pw,
+                                           const Grad& p,
                                            bool grad) {
   Point nan_pt;
   nan_pt.val = std::numeric_limits<double>::quiet_NaN();
@@ -354,32 +776,35 @@ inline std::vector<Point> lcdf_at_integers(int start, int n, int dist_id,
     return out;
   }
   const double log_w = std::log(static_cast<double>(pw));
-  const int first = std::max(start - pw, 0);
+  const bool positive = positive_support(dist_id);
+  const int first = positive ? std::max(start - pw, 0) : start - pw;
   std::vector<Node> nodes(n - first + 1);
   for (int t = first; t <= n; ++t) {
-    nodes[t - first] = node(dist_id, t, p1, p2, grad);
+    nodes[t - first] = node(dist_id, t, p, grad);
   }
   for (int d = start; d <= n; ++d) {
-    const int q = std::max(d - pw, 0);
-    out[d - 1] = combine(dist_id, nodes[d - first], nodes[q - first], q > 0,
-                         p2, log_w, grad);
+    const int q = positive ? std::max(d - pw, 0) : d - pw;
+    out[d - 1] = combine(nodes[d - first], nodes[q - first], log_w, grad);
   }
   return out;
 }
 
 /**
- * Check the arguments shared by the exported functions.
+ * Check the delay and its number of parameters.
  *
  * @param fn Function name for error messages.
  * @param dist_id Delay distribution.
- * @param n_params Number of parameters.
+ * @param n Number of parameters given.
  */
-inline void check_dist(const char* fn, int dist_id, std::size_t n_params) {
-  if (dist_id < 1 || dist_id > 3) {
-    throw std::domain_error(std::string(fn) + ": dist_id must be 1, 2 or 3");
+inline void check_dist(const char* fn, int dist_id, std::size_t n) {
+  const std::size_t expected = n_params(dist_id);
+  if (expected == 0) {
+    throw std::domain_error(std::string(fn)
+                            + ": dist_id has no C++ version");
   }
-  if (n_params != 2) {
-    throw std::domain_error(std::string(fn) + ": params must have length 2");
+  if (n != expected) {
+    throw std::domain_error(std::string(fn) + ": params must have length "
+                            + std::to_string(expected));
   }
 }
 
@@ -399,12 +824,52 @@ inline int check_integer_pwindow(const char* fn, double pwindow) {
 }
 
 /**
+ * Values of the delay parameters, as checked by check_dist().
+ *
+ * @param params The delay parameters.
+ * @return Their values. Unused elements are 0.
+ */
+template <typename T>
+inline Grad values_of(const std::vector<T>& params) {
+  Grad p{};
+  for (std::size_t j = 0; j < params.size(); ++j) {
+    p[j] = stan::math::value_of(params[j]);
+  }
+  return p;
+}
+
+/**
+ * Return a point as a T. For var parameters this is one autodiff node whose
+ * reverse pass adds its adjoint times the stored gradient.
+ *
+ * @param pt The point.
+ * @param params The delay parameters.
+ * @return The value.
+ */
+template <typename T>
+inline T to_stan_scalar(const Point& pt, const std::vector<T>& params) {
+  if constexpr (!stan::is_var<T>::value) {
+    return pt.val;
+  } else {
+    stan::arena_t<std::vector<stan::math::var>> p_v(params.begin(),
+                                                    params.end());
+    const Grad g = pt.g;
+    return stan::math::make_callback_var(
+        pt.val, [p_v, g](auto& vi) mutable {
+          for (std::size_t j = 0; j < p_v.size(); ++j) {
+            p_v[j].adj() += vi.adj() * g[j];
+          }
+        });
+  }
+}
+
+/**
  * Return points as a vector of T. For var parameters this is one autodiff
  * node whose reverse pass adds the dot products of the adjoints with the
  * stored gradients.
  *
  * @param pts The points.
- * @param params The two parameters.
+ * @param params The delay parameters.
  * @return The values as a vector.
  */
 template <typename T>
@@ -419,17 +884,19 @@ inline Eigen::Matrix<T, -1, 1> to_stan_vector(const std::vector<Point>& pts,
     return val;
   } else {
     using stan::math::var;
-    stan::arena_t<Eigen::VectorXd> g1(n), g2(n);
+    const int n_p = params.size();
+    stan::arena_t<Eigen::MatrixXd> g(n, n_p);
     for (int i = 0; i < n; ++i) {
-      g1(i) = pts[i].g1;
-      g2(i) = pts[i].g2;
+      for (int j = 0; j < n_p; ++j) {
+        g(i, j) = pts[i].g[j];
+      }
     }
     stan::arena_t<Eigen::Matrix<var, -1, 1>> res = val.template cast<var>();
-    var p1_v = params[0];
-    var p2_v = params[1];
-    stan::math::reverse_pass_callback([res, g1, g2, p1_v, p2_v]() mutable {
-      p1_v.adj() += res.adj().dot(g1);
-      p2_v.adj() += res.adj().dot(g2);
+    stan::arena_t<std::vector<var>> p_v(params.begin(), params.end());
+    stan::math::reverse_pass_callback([res, g, p_v]() mutable {
+      for (std::size_t j = 0; j < p_v.size(); ++j) {
+        p_v[j].adj() += res.adj().dot(g.col(j));
+      }
     });
     return res;
   }
@@ -445,8 +912,8 @@ inline Eigen::Matrix<T, -1, 1> to_stan_vector(const std::vector<Point>& pts,
  *
  * @param start First delay to compute, at least 1.
  * @param n Last delay to compute, and the length of the result.
- * @param dist_id 1 (lognormal), 2 (gamma) or 3 (Weibull).
- * @param params The two delay parameters (var or double).
+ * @param dist_id Delay distribution, see n_params().
+ * @param params The delay parameters (var or double).
  * @param pwindow Primary event window, a positive integer.
  * @return Vector whose element d is the log CDF at d, for d in start:n.
  * Elements before start are NaN.
@@ -464,8 +931,7 @@ inline Eigen::Matrix<T, -1, 1> primarycensored_uniform_lcdf_vectorized(
   }
   return internal::to_stan_vector(
       internal::lcdf_at_integers(start, n, dist_id, pw,
-                                 stan::math::value_of(params[0]),
-                                 stan::math::value_of(params[1]),
+                                 internal::values_of(params),
                                  stan::is_var<T>::value),
       params);
 }
@@ -474,8 +940,8 @@ inline Eigen::Matrix<T, -1, 1> primarycensored_uniform_lcdf_vectorized(
  * Uniform primary censored log CDF at a single delay.
  *
  * @param d Delay.
- * @param dist_id 1 (lognormal), 2 (gamma) or 3 (Weibull).
- * @param params The two delay parameters (var or double).
+ * @param dist_id Delay distribution, see n_params().
+ * @param params The delay parameters (var or double).
  * @param pwindow Primary event window, positive.
  * @return The log CDF at d.
  */
@@ -486,9 +952,9 @@ inline T primarycensored_uniform_lcdf(const double& d, const int& dist_id,
                                       std::ostream* /* pstream__ */) {
   internal::check_dist("primarycensored_uniform_lcdf", dist_id, params.size());
   const internal::Point pt = internal::lcdf_at(
-      dist_id, d, pwindow, stan::math::value_of(params[0]),
-      stan::math::value_of(params[1]), stan::is_var<T>::value);
-  return internal::to_stan_vector(std::vector<internal::Point>{pt}, params)(0);
+      dist_id, d, pwindow, internal::values_of(params),
+      stan::is_var<T>::value);
+  return internal::to_stan_scalar(pt, params);
 }
 
 }  // namespace primarycensored
