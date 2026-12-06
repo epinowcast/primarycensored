@@ -5,6 +5,7 @@ CmdStanModel
 Codecov
 Cori
 Dirichlet
+EpiNow
 Formals
 Gumbel
 Inf
@@ -44,6 +45,8 @@ dp
 dpcens
 dprimary
 dprimarycensored
+ds
+dt
 du
 dx
 dy
@@ -135,7 +138,3 @@ vee
 weibull
 weibullpartexp
 zsusswein
-arXiv
-ds
-dt
-EpiNow
