@@ -15,7 +15,7 @@ suppressMessages(pcd_load_stan_functions(
   "primarycensored_lpmf",
   wrap_in_block = TRUE, write_to_file = TRUE, output_file = grouped_path,
   dependencies = TRUE,
-  overloads = list(primarycensored_lpmf = "array[] int n")
+  overloads = list(primarycensored_lpmf = "array[] int n"), cpp = FALSE
 ))
 grouped_model <- suppressMessages(suppressWarnings(
   cmdstanr::cmdstan_model(grouped_path)
