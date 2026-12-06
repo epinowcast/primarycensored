@@ -45,7 +45,7 @@
   `pcd_cmdstan_model()` uses them by default, and the new `pcd_stan_header()` gives the header to compile other models with.
   See #362.
 - Exponential, generalised gamma, chi-square, inverse gamma, inverse chi-square, scaled inverse chi-square, normal and Pareto delays with a uniform primary also have C++ versions of their log CDFs.
-  A gradient in `pcd_cmdstan_model()` is 1.4 times faster for exponential, normal and Pareto delays and 3.6 to 5.6 times faster for the others.
+  A gradient in `pcd_cmdstan_model()` is 1.6 times faster for exponential, normal and Pareto delays and 3.2 to 5.7 times faster for the others.
   See #431.
 - The analytical `pcens_cdf()` methods for gamma, lognormal, Weibull and generalised gamma delays with a uniform primary are faster.
   They cost less per call and, for 64 or more points on a lattice such as the one used by `dprimarycensored()` and `fitdistdoublecens()`, evaluate the delay terms once per distinct point.
