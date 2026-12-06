@@ -140,549 +140,576 @@ $(function(){ initResizable(false); });
 <div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>}</div>
 </div>
 <div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span> </div>
-<div class="foldopen" id="foldopen00115" data-start="{" data-end="}">
-<div class="line"><a id="l00115" name="l00115"></a><span class="lineno"><a class="line" href="group__analytical__solution__helpers.html#gaccd010f51a29cc10b7f603b8fe9fd6ee">  115</a></span>real <a class="code hl_function" href="group__analytical__solution__helpers.html#gaccd010f51a29cc10b7f603b8fe9fd6ee">primarycensored_uniform_lcdf_from_terms</a>(vector terms_d, vector terms_q,</div>
-<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>                                             data real pwindow) {</div>
-<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>  real log_A = log_sum_exp(terms_d[1], terms_q[2]);</div>
-<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>  real log_B = log_sum_exp(terms_q[1], terms_d[2]);</div>
-<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>  <span class="comment">// Deep enough into the lower tail every term underflows together. Both</span></div>
-<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>  <span class="comment">// are then `-inf` and `log_diff_exp` would give NaN, so return the limit</span></div>
-<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>  <span class="comment">// directly.</span></div>
-<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>  <span class="keywordflow">if</span> (log_A == negative_infinity() &amp;&amp; log_B == negative_infinity()) {</div>
-<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>    <span class="keywordflow">return</span> negative_infinity();</div>
-<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>  }</div>
-<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>  real log_cdf = log_diff_exp(log_A, log_B) - log(pwindow);</div>
-<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>  <span class="comment">// Rounding can put the upper tail a few ulp above 1. Not fmin, which</span></div>
-<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>  <span class="comment">// would turn a NaN into 0.</span></div>
-<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>  <span class="keywordflow">return</span> log_cdf &gt; 0 ? 0 : log_cdf;</div>
-<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>}</div>
+<div class="foldopen" id="foldopen00109" data-start="{" data-end="}">
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno"><a class="line" href="group__analytical__solution__helpers.html#ga4314f21c1eec021d9d505b4ce56bb110">  109</a></span><span class="keywordtype">int</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#ga4314f21c1eec021d9d505b4ce56bb110">check_for_analytical_params</a>(<span class="keywordtype">int</span> dist_id, array[] real params,</div>
+<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>                                <span class="keywordtype">int</span> primary_id, array[] real primary_params,</div>
+<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>                                data real pwindow) {</div>
+<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>  <span class="keywordflow">if</span> (<a class="code hl_function" href="group__exponential__tilt__solutions.html#ga44126871eb041af96622c1338605cef8">check_for_exptilt</a>(dist_id, primary_id)) {</div>
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="group__tilt__transforms.html#ga29759e590fe46011b7e05c91dac623cb">check_for_tilt_transform</a>(dist_id, -primary_params[1], params);</div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>  }</div>
+<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#gafbcb39f95f9afcd6128039ece98c070a">check_for_analytical</a>(dist_id, primary_id) &amp;&amp;</div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>    <a class="code hl_function" href="group__analytical__solution__helpers.html#ga33ffd426f455e48192a00c25d4ff6fe2">check_uniform_terms_params</a>(dist_id, params);</div>
+<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>}</div>
 </div>
-<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span> </div>
-<div class="foldopen" id="foldopen00146" data-start="{" data-end="}">
-<div class="line"><a id="l00146" name="l00146"></a><span class="lineno"><a class="line" href="group__analytical__solution__helpers.html#ga8385a71cb687fe480144a513d9ae992d">  146</a></span>vector <a class="code hl_function" href="group__analytical__solution__helpers.html#ga8385a71cb687fe480144a513d9ae992d">primarycensored_gamma_uniform_terms</a>(real t,</div>
-<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>                                           array[] real params) {</div>
-<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span>  <span class="keywordflow">if</span> (t &lt;= 0) {</div>
-<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>    <span class="keywordflow">return</span> rep_vector(negative_infinity(), 2);</div>
-<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>  }</div>
-<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>  real shape = params[1];</div>
-<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>  real rate = params[2];</div>
-<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>  real log_rate = <a class="code hl_function" href="group__delay__log__cdfs.html#gaf8192f7d9cb79b67e62f2a433c945437">gamma_log_rate</a>(rate);</div>
-<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>  <span class="comment">// log E where E = k * theta = shape / rate is the mean of the delay</span></div>
-<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>  real log_E = log(shape) - log_rate;</div>
-<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>  real log_t = log(t);</div>
-<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>  real log_y = log_t + log_rate;</div>
-<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>  real log_F_T_kp1 = <a class="code hl_function" href="group__delay__log__cdfs.html#gab7c377752c0162278bf6de74a13ea644">gamma_lcdf_logx</a>(log_y, shape + 1);</div>
-<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span>  real log_lead = shape * log_y - exp(log_y) - lgamma(shape + 1);</div>
-<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>  <span class="keywordflow">return</span> [</div>
-<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>    log_t + log_sum_exp(log_F_T_kp1, log_lead),</div>
-<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>    log_E + log_F_T_kp1</div>
-<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span>  ]<span class="stringliteral">&#39;;</span></div>
-<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span><span class="stringliteral">}</span></div>
+<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span> </div>
+<div class="foldopen" id="foldopen00143" data-start="{" data-end="}">
+<div class="line"><a id="l00143" name="l00143"></a><span class="lineno"><a class="line" href="group__analytical__solution__helpers.html#gaccd010f51a29cc10b7f603b8fe9fd6ee">  143</a></span>real <a class="code hl_function" href="group__analytical__solution__helpers.html#gaccd010f51a29cc10b7f603b8fe9fd6ee">primarycensored_uniform_lcdf_from_terms</a>(vector terms_d, vector terms_q,</div>
+<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>                                             data real pwindow) {</div>
+<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span>  real log_A = log_sum_exp(terms_d[1], terms_q[2]);</div>
+<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>  real log_B = log_sum_exp(terms_q[1], terms_d[2]);</div>
+<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>  <span class="comment">// Deep enough into the lower tail every term underflows together. Both</span></div>
+<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span>  <span class="comment">// are then `-inf` and `log_diff_exp` would give NaN, so return the limit</span></div>
+<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>  <span class="comment">// directly.</span></div>
+<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>  <span class="keywordflow">if</span> (log_A == negative_infinity() &amp;&amp; log_B == negative_infinity()) {</div>
+<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>    <span class="keywordflow">return</span> negative_infinity();</div>
+<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>  }</div>
+<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>  real log_cdf = log_diff_exp(log_A, log_B) - log(pwindow);</div>
+<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>  <span class="comment">// Rounding can put the upper tail a few ulp above 1. Not fmin, which</span></div>
+<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>  <span class="comment">// would turn a NaN into 0.</span></div>
+<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>  <span class="keywordflow">return</span> log_cdf &gt; 0 ? 0 : log_cdf;</div>
+<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>}</div>
 </div>
-<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span><span class="stringliteral"></span> </div>
-<div class="foldopen" id="foldopen00180" data-start="{" data-end="}">
-<div class="line"><a id="l00180" name="l00180"></a><span class="lineno"><a class="line" href="group__analytical__solution__helpers.html#ga5310126254a7c012537676bfe2bbe6c5">  180</a></span>vector primarycensored_lognormal_uniform_terms(real t,</div>
-<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span>                                               array[] real params) {</div>
-<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>  real mu = params[1];</div>
-<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>  real sigma = params[2];</div>
-<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span>  real mu_sigma2 = mu + square(sigma);</div>
-<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span>  // log E where E = exp(mu + sigma^2/2) is the mean of the delay</div>
-<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span>  real log_E = mu + 0.5 * square(sigma);</div>
-<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>  real log_t_F_T = lognormal_lcdf_underflows(t, mu, sigma)</div>
-<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>                   ? negative_infinity()</div>
-<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>                   : log(t) + lognormal_lcdf(t | mu, sigma);</div>
-<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span>  real log_E_tF_T = lognormal_lcdf_underflows(t, mu_sigma2, sigma)</div>
-<div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span>                    ? negative_infinity()</div>
-<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span>                    : log_E + lognormal_lcdf(t | mu_sigma2, sigma);</div>
-<div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span>  return [log_t_F_T, log_E_tF_T]&#39;;</div>
-<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>}</div>
+<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span> </div>
+<div class="foldopen" id="foldopen00174" data-start="{" data-end="}">
+<div class="line"><a id="l00174" name="l00174"></a><span class="lineno"><a class="line" href="group__analytical__solution__helpers.html#ga8385a71cb687fe480144a513d9ae992d">  174</a></span>vector <a class="code hl_function" href="group__analytical__solution__helpers.html#ga8385a71cb687fe480144a513d9ae992d">primarycensored_gamma_uniform_terms</a>(real t,</div>
+<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>                                           array[] real params) {</div>
+<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>  <span class="keywordflow">if</span> (t &lt;= 0) {</div>
+<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>    <span class="keywordflow">return</span> rep_vector(negative_infinity(), 2);</div>
+<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>  }</div>
+<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>  real shape = params[1];</div>
+<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>  real rate = params[2];</div>
+<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span>  real log_rate = <a class="code hl_function" href="group__delay__log__cdfs.html#gaf8192f7d9cb79b67e62f2a433c945437">gamma_log_rate</a>(rate);</div>
+<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>  <span class="comment">// log E where E = k * theta = shape / rate is the mean of the delay</span></div>
+<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>  real log_E = log(shape) - log_rate;</div>
+<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span>  real log_t = log(t);</div>
+<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span>  real log_y = log_t + log_rate;</div>
+<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span>  real log_F_T_kp1 = <a class="code hl_function" href="group__delay__log__cdfs.html#gab7c377752c0162278bf6de74a13ea644">gamma_lcdf_logx</a>(log_y, shape + 1);</div>
+<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>  real log_lead = shape * log_y - exp(log_y) - lgamma(shape + 1);</div>
+<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>  <span class="keywordflow">return</span> [</div>
+<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>    log_t + log_sum_exp(log_F_T_kp1, log_lead),</div>
+<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span>    log_E + log_F_T_kp1</div>
+<div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span>  ]<span class="stringliteral">&#39;;</span></div>
+<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span><span class="stringliteral">}</span></div>
 </div>
-<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span> </div>
-<div class="foldopen" id="foldopen00210" data-start="{" data-end="}">
-<div class="line"><a id="l00210" name="l00210"></a><span class="lineno"><a class="line" href="group__analytical__solution__helpers.html#ga2cc78a10c9ffbc81af20655c206acfc4">  210</a></span>real <a class="code hl_function" href="group__analytical__solution__helpers.html#ga2cc78a10c9ffbc81af20655c206acfc4">log_weibull_g</a>(real t, real shape, real scale) {</div>
-<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span>  real x = pow(t * inv(scale), shape);</div>
-<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span>  real a = 1 + inv(shape);</div>
-<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span>  <span class="comment">// gamma_lcdf(x | a, 1) is log(gamma_p(a, x)), but reverse-mode gamma_p()</span></div>
-<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span>  <span class="comment">// returns zero gradients for x / a &gt; 10</span></div>
-<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span>  <span class="comment">// (https://github.com/stan-dev/math/issues/2006). gamma_lcdf() has the</span></div>
-<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>  <span class="comment">// same value and computes its own gradients without that cutoff.</span></div>
-<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>  <span class="keywordflow">return</span> gamma_lcdf(x | a, 1) + lgamma(a);</div>
-<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span>}</div>
+<div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span><span class="stringliteral"></span> </div>
+<div class="foldopen" id="foldopen00208" data-start="{" data-end="}">
+<div class="line"><a id="l00208" name="l00208"></a><span class="lineno"><a class="line" href="group__analytical__solution__helpers.html#ga5310126254a7c012537676bfe2bbe6c5">  208</a></span>vector primarycensored_lognormal_uniform_terms(real t,</div>
+<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span>                                               array[] real params) {</div>
+<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span>  real mu = params[1];</div>
+<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span>  real sigma = params[2];</div>
+<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span>  real mu_sigma2 = mu + square(sigma);</div>
+<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span>  // log E where E = exp(mu + sigma^2/2) is the mean of the delay</div>
+<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span>  real log_E = mu + 0.5 * square(sigma);</div>
+<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span>  real log_t_F_T = lognormal_lcdf_underflows(t, mu, sigma)</div>
+<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>                   ? negative_infinity()</div>
+<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>                   : log(t) + lognormal_lcdf(t | mu, sigma);</div>
+<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span>  real log_E_tF_T = lognormal_lcdf_underflows(t, mu_sigma2, sigma)</div>
+<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>                    ? negative_infinity()</div>
+<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span>                    : log_E + lognormal_lcdf(t | mu_sigma2, sigma);</div>
+<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span>  return [log_t_F_T, log_E_tF_T]&#39;;</div>
+<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>}</div>
 </div>
-<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span> </div>
-<div class="foldopen" id="foldopen00232" data-start="{" data-end="}">
-<div class="line"><a id="l00232" name="l00232"></a><span class="lineno"><a class="line" href="group__analytical__solution__helpers.html#ga520238790007ce2d3c5dc5e658144bbe">  232</a></span>vector <a class="code hl_function" href="group__analytical__solution__helpers.html#ga520238790007ce2d3c5dc5e658144bbe">primarycensored_weibull_uniform_terms</a>(real t,</div>
-<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>                                             array[] real params) {</div>
-<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>  <span class="keywordflow">if</span> (t &lt;= 0) {</div>
-<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>    <span class="keywordflow">return</span> rep_vector(negative_infinity(), 2);</div>
-<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>  }</div>
-<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>  real shape = params[1];</div>
-<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span>  real scale = params[2];</div>
-<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span>  <span class="keywordflow">return</span> [</div>
-<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>    log(t) + weibull_lcdf(t | shape, scale),</div>
-<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>    log(scale) + <a class="code hl_function" href="group__analytical__solution__helpers.html#ga2cc78a10c9ffbc81af20655c206acfc4">log_weibull_g</a>(t, shape, scale)</div>
-<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>  ]<span class="stringliteral">&#39;;</span></div>
-<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span><span class="stringliteral">}</span></div>
+<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span> </div>
+<div class="foldopen" id="foldopen00238" data-start="{" data-end="}">
+<div class="line"><a id="l00238" name="l00238"></a><span class="lineno"><a class="line" href="group__analytical__solution__helpers.html#ga2cc78a10c9ffbc81af20655c206acfc4">  238</a></span>real <a class="code hl_function" href="group__analytical__solution__helpers.html#ga2cc78a10c9ffbc81af20655c206acfc4">log_weibull_g</a>(real t, real shape, real scale) {</div>
+<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span>  real x = pow(t * inv(scale), shape);</div>
+<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>  real a = 1 + inv(shape);</div>
+<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>  <span class="comment">// gamma_lcdf(x | a, 1) is log(gamma_p(a, x)), but reverse-mode gamma_p()</span></div>
+<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>  <span class="comment">// returns zero gradients for x / a &gt; 10</span></div>
+<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>  <span class="comment">// (https://github.com/stan-dev/math/issues/2006). gamma_lcdf() has the</span></div>
+<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>  <span class="comment">// same value and computes its own gradients without that cutoff.</span></div>
+<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>  <span class="keywordflow">return</span> gamma_lcdf(x | a, 1) + lgamma(a);</div>
+<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>}</div>
 </div>
-<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span><span class="stringliteral"></span> </div>
-<div class="foldopen" id="foldopen00262" data-start="{" data-end="}">
-<div class="line"><a id="l00262" name="l00262"></a><span class="lineno"><a class="line" href="group__analytical__solution__helpers.html#ga5af8ccbc8febfee0c0b354f7689361db">  262</a></span>vector primarycensored_gengamma_uniform_terms(real t,</div>
-<div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span>                                              array[] real params) {</div>
-<div class="line"><a id="l00264" name="l00264"></a><span class="lineno">  264</span>  if (t &lt;= 0) {</div>
-<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span>    return rep_vector(negative_infinity(), 2);</div>
-<div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span>  }</div>
-<div class="line"><a id="l00267" name="l00267"></a><span class="lineno">  267</span>  real shape = params[1];</div>
-<div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span>  real scale = params[2];</div>
-<div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span>  real k = params[3];</div>
-<div class="line"><a id="l00270" name="l00270"></a><span class="lineno">  270</span>  real k_shift = k + inv(shape);</div>
-<div class="line"><a id="l00271" name="l00271"></a><span class="lineno">  271</span>  real log_E = log(scale) + lgamma(k_shift) - lgamma(k);</div>
-<div class="line"><a id="l00272" name="l00272"></a><span class="lineno">  272</span>  return [</div>
-<div class="line"><a id="l00273" name="l00273"></a><span class="lineno">  273</span>    log(t) + gengamma_lcdf(t | shape, scale, k),</div>
-<div class="line"><a id="l00274" name="l00274"></a><span class="lineno">  274</span>    log_E + gengamma_lcdf(t | shape, scale, k_shift)</div>
-<div class="line"><a id="l00275" name="l00275"></a><span class="lineno">  275</span>  ]&#39;;</div>
-<div class="line"><a id="l00276" name="l00276"></a><span class="lineno">  276</span>}</div>
+<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span> </div>
+<div class="foldopen" id="foldopen00260" data-start="{" data-end="}">
+<div class="line"><a id="l00260" name="l00260"></a><span class="lineno"><a class="line" href="group__analytical__solution__helpers.html#ga520238790007ce2d3c5dc5e658144bbe">  260</a></span>vector <a class="code hl_function" href="group__analytical__solution__helpers.html#ga520238790007ce2d3c5dc5e658144bbe">primarycensored_weibull_uniform_terms</a>(real t,</div>
+<div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span>                                             array[] real params) {</div>
+<div class="line"><a id="l00262" name="l00262"></a><span class="lineno">  262</span>  <span class="keywordflow">if</span> (t &lt;= 0) {</div>
+<div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span>    <span class="keywordflow">return</span> rep_vector(negative_infinity(), 2);</div>
+<div class="line"><a id="l00264" name="l00264"></a><span class="lineno">  264</span>  }</div>
+<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span>  real shape = params[1];</div>
+<div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span>  real scale = params[2];</div>
+<div class="line"><a id="l00267" name="l00267"></a><span class="lineno">  267</span>  <span class="keywordflow">return</span> [</div>
+<div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span>    log(t) + weibull_lcdf(t | shape, scale),</div>
+<div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span>    log(scale) + <a class="code hl_function" href="group__analytical__solution__helpers.html#ga2cc78a10c9ffbc81af20655c206acfc4">log_weibull_g</a>(t, shape, scale)</div>
+<div class="line"><a id="l00270" name="l00270"></a><span class="lineno">  270</span>  ]<span class="stringliteral">&#39;;</span></div>
+<div class="line"><a id="l00271" name="l00271"></a><span class="lineno">  271</span><span class="stringliteral">}</span></div>
 </div>
-<div class="line"><a id="l00277" name="l00277"></a><span class="lineno">  277</span> </div>
-<div class="foldopen" id="foldopen00291" data-start="{" data-end="}">
-<div class="line"><a id="l00291" name="l00291"></a><span class="lineno"><a class="line" href="group__analytical__solution__helpers.html#gaa2a39949a53c5dcbca93e4f7e14adcc6">  291</a></span>vector <a class="code hl_function" href="group__analytical__solution__helpers.html#gaa2a39949a53c5dcbca93e4f7e14adcc6">primarycensored_exponential_uniform_terms</a>(real t,</div>
-<div class="line"><a id="l00292" name="l00292"></a><span class="lineno">  292</span>                                                 array[] real params) {</div>
-<div class="line"><a id="l00293" name="l00293"></a><span class="lineno">  293</span>  <span class="keywordflow">if</span> (t &lt;= 0) {</div>
-<div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span>    <span class="keywordflow">return</span> rep_vector(negative_infinity(), 2);</div>
-<div class="line"><a id="l00295" name="l00295"></a><span class="lineno">  295</span>  }</div>
-<div class="line"><a id="l00296" name="l00296"></a><span class="lineno">  296</span>  real rate = params[1];</div>
-<div class="line"><a id="l00297" name="l00297"></a><span class="lineno">  297</span>  real x = rate * t;</div>
-<div class="line"><a id="l00298" name="l00298"></a><span class="lineno">  298</span>  real log_x_shortfall;</div>
-<div class="line"><a id="l00299" name="l00299"></a><span class="lineno">  299</span>  <span class="keywordflow">if</span> (x &lt; 0.1) {</div>
-<div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span>    <span class="comment">// x - 1 + exp(-x) = x^2 / 2 * sum_k 2 (-x)^k / (k + 2)!</span></div>
-<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>    real term = 1;</div>
-<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>    real series = 1;</div>
-<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>    <span class="keywordflow">for</span> (k in 1:10) {</div>
-<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>      term *= -x / (k + 2);</div>
-<div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span>      series += term;</div>
-<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span>    }</div>
-<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>    log_x_shortfall = 2 * log(x) - log2() + log(series);</div>
-<div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span>  } <span class="keywordflow">else</span> {</div>
-<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>    log_x_shortfall = log_diff_exp(log(x), log1m_exp(-x));</div>
-<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>  }</div>
-<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>  <span class="keywordflow">return</span> [log_x_shortfall - log(rate), negative_infinity()]<span class="stringliteral">&#39;;</span></div>
-<div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span><span class="stringliteral">}</span></div>
+<div class="line"><a id="l00272" name="l00272"></a><span class="lineno">  272</span><span class="stringliteral"></span> </div>
+<div class="foldopen" id="foldopen00290" data-start="{" data-end="}">
+<div class="line"><a id="l00290" name="l00290"></a><span class="lineno"><a class="line" href="group__analytical__solution__helpers.html#ga5af8ccbc8febfee0c0b354f7689361db">  290</a></span>vector primarycensored_gengamma_uniform_terms(real t,</div>
+<div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span>                                              array[] real params) {</div>
+<div class="line"><a id="l00292" name="l00292"></a><span class="lineno">  292</span>  if (t &lt;= 0) {</div>
+<div class="line"><a id="l00293" name="l00293"></a><span class="lineno">  293</span>    return rep_vector(negative_infinity(), 2);</div>
+<div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span>  }</div>
+<div class="line"><a id="l00295" name="l00295"></a><span class="lineno">  295</span>  real shape = params[1];</div>
+<div class="line"><a id="l00296" name="l00296"></a><span class="lineno">  296</span>  real scale = params[2];</div>
+<div class="line"><a id="l00297" name="l00297"></a><span class="lineno">  297</span>  real k = params[3];</div>
+<div class="line"><a id="l00298" name="l00298"></a><span class="lineno">  298</span>  real k_shift = k + inv(shape);</div>
+<div class="line"><a id="l00299" name="l00299"></a><span class="lineno">  299</span>  real log_E = log(scale) + lgamma(k_shift) - lgamma(k);</div>
+<div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span>  return [</div>
+<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>    log(t) + gengamma_lcdf(t | shape, scale, k),</div>
+<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>    log_E + gengamma_lcdf(t | shape, scale, k_shift)</div>
+<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>  ]&#39;;</div>
+<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>}</div>
 </div>
-<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span><span class="stringliteral"></span> </div>
-<div class="foldopen" id="foldopen00326" data-start="{" data-end="}">
-<div class="line"><a id="l00326" name="l00326"></a><span class="lineno"><a class="line" href="group__analytical__solution__helpers.html#gabc82b8750f81d620eabd36de209254d2">  326</a></span>vector primarycensored_normal_uniform_terms(real t, array[] real params) {</div>
-<div class="line"><a id="l00327" name="l00327"></a><span class="lineno">  327</span>  real mu = params[1];</div>
-<div class="line"><a id="l00328" name="l00328"></a><span class="lineno">  328</span>  real sigma = params[2];</div>
-<div class="line"><a id="l00329" name="l00329"></a><span class="lineno">  329</span>  real z = (t - mu) / sigma;</div>
-<div class="line"><a id="l00330" name="l00330"></a><span class="lineno">  330</span>  real log_g;</div>
-<div class="line"><a id="l00331" name="l00331"></a><span class="lineno">  331</span>  if (z &lt; -10) {</div>
-<div class="line"><a id="l00332" name="l00332"></a><span class="lineno">  332</span>    // z * Phi(z) and phi(z) cancel, so use the asymptotic series</div>
-<div class="line"><a id="l00333" name="l00333"></a><span class="lineno">  333</span>    real y = inv(square(z));</div>
-<div class="line"><a id="l00334" name="l00334"></a><span class="lineno">  334</span>    real term = 1;</div>
-<div class="line"><a id="l00335" name="l00335"></a><span class="lineno">  335</span>    real series = 1;</div>
-<div class="line"><a id="l00336" name="l00336"></a><span class="lineno">  336</span>    for (k in 1:20) {</div>
-<div class="line"><a id="l00337" name="l00337"></a><span class="lineno">  337</span>      term *= -(2 * k + 1) * y;</div>
-<div class="line"><a id="l00338" name="l00338"></a><span class="lineno">  338</span>      series += term;</div>
-<div class="line"><a id="l00339" name="l00339"></a><span class="lineno">  339</span>    }</div>
-<div class="line"><a id="l00340" name="l00340"></a><span class="lineno">  340</span>    log_g = std_normal_lpdf(z) + log(y) + log(series);</div>
-<div class="line"><a id="l00341" name="l00341"></a><span class="lineno">  341</span>  } else {</div>
-<div class="line"><a id="l00342" name="l00342"></a><span class="lineno">  342</span>    // erfc has an exact autodiff derivative, unlike std_normal_lcdf</div>
-<div class="line"><a id="l00343" name="l00343"></a><span class="lineno">  343</span>    log_g = log(exp(std_normal_lpdf(z)) + z * 0.5 * erfc(-z / sqrt2()));</div>
-<div class="line"><a id="l00344" name="l00344"></a><span class="lineno">  344</span>  }</div>
-<div class="line"><a id="l00345" name="l00345"></a><span class="lineno">  345</span>  return [log(sigma) + log_g, negative_infinity()]&#39;;</div>
-<div class="line"><a id="l00346" name="l00346"></a><span class="lineno">  346</span>}</div>
+<div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span> </div>
+<div class="foldopen" id="foldopen00319" data-start="{" data-end="}">
+<div class="line"><a id="l00319" name="l00319"></a><span class="lineno"><a class="line" href="group__analytical__solution__helpers.html#gaa2a39949a53c5dcbca93e4f7e14adcc6">  319</a></span>vector <a class="code hl_function" href="group__analytical__solution__helpers.html#gaa2a39949a53c5dcbca93e4f7e14adcc6">primarycensored_exponential_uniform_terms</a>(real t,</div>
+<div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span>                                                 array[] real params) {</div>
+<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span>  <span class="keywordflow">if</span> (t &lt;= 0) {</div>
+<div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span>    <span class="keywordflow">return</span> rep_vector(negative_infinity(), 2);</div>
+<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span>  }</div>
+<div class="line"><a id="l00324" name="l00324"></a><span class="lineno">  324</span>  real rate = params[1];</div>
+<div class="line"><a id="l00325" name="l00325"></a><span class="lineno">  325</span>  real x = rate * t;</div>
+<div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span>  real log_x_shortfall;</div>
+<div class="line"><a id="l00327" name="l00327"></a><span class="lineno">  327</span>  <span class="keywordflow">if</span> (x &lt; 0.1) {</div>
+<div class="line"><a id="l00328" name="l00328"></a><span class="lineno">  328</span>    <span class="comment">// x - 1 + exp(-x) = x^2 / 2 * sum_k 2 (-x)^k / (k + 2)!</span></div>
+<div class="line"><a id="l00329" name="l00329"></a><span class="lineno">  329</span>    real term = 1;</div>
+<div class="line"><a id="l00330" name="l00330"></a><span class="lineno">  330</span>    real series = 1;</div>
+<div class="line"><a id="l00331" name="l00331"></a><span class="lineno">  331</span>    <span class="keywordflow">for</span> (k in 1:10) {</div>
+<div class="line"><a id="l00332" name="l00332"></a><span class="lineno">  332</span>      term *= -x / (k + 2);</div>
+<div class="line"><a id="l00333" name="l00333"></a><span class="lineno">  333</span>      series += term;</div>
+<div class="line"><a id="l00334" name="l00334"></a><span class="lineno">  334</span>    }</div>
+<div class="line"><a id="l00335" name="l00335"></a><span class="lineno">  335</span>    log_x_shortfall = 2 * log(x) - log2() + log(series);</div>
+<div class="line"><a id="l00336" name="l00336"></a><span class="lineno">  336</span>  } <span class="keywordflow">else</span> {</div>
+<div class="line"><a id="l00337" name="l00337"></a><span class="lineno">  337</span>    log_x_shortfall = log_diff_exp(log(x), log1m_exp(-x));</div>
+<div class="line"><a id="l00338" name="l00338"></a><span class="lineno">  338</span>  }</div>
+<div class="line"><a id="l00339" name="l00339"></a><span class="lineno">  339</span>  <span class="keywordflow">return</span> [log_x_shortfall - log(rate), negative_infinity()]<span class="stringliteral">&#39;;</span></div>
+<div class="line"><a id="l00340" name="l00340"></a><span class="lineno">  340</span><span class="stringliteral">}</span></div>
 </div>
-<div class="line"><a id="l00347" name="l00347"></a><span class="lineno">  347</span> </div>
-<div class="foldopen" id="foldopen00361" data-start="{" data-end="}">
-<div class="line"><a id="l00361" name="l00361"></a><span class="lineno"><a class="line" href="group__analytical__solution__helpers.html#ga93d03e9b6f2bce85f3dfadf4035d7d5a">  361</a></span>vector <a class="code hl_function" href="group__analytical__solution__helpers.html#ga93d03e9b6f2bce85f3dfadf4035d7d5a">primarycensored_beta_uniform_terms</a>(real t, array[] real params) {</div>
-<div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span>  <span class="keywordflow">if</span> (t &lt;= 0) {</div>
-<div class="line"><a id="l00363" name="l00363"></a><span class="lineno">  363</span>    <span class="keywordflow">return</span> rep_vector(negative_infinity(), 2);</div>
-<div class="line"><a id="l00364" name="l00364"></a><span class="lineno">  364</span>  }</div>
-<div class="line"><a id="l00365" name="l00365"></a><span class="lineno">  365</span>  real a = params[1];</div>
-<div class="line"><a id="l00366" name="l00366"></a><span class="lineno">  366</span>  real b = params[2];</div>
-<div class="line"><a id="l00367" name="l00367"></a><span class="lineno">  367</span>  real log_E = log(a) - log(a + b);</div>
-<div class="line"><a id="l00368" name="l00368"></a><span class="lineno">  368</span>  <span class="keywordflow">if</span> (t &gt;= 1) {</div>
-<div class="line"><a id="l00369" name="l00369"></a><span class="lineno">  369</span>    <span class="keywordflow">return</span> [log(t), log_E]<span class="stringliteral">&#39;;</span></div>
-<div class="line"><a id="l00370" name="l00370"></a><span class="lineno">  370</span><span class="stringliteral">  }</span></div>
-<div class="line"><a id="l00371" name="l00371"></a><span class="lineno">  371</span><span class="stringliteral">  return [</span></div>
-<div class="line"><a id="l00372" name="l00372"></a><span class="lineno">  372</span><span class="stringliteral">    log(t) + beta_lcdf(t | a, b),</span></div>
-<div class="line"><a id="l00373" name="l00373"></a><span class="lineno">  373</span><span class="stringliteral">    log_E + beta_lcdf(t | a + 1, b)</span></div>
-<div class="line"><a id="l00374" name="l00374"></a><span class="lineno">  374</span><span class="stringliteral">  ]&#39;</span>;</div>
-<div class="line"><a id="l00375" name="l00375"></a><span class="lineno">  375</span>}</div>
+<div class="line"><a id="l00341" name="l00341"></a><span class="lineno">  341</span><span class="stringliteral"></span> </div>
+<div class="foldopen" id="foldopen00354" data-start="{" data-end="}">
+<div class="line"><a id="l00354" name="l00354"></a><span class="lineno"><a class="line" href="group__analytical__solution__helpers.html#gabc82b8750f81d620eabd36de209254d2">  354</a></span>vector primarycensored_normal_uniform_terms(real t, array[] real params) {</div>
+<div class="line"><a id="l00355" name="l00355"></a><span class="lineno">  355</span>  real mu = params[1];</div>
+<div class="line"><a id="l00356" name="l00356"></a><span class="lineno">  356</span>  real sigma = params[2];</div>
+<div class="line"><a id="l00357" name="l00357"></a><span class="lineno">  357</span>  real z = (t - mu) / sigma;</div>
+<div class="line"><a id="l00358" name="l00358"></a><span class="lineno">  358</span>  real log_g;</div>
+<div class="line"><a id="l00359" name="l00359"></a><span class="lineno">  359</span>  if (z &lt; -10) {</div>
+<div class="line"><a id="l00360" name="l00360"></a><span class="lineno">  360</span>    // z * Phi(z) and phi(z) cancel, so use the asymptotic series</div>
+<div class="line"><a id="l00361" name="l00361"></a><span class="lineno">  361</span>    real y = inv(square(z));</div>
+<div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span>    real term = 1;</div>
+<div class="line"><a id="l00363" name="l00363"></a><span class="lineno">  363</span>    real series = 1;</div>
+<div class="line"><a id="l00364" name="l00364"></a><span class="lineno">  364</span>    for (k in 1:20) {</div>
+<div class="line"><a id="l00365" name="l00365"></a><span class="lineno">  365</span>      term *= -(2 * k + 1) * y;</div>
+<div class="line"><a id="l00366" name="l00366"></a><span class="lineno">  366</span>      series += term;</div>
+<div class="line"><a id="l00367" name="l00367"></a><span class="lineno">  367</span>    }</div>
+<div class="line"><a id="l00368" name="l00368"></a><span class="lineno">  368</span>    log_g = std_normal_lpdf(z) + log(y) + log(series);</div>
+<div class="line"><a id="l00369" name="l00369"></a><span class="lineno">  369</span>  } else {</div>
+<div class="line"><a id="l00370" name="l00370"></a><span class="lineno">  370</span>    // erfc has an exact autodiff derivative, unlike std_normal_lcdf</div>
+<div class="line"><a id="l00371" name="l00371"></a><span class="lineno">  371</span>    log_g = log(exp(std_normal_lpdf(z)) + z * 0.5 * erfc(-z / sqrt2()));</div>
+<div class="line"><a id="l00372" name="l00372"></a><span class="lineno">  372</span>  }</div>
+<div class="line"><a id="l00373" name="l00373"></a><span class="lineno">  373</span>  return [log(sigma) + log_g, negative_infinity()]&#39;;</div>
+<div class="line"><a id="l00374" name="l00374"></a><span class="lineno">  374</span>}</div>
 </div>
-<div class="line"><a id="l00376" name="l00376"></a><span class="lineno">  376</span> </div>
-<div class="foldopen" id="foldopen00393" data-start="{" data-end="}">
-<div class="line"><a id="l00393" name="l00393"></a><span class="lineno"><a class="line" href="group__delay__log__cdfs.html#ga1a5d569acd7e560410c1d2653d162a28">  393</a></span>real <a class="code hl_function" href="group__delay__log__cdfs.html#ga1a5d569acd7e560410c1d2653d162a28">primarycensored_inv_gamma_lcdf</a>(real y, real alpha, real beta) {</div>
-<div class="line"><a id="l00394" name="l00394"></a><span class="lineno">  394</span>  real x = beta / y;</div>
-<div class="line"><a id="l00395" name="l00395"></a><span class="lineno">  395</span>  <span class="comment">// Both need about 9 sqrt(alpha) terms at worst, near x = alpha + 1</span></div>
-<div class="line"><a id="l00396" name="l00396"></a><span class="lineno">  396</span>  real max_terms = 20 * sqrt(alpha) + 200;</div>
-<div class="line"><a id="l00397" name="l00397"></a><span class="lineno">  397</span>  <span class="keywordflow">if</span> (x &gt; alpha + 1) {</div>
-<div class="line"><a id="l00398" name="l00398"></a><span class="lineno">  398</span>    <span class="comment">// Within 1e-9 of an integer the fraction terminates, or nearly so, at</span></div>
-<div class="line"><a id="l00399" name="l00399"></a><span class="lineno">  399</span>    <span class="comment">// i = round(alpha). Its value has then converged but its shape gradient</span></div>
-<div class="line"><a id="l00400" name="l00400"></a><span class="lineno">  400</span>    <span class="comment">// has not, so the loop runs 50 terms past alpha before it stops.</span></div>
-<div class="line"><a id="l00401" name="l00401"></a><span class="lineno">  401</span>    <span class="keywordtype">int</span> near_int = abs(alpha - round(alpha)) &lt; 1e-9;</div>
-<div class="line"><a id="l00402" name="l00402"></a><span class="lineno">  402</span>    <span class="keywordflow">if</span> (near_int) max_terms += alpha + 50;</div>
-<div class="line"><a id="l00403" name="l00403"></a><span class="lineno">  403</span>    real b = x + 1 - alpha;</div>
-<div class="line"><a id="l00404" name="l00404"></a><span class="lineno">  404</span>    <span class="comment">// Modified Lentz starts c at infinity and floors |c| and |d| at 1e-300</span></div>
-<div class="line"><a id="l00405" name="l00405"></a><span class="lineno">  405</span>    <span class="comment">// to avoid dividing by zero</span></div>
-<div class="line"><a id="l00406" name="l00406"></a><span class="lineno">  406</span>    real c = 1e300;</div>
-<div class="line"><a id="l00407" name="l00407"></a><span class="lineno">  407</span>    real d = inv(b);</div>
-<div class="line"><a id="l00408" name="l00408"></a><span class="lineno">  408</span>    real h = d;</div>
-<div class="line"><a id="l00409" name="l00409"></a><span class="lineno">  409</span>    <span class="keywordtype">int</span> converged = 0;</div>
-<div class="line"><a id="l00410" name="l00410"></a><span class="lineno">  410</span>    <span class="keywordtype">int</span> i = 0;</div>
-<div class="line"><a id="l00411" name="l00411"></a><span class="lineno">  411</span>    <span class="keywordflow">while</span> (!converged) {</div>
-<div class="line"><a id="l00412" name="l00412"></a><span class="lineno">  412</span>      i += 1;</div>
-<div class="line"><a id="l00413" name="l00413"></a><span class="lineno">  413</span>      <span class="keywordflow">if</span> (i &gt; max_terms) {</div>
-<div class="line"><a id="l00414" name="l00414"></a><span class="lineno">  414</span>        reject(<span class="stringliteral">&quot;primarycensored_inv_gamma_lcdf: continued fraction did not &quot;</span>,</div>
-<div class="line"><a id="l00415" name="l00415"></a><span class="lineno">  415</span>               <span class="stringliteral">&quot;converge for x = &quot;</span>, x, <span class="stringliteral">&quot; and alpha = &quot;</span>, alpha);</div>
-<div class="line"><a id="l00416" name="l00416"></a><span class="lineno">  416</span>      }</div>
-<div class="line"><a id="l00417" name="l00417"></a><span class="lineno">  417</span>      real an = -i * (i - alpha);</div>
-<div class="line"><a id="l00418" name="l00418"></a><span class="lineno">  418</span>      b += 2;</div>
-<div class="line"><a id="l00419" name="l00419"></a><span class="lineno">  419</span>      d = an * d + b;</div>
-<div class="line"><a id="l00420" name="l00420"></a><span class="lineno">  420</span>      d = inv(abs(d) &lt; 1e-300 ? 1e-300 : d);</div>
-<div class="line"><a id="l00421" name="l00421"></a><span class="lineno">  421</span>      c = b + an / c;</div>
-<div class="line"><a id="l00422" name="l00422"></a><span class="lineno">  422</span>      c = abs(c) &lt; 1e-300 ? 1e-300 : c;</div>
-<div class="line"><a id="l00423" name="l00423"></a><span class="lineno">  423</span>      h *= d * c;</div>
-<div class="line"><a id="l00424" name="l00424"></a><span class="lineno">  424</span>      <span class="comment">// An update within 1e-15 of 1 leaves h unchanged in double precision</span></div>
-<div class="line"><a id="l00425" name="l00425"></a><span class="lineno">  425</span>      converged = abs(d * c - 1) &lt; 1e-15 &amp;&amp; (!near_int || i &gt; alpha + 50);</div>
-<div class="line"><a id="l00426" name="l00426"></a><span class="lineno">  426</span>    }</div>
-<div class="line"><a id="l00427" name="l00427"></a><span class="lineno">  427</span>    <span class="keywordflow">return</span> (alpha - 1) * log(x) - x - lgamma(alpha) + log(x) + log(h);</div>
-<div class="line"><a id="l00428" name="l00428"></a><span class="lineno">  428</span>  }</div>
-<div class="line"><a id="l00429" name="l00429"></a><span class="lineno">  429</span>  real term = 1;</div>
-<div class="line"><a id="l00430" name="l00430"></a><span class="lineno">  430</span>  real series = 1;</div>
-<div class="line"><a id="l00431" name="l00431"></a><span class="lineno">  431</span>  <span class="keywordtype">int</span> n = 0;</div>
-<div class="line"><a id="l00432" name="l00432"></a><span class="lineno">  432</span>  <span class="comment">// A term below 1e-17 of the sum leaves it unchanged in double precision</span></div>
-<div class="line"><a id="l00433" name="l00433"></a><span class="lineno">  433</span>  <span class="keywordflow">while</span> (term &gt;= 1e-17 * series) {</div>
-<div class="line"><a id="l00434" name="l00434"></a><span class="lineno">  434</span>    n += 1;</div>
-<div class="line"><a id="l00435" name="l00435"></a><span class="lineno">  435</span>    <span class="keywordflow">if</span> (n &gt; max_terms) {</div>
-<div class="line"><a id="l00436" name="l00436"></a><span class="lineno">  436</span>      reject(<span class="stringliteral">&quot;primarycensored_inv_gamma_lcdf: series did not converge for &quot;</span>,</div>
-<div class="line"><a id="l00437" name="l00437"></a><span class="lineno">  437</span>             <span class="stringliteral">&quot;x = &quot;</span>, x, <span class="stringliteral">&quot; and alpha = &quot;</span>, alpha);</div>
-<div class="line"><a id="l00438" name="l00438"></a><span class="lineno">  438</span>    }</div>
-<div class="line"><a id="l00439" name="l00439"></a><span class="lineno">  439</span>    term *= x / (alpha + n);</div>
-<div class="line"><a id="l00440" name="l00440"></a><span class="lineno">  440</span>    series += term;</div>
-<div class="line"><a id="l00441" name="l00441"></a><span class="lineno">  441</span>  }</div>
-<div class="line"><a id="l00442" name="l00442"></a><span class="lineno">  442</span>  <span class="keywordflow">return</span> log1m_exp(alpha * log(x) - x - lgamma(alpha + 1) + log(series));</div>
-<div class="line"><a id="l00443" name="l00443"></a><span class="lineno">  443</span>}</div>
+<div class="line"><a id="l00375" name="l00375"></a><span class="lineno">  375</span> </div>
+<div class="foldopen" id="foldopen00389" data-start="{" data-end="}">
+<div class="line"><a id="l00389" name="l00389"></a><span class="lineno"><a class="line" href="group__analytical__solution__helpers.html#ga93d03e9b6f2bce85f3dfadf4035d7d5a">  389</a></span>vector <a class="code hl_function" href="group__analytical__solution__helpers.html#ga93d03e9b6f2bce85f3dfadf4035d7d5a">primarycensored_beta_uniform_terms</a>(real t, array[] real params) {</div>
+<div class="line"><a id="l00390" name="l00390"></a><span class="lineno">  390</span>  <span class="keywordflow">if</span> (t &lt;= 0) {</div>
+<div class="line"><a id="l00391" name="l00391"></a><span class="lineno">  391</span>    <span class="keywordflow">return</span> rep_vector(negative_infinity(), 2);</div>
+<div class="line"><a id="l00392" name="l00392"></a><span class="lineno">  392</span>  }</div>
+<div class="line"><a id="l00393" name="l00393"></a><span class="lineno">  393</span>  real a = params[1];</div>
+<div class="line"><a id="l00394" name="l00394"></a><span class="lineno">  394</span>  real b = params[2];</div>
+<div class="line"><a id="l00395" name="l00395"></a><span class="lineno">  395</span>  real log_E = log(a) - log(a + b);</div>
+<div class="line"><a id="l00396" name="l00396"></a><span class="lineno">  396</span>  <span class="keywordflow">if</span> (t &gt;= 1) {</div>
+<div class="line"><a id="l00397" name="l00397"></a><span class="lineno">  397</span>    <span class="keywordflow">return</span> [log(t), log_E]<span class="stringliteral">&#39;;</span></div>
+<div class="line"><a id="l00398" name="l00398"></a><span class="lineno">  398</span><span class="stringliteral">  }</span></div>
+<div class="line"><a id="l00399" name="l00399"></a><span class="lineno">  399</span><span class="stringliteral">  return [</span></div>
+<div class="line"><a id="l00400" name="l00400"></a><span class="lineno">  400</span><span class="stringliteral">    log(t) + beta_lcdf(t | a, b),</span></div>
+<div class="line"><a id="l00401" name="l00401"></a><span class="lineno">  401</span><span class="stringliteral">    log_E + beta_lcdf(t | a + 1, b)</span></div>
+<div class="line"><a id="l00402" name="l00402"></a><span class="lineno">  402</span><span class="stringliteral">  ]&#39;</span>;</div>
+<div class="line"><a id="l00403" name="l00403"></a><span class="lineno">  403</span>}</div>
 </div>
-<div class="line"><a id="l00444" name="l00444"></a><span class="lineno">  444</span> </div>
-<div class="foldopen" id="foldopen00461" data-start="{" data-end="}">
-<div class="line"><a id="l00461" name="l00461"></a><span class="lineno"><a class="line" href="group__analytical__solution__helpers.html#gaf8ac8ed557d090b87d8deab4fc402350">  461</a></span>vector <a class="code hl_function" href="group__analytical__solution__helpers.html#gaf8ac8ed557d090b87d8deab4fc402350">primarycensored_invgamma_uniform_terms</a>(real t, array[] real params) {</div>
-<div class="line"><a id="l00462" name="l00462"></a><span class="lineno">  462</span>  real alpha = params[1];</div>
-<div class="line"><a id="l00463" name="l00463"></a><span class="lineno">  463</span>  real beta = params[2];</div>
-<div class="line"><a id="l00464" name="l00464"></a><span class="lineno">  464</span>  <span class="keywordflow">if</span> (t &lt;= 0) {</div>
-<div class="line"><a id="l00465" name="l00465"></a><span class="lineno">  465</span>    <span class="keywordflow">return</span> rep_vector(negative_infinity(), 2);</div>
-<div class="line"><a id="l00466" name="l00466"></a><span class="lineno">  466</span>  }</div>
-<div class="line"><a id="l00467" name="l00467"></a><span class="lineno">  467</span>  real log_E = log(beta) - log(alpha - 1);</div>
-<div class="line"><a id="l00468" name="l00468"></a><span class="lineno">  468</span>  <span class="keywordflow">return</span> [</div>
-<div class="line"><a id="l00469" name="l00469"></a><span class="lineno">  469</span>    log(t) + <a class="code hl_function" href="group__delay__log__cdfs.html#ga1a5d569acd7e560410c1d2653d162a28">primarycensored_inv_gamma_lcdf</a>(t | alpha, beta),</div>
-<div class="line"><a id="l00470" name="l00470"></a><span class="lineno">  470</span>    log_E + <a class="code hl_function" href="group__delay__log__cdfs.html#ga1a5d569acd7e560410c1d2653d162a28">primarycensored_inv_gamma_lcdf</a>(t | alpha - 1, beta)</div>
-<div class="line"><a id="l00471" name="l00471"></a><span class="lineno">  471</span>  ]<span class="stringliteral">&#39;;</span></div>
-<div class="line"><a id="l00472" name="l00472"></a><span class="lineno">  472</span><span class="stringliteral">}</span></div>
+<div class="line"><a id="l00404" name="l00404"></a><span class="lineno">  404</span> </div>
+<div class="foldopen" id="foldopen00421" data-start="{" data-end="}">
+<div class="line"><a id="l00421" name="l00421"></a><span class="lineno"><a class="line" href="group__delay__log__cdfs.html#ga1a5d569acd7e560410c1d2653d162a28">  421</a></span>real <a class="code hl_function" href="group__delay__log__cdfs.html#ga1a5d569acd7e560410c1d2653d162a28">primarycensored_inv_gamma_lcdf</a>(real y, real alpha, real beta) {</div>
+<div class="line"><a id="l00422" name="l00422"></a><span class="lineno">  422</span>  real x = beta / y;</div>
+<div class="line"><a id="l00423" name="l00423"></a><span class="lineno">  423</span>  <span class="comment">// Both need about 9 sqrt(alpha) terms at worst, near x = alpha + 1</span></div>
+<div class="line"><a id="l00424" name="l00424"></a><span class="lineno">  424</span>  real max_terms = 20 * sqrt(alpha) + 200;</div>
+<div class="line"><a id="l00425" name="l00425"></a><span class="lineno">  425</span>  <span class="keywordflow">if</span> (x &gt; alpha + 1) {</div>
+<div class="line"><a id="l00426" name="l00426"></a><span class="lineno">  426</span>    <span class="comment">// Within 1e-9 of an integer the fraction terminates, or nearly so, at</span></div>
+<div class="line"><a id="l00427" name="l00427"></a><span class="lineno">  427</span>    <span class="comment">// i = round(alpha). Its value has then converged but its shape gradient</span></div>
+<div class="line"><a id="l00428" name="l00428"></a><span class="lineno">  428</span>    <span class="comment">// has not, so the loop runs 50 terms past alpha before it stops.</span></div>
+<div class="line"><a id="l00429" name="l00429"></a><span class="lineno">  429</span>    <span class="keywordtype">int</span> near_int = abs(alpha - round(alpha)) &lt; 1e-9;</div>
+<div class="line"><a id="l00430" name="l00430"></a><span class="lineno">  430</span>    <span class="keywordflow">if</span> (near_int) max_terms += alpha + 50;</div>
+<div class="line"><a id="l00431" name="l00431"></a><span class="lineno">  431</span>    real b = x + 1 - alpha;</div>
+<div class="line"><a id="l00432" name="l00432"></a><span class="lineno">  432</span>    <span class="comment">// Modified Lentz starts c at infinity and floors |c| and |d| at 1e-300</span></div>
+<div class="line"><a id="l00433" name="l00433"></a><span class="lineno">  433</span>    <span class="comment">// to avoid dividing by zero</span></div>
+<div class="line"><a id="l00434" name="l00434"></a><span class="lineno">  434</span>    real c = 1e300;</div>
+<div class="line"><a id="l00435" name="l00435"></a><span class="lineno">  435</span>    real d = inv(b);</div>
+<div class="line"><a id="l00436" name="l00436"></a><span class="lineno">  436</span>    real h = d;</div>
+<div class="line"><a id="l00437" name="l00437"></a><span class="lineno">  437</span>    <span class="keywordtype">int</span> converged = 0;</div>
+<div class="line"><a id="l00438" name="l00438"></a><span class="lineno">  438</span>    <span class="keywordtype">int</span> i = 0;</div>
+<div class="line"><a id="l00439" name="l00439"></a><span class="lineno">  439</span>    <span class="keywordflow">while</span> (!converged) {</div>
+<div class="line"><a id="l00440" name="l00440"></a><span class="lineno">  440</span>      i += 1;</div>
+<div class="line"><a id="l00441" name="l00441"></a><span class="lineno">  441</span>      <span class="keywordflow">if</span> (i &gt; max_terms) {</div>
+<div class="line"><a id="l00442" name="l00442"></a><span class="lineno">  442</span>        reject(<span class="stringliteral">&quot;primarycensored_inv_gamma_lcdf: continued fraction did not &quot;</span>,</div>
+<div class="line"><a id="l00443" name="l00443"></a><span class="lineno">  443</span>               <span class="stringliteral">&quot;converge for x = &quot;</span>, x, <span class="stringliteral">&quot; and alpha = &quot;</span>, alpha);</div>
+<div class="line"><a id="l00444" name="l00444"></a><span class="lineno">  444</span>      }</div>
+<div class="line"><a id="l00445" name="l00445"></a><span class="lineno">  445</span>      real an = -i * (i - alpha);</div>
+<div class="line"><a id="l00446" name="l00446"></a><span class="lineno">  446</span>      b += 2;</div>
+<div class="line"><a id="l00447" name="l00447"></a><span class="lineno">  447</span>      d = an * d + b;</div>
+<div class="line"><a id="l00448" name="l00448"></a><span class="lineno">  448</span>      d = inv(abs(d) &lt; 1e-300 ? 1e-300 : d);</div>
+<div class="line"><a id="l00449" name="l00449"></a><span class="lineno">  449</span>      c = b + an / c;</div>
+<div class="line"><a id="l00450" name="l00450"></a><span class="lineno">  450</span>      c = abs(c) &lt; 1e-300 ? 1e-300 : c;</div>
+<div class="line"><a id="l00451" name="l00451"></a><span class="lineno">  451</span>      h *= d * c;</div>
+<div class="line"><a id="l00452" name="l00452"></a><span class="lineno">  452</span>      <span class="comment">// An update within 1e-15 of 1 leaves h unchanged in double precision</span></div>
+<div class="line"><a id="l00453" name="l00453"></a><span class="lineno">  453</span>      converged = abs(d * c - 1) &lt; 1e-15 &amp;&amp; (!near_int || i &gt; alpha + 50);</div>
+<div class="line"><a id="l00454" name="l00454"></a><span class="lineno">  454</span>    }</div>
+<div class="line"><a id="l00455" name="l00455"></a><span class="lineno">  455</span>    <span class="keywordflow">return</span> (alpha - 1) * log(x) - x - lgamma(alpha) + log(x) + log(h);</div>
+<div class="line"><a id="l00456" name="l00456"></a><span class="lineno">  456</span>  }</div>
+<div class="line"><a id="l00457" name="l00457"></a><span class="lineno">  457</span>  real term = 1;</div>
+<div class="line"><a id="l00458" name="l00458"></a><span class="lineno">  458</span>  real series = 1;</div>
+<div class="line"><a id="l00459" name="l00459"></a><span class="lineno">  459</span>  <span class="keywordtype">int</span> n = 0;</div>
+<div class="line"><a id="l00460" name="l00460"></a><span class="lineno">  460</span>  <span class="comment">// A term below 1e-17 of the sum leaves it unchanged in double precision</span></div>
+<div class="line"><a id="l00461" name="l00461"></a><span class="lineno">  461</span>  <span class="keywordflow">while</span> (term &gt;= 1e-17 * series) {</div>
+<div class="line"><a id="l00462" name="l00462"></a><span class="lineno">  462</span>    n += 1;</div>
+<div class="line"><a id="l00463" name="l00463"></a><span class="lineno">  463</span>    <span class="keywordflow">if</span> (n &gt; max_terms) {</div>
+<div class="line"><a id="l00464" name="l00464"></a><span class="lineno">  464</span>      reject(<span class="stringliteral">&quot;primarycensored_inv_gamma_lcdf: series did not converge for &quot;</span>,</div>
+<div class="line"><a id="l00465" name="l00465"></a><span class="lineno">  465</span>             <span class="stringliteral">&quot;x = &quot;</span>, x, <span class="stringliteral">&quot; and alpha = &quot;</span>, alpha);</div>
+<div class="line"><a id="l00466" name="l00466"></a><span class="lineno">  466</span>    }</div>
+<div class="line"><a id="l00467" name="l00467"></a><span class="lineno">  467</span>    term *= x / (alpha + n);</div>
+<div class="line"><a id="l00468" name="l00468"></a><span class="lineno">  468</span>    series += term;</div>
+<div class="line"><a id="l00469" name="l00469"></a><span class="lineno">  469</span>  }</div>
+<div class="line"><a id="l00470" name="l00470"></a><span class="lineno">  470</span>  <span class="keywordflow">return</span> log1m_exp(alpha * log(x) - x - lgamma(alpha + 1) + log(series));</div>
+<div class="line"><a id="l00471" name="l00471"></a><span class="lineno">  471</span>}</div>
 </div>
-<div class="line"><a id="l00473" name="l00473"></a><span class="lineno">  473</span><span class="stringliteral"></span> </div>
+<div class="line"><a id="l00472" name="l00472"></a><span class="lineno">  472</span> </div>
 <div class="foldopen" id="foldopen00489" data-start="{" data-end="}">
-<div class="line"><a id="l00489" name="l00489"></a><span class="lineno"><a class="line" href="group__analytical__solution__helpers.html#ga0c44e4d173824de06c7f4f08735e2a90">  489</a></span>vector primarycensored_pareto_uniform_terms(real t, array[] real params) {</div>
-<div class="line"><a id="l00490" name="l00490"></a><span class="lineno">  490</span>  real y_min = params[1];</div>
-<div class="line"><a id="l00491" name="l00491"></a><span class="lineno">  491</span>  real alpha = params[2];</div>
-<div class="line"><a id="l00492" name="l00492"></a><span class="lineno">  492</span>  if (t &lt;= y_min) {</div>
-<div class="line"><a id="l00493" name="l00493"></a><span class="lineno">  493</span>    return rep_vector(negative_infinity(), 2);</div>
+<div class="line"><a id="l00489" name="l00489"></a><span class="lineno"><a class="line" href="group__analytical__solution__helpers.html#gaf8ac8ed557d090b87d8deab4fc402350">  489</a></span>vector <a class="code hl_function" href="group__analytical__solution__helpers.html#gaf8ac8ed557d090b87d8deab4fc402350">primarycensored_invgamma_uniform_terms</a>(real t, array[] real params) {</div>
+<div class="line"><a id="l00490" name="l00490"></a><span class="lineno">  490</span>  real alpha = params[1];</div>
+<div class="line"><a id="l00491" name="l00491"></a><span class="lineno">  491</span>  real beta = params[2];</div>
+<div class="line"><a id="l00492" name="l00492"></a><span class="lineno">  492</span>  <span class="keywordflow">if</span> (t &lt;= 0) {</div>
+<div class="line"><a id="l00493" name="l00493"></a><span class="lineno">  493</span>    <span class="keywordflow">return</span> rep_vector(negative_infinity(), 2);</div>
 <div class="line"><a id="l00494" name="l00494"></a><span class="lineno">  494</span>  }</div>
-<div class="line"><a id="l00495" name="l00495"></a><span class="lineno">  495</span>  real L = log(t) - log(y_min);</div>
-<div class="line"><a id="l00496" name="l00496"></a><span class="lineno">  496</span>  real e = alpha - 1;</div>
-<div class="line"><a id="l00497" name="l00497"></a><span class="lineno">  497</span>  real log_G_over_y_min;</div>
-<div class="line"><a id="l00498" name="l00498"></a><span class="lineno">  498</span>  if (L * fmax(1, abs(e)) &lt; 0.1) {</div>
-<div class="line"><a id="l00499" name="l00499"></a><span class="lineno">  499</span>    // sum_{n &gt;= 2} L^n / n! * (1 + (-1)^n e^(n - 1))</div>
-<div class="line"><a id="l00500" name="l00500"></a><span class="lineno">  500</span>    real power = L;</div>
-<div class="line"><a id="l00501" name="l00501"></a><span class="lineno">  501</span>    real e_power = 1;</div>
-<div class="line"><a id="l00502" name="l00502"></a><span class="lineno">  502</span>    real g = 0;</div>
-<div class="line"><a id="l00503" name="l00503"></a><span class="lineno">  503</span>    for (n in 2:14) {</div>
-<div class="line"><a id="l00504" name="l00504"></a><span class="lineno">  504</span>      power *= L / n;</div>
-<div class="line"><a id="l00505" name="l00505"></a><span class="lineno">  505</span>      e_power *= e;</div>
-<div class="line"><a id="l00506" name="l00506"></a><span class="lineno">  506</span>      g += power * (1 + (n % 2 == 0 ? e_power : -e_power));</div>
-<div class="line"><a id="l00507" name="l00507"></a><span class="lineno">  507</span>    }</div>
-<div class="line"><a id="l00508" name="l00508"></a><span class="lineno">  508</span>    log_G_over_y_min = log(g);</div>
-<div class="line"><a id="l00509" name="l00509"></a><span class="lineno">  509</span>  } else {</div>
-<div class="line"><a id="l00510" name="l00510"></a><span class="lineno">  510</span>    real u = -e * L;</div>
-<div class="line"><a id="l00511" name="l00511"></a><span class="lineno">  511</span>    // expm1(u) / u, with a series near 0 so the derivative is finite</div>
-<div class="line"><a id="l00512" name="l00512"></a><span class="lineno">  512</span>    real expm1_over_u = abs(u) &lt; 1e-4</div>
-<div class="line"><a id="l00513" name="l00513"></a><span class="lineno">  513</span>      ? 1 + u * (0.5 + u * (inv(6) + u * inv(24))) : expm1(u) / u;</div>
-<div class="line"><a id="l00514" name="l00514"></a><span class="lineno">  514</span>    log_G_over_y_min = log(expm1(L) - L * expm1_over_u);</div>
-<div class="line"><a id="l00515" name="l00515"></a><span class="lineno">  515</span>  }</div>
-<div class="line"><a id="l00516" name="l00516"></a><span class="lineno">  516</span>  return [log(y_min) + log_G_over_y_min, negative_infinity()]&#39;;</div>
-<div class="line"><a id="l00517" name="l00517"></a><span class="lineno">  517</span>}</div>
+<div class="line"><a id="l00495" name="l00495"></a><span class="lineno">  495</span>  real log_E = log(beta) - log(alpha - 1);</div>
+<div class="line"><a id="l00496" name="l00496"></a><span class="lineno">  496</span>  <span class="keywordflow">return</span> [</div>
+<div class="line"><a id="l00497" name="l00497"></a><span class="lineno">  497</span>    log(t) + <a class="code hl_function" href="group__delay__log__cdfs.html#ga1a5d569acd7e560410c1d2653d162a28">primarycensored_inv_gamma_lcdf</a>(t | alpha, beta),</div>
+<div class="line"><a id="l00498" name="l00498"></a><span class="lineno">  498</span>    log_E + <a class="code hl_function" href="group__delay__log__cdfs.html#ga1a5d569acd7e560410c1d2653d162a28">primarycensored_inv_gamma_lcdf</a>(t | alpha - 1, beta)</div>
+<div class="line"><a id="l00499" name="l00499"></a><span class="lineno">  499</span>  ]<span class="stringliteral">&#39;;</span></div>
+<div class="line"><a id="l00500" name="l00500"></a><span class="lineno">  500</span><span class="stringliteral">}</span></div>
 </div>
-<div class="line"><a id="l00518" name="l00518"></a><span class="lineno">  518</span> </div>
-<div class="foldopen" id="foldopen00534" data-start="{" data-end="}">
-<div class="line"><a id="l00534" name="l00534"></a><span class="lineno"><a class="line" href="group__analytical__solution__helpers.html#gac9d640b5a0f8a90df6442a87ccb7270c">  534</a></span>vector <a class="code hl_function" href="group__analytical__solution__helpers.html#gac9d640b5a0f8a90df6442a87ccb7270c">primarycensored_uniform_terms</a>(real t, data <span class="keywordtype">int</span> dist_id,</div>
-<div class="line"><a id="l00535" name="l00535"></a><span class="lineno">  535</span>                                     array[] real params) {</div>
-<div class="line"><a id="l00536" name="l00536"></a><span class="lineno">  536</span>  <span class="keywordflow">if</span> (dist_id == 2) {</div>
-<div class="line"><a id="l00537" name="l00537"></a><span class="lineno">  537</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#ga8385a71cb687fe480144a513d9ae992d">primarycensored_gamma_uniform_terms</a>(t, params);</div>
-<div class="line"><a id="l00538" name="l00538"></a><span class="lineno">  538</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (dist_id == 1) {</div>
-<div class="line"><a id="l00539" name="l00539"></a><span class="lineno">  539</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#ga5310126254a7c012537676bfe2bbe6c5">primarycensored_lognormal_uniform_terms</a>(t, params);</div>
-<div class="line"><a id="l00540" name="l00540"></a><span class="lineno">  540</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (dist_id == 3) {</div>
-<div class="line"><a id="l00541" name="l00541"></a><span class="lineno">  541</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#ga520238790007ce2d3c5dc5e658144bbe">primarycensored_weibull_uniform_terms</a>(t, params);</div>
-<div class="line"><a id="l00542" name="l00542"></a><span class="lineno">  542</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (dist_id == 5) {</div>
-<div class="line"><a id="l00543" name="l00543"></a><span class="lineno">  543</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#ga5af8ccbc8febfee0c0b354f7689361db">primarycensored_gengamma_uniform_terms</a>(t, params);</div>
-<div class="line"><a id="l00544" name="l00544"></a><span class="lineno">  544</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (dist_id == 4) {</div>
-<div class="line"><a id="l00545" name="l00545"></a><span class="lineno">  545</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#gaa2a39949a53c5dcbca93e4f7e14adcc6">primarycensored_exponential_uniform_terms</a>(t, params);</div>
-<div class="line"><a id="l00546" name="l00546"></a><span class="lineno">  546</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (dist_id == 18) {</div>
-<div class="line"><a id="l00547" name="l00547"></a><span class="lineno">  547</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#gabc82b8750f81d620eabd36de209254d2">primarycensored_normal_uniform_terms</a>(t, params);</div>
-<div class="line"><a id="l00548" name="l00548"></a><span class="lineno">  548</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (dist_id == 16) {</div>
-<div class="line"><a id="l00549" name="l00549"></a><span class="lineno">  549</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#gaf8ac8ed557d090b87d8deab4fc402350">primarycensored_invgamma_uniform_terms</a>(t, params);</div>
-<div class="line"><a id="l00550" name="l00550"></a><span class="lineno">  550</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (dist_id == 13) {</div>
-<div class="line"><a id="l00551" name="l00551"></a><span class="lineno">  551</span>    <span class="comment">// Gamma with shape nu / 2 and rate 1 / 2</span></div>
-<div class="line"><a id="l00552" name="l00552"></a><span class="lineno">  552</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#ga8385a71cb687fe480144a513d9ae992d">primarycensored_gamma_uniform_terms</a>(t, {params[1] / 2, 0.5});</div>
-<div class="line"><a id="l00553" name="l00553"></a><span class="lineno">  553</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (dist_id == 19) {</div>
-<div class="line"><a id="l00554" name="l00554"></a><span class="lineno">  554</span>    <span class="comment">// Inverse gamma with shape nu / 2 and scale 1 / 2</span></div>
-<div class="line"><a id="l00555" name="l00555"></a><span class="lineno">  555</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#gaf8ac8ed557d090b87d8deab4fc402350">primarycensored_invgamma_uniform_terms</a>(</div>
-<div class="line"><a id="l00556" name="l00556"></a><span class="lineno">  556</span>      t, {params[1] / 2, 0.5}</div>
-<div class="line"><a id="l00557" name="l00557"></a><span class="lineno">  557</span>    );</div>
-<div class="line"><a id="l00558" name="l00558"></a><span class="lineno">  558</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (dist_id == 22) {</div>
-<div class="line"><a id="l00559" name="l00559"></a><span class="lineno">  559</span>    <span class="comment">// Inverse gamma with shape nu / 2 and scale nu * s^2 / 2</span></div>
-<div class="line"><a id="l00560" name="l00560"></a><span class="lineno">  560</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#gaf8ac8ed557d090b87d8deab4fc402350">primarycensored_invgamma_uniform_terms</a>(</div>
-<div class="line"><a id="l00561" name="l00561"></a><span class="lineno">  561</span>      t, {params[1] / 2, params[1] * square(params[2]) / 2}</div>
-<div class="line"><a id="l00562" name="l00562"></a><span class="lineno">  562</span>    );</div>
-<div class="line"><a id="l00563" name="l00563"></a><span class="lineno">  563</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (dist_id == 21) {</div>
-<div class="line"><a id="l00564" name="l00564"></a><span class="lineno">  564</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#ga0c44e4d173824de06c7f4f08735e2a90">primarycensored_pareto_uniform_terms</a>(t, params);</div>
-<div class="line"><a id="l00565" name="l00565"></a><span class="lineno">  565</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (dist_id == 9) {</div>
-<div class="line"><a id="l00566" name="l00566"></a><span class="lineno">  566</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#ga93d03e9b6f2bce85f3dfadf4035d7d5a">primarycensored_beta_uniform_terms</a>(t, params);</div>
-<div class="line"><a id="l00567" name="l00567"></a><span class="lineno">  567</span>  }</div>
-<div class="line"><a id="l00568" name="l00568"></a><span class="lineno">  568</span>  reject(<span class="stringliteral">&quot;Invalid distribution identifier: &quot;</span>, dist_id);</div>
-<div class="line"><a id="l00569" name="l00569"></a><span class="lineno">  569</span>}</div>
+<div class="line"><a id="l00501" name="l00501"></a><span class="lineno">  501</span><span class="stringliteral"></span> </div>
+<div class="foldopen" id="foldopen00517" data-start="{" data-end="}">
+<div class="line"><a id="l00517" name="l00517"></a><span class="lineno"><a class="line" href="group__analytical__solution__helpers.html#ga0c44e4d173824de06c7f4f08735e2a90">  517</a></span>vector primarycensored_pareto_uniform_terms(real t, array[] real params) {</div>
+<div class="line"><a id="l00518" name="l00518"></a><span class="lineno">  518</span>  real y_min = params[1];</div>
+<div class="line"><a id="l00519" name="l00519"></a><span class="lineno">  519</span>  real alpha = params[2];</div>
+<div class="line"><a id="l00520" name="l00520"></a><span class="lineno">  520</span>  if (t &lt;= y_min) {</div>
+<div class="line"><a id="l00521" name="l00521"></a><span class="lineno">  521</span>    return rep_vector(negative_infinity(), 2);</div>
+<div class="line"><a id="l00522" name="l00522"></a><span class="lineno">  522</span>  }</div>
+<div class="line"><a id="l00523" name="l00523"></a><span class="lineno">  523</span>  real L = log(t) - log(y_min);</div>
+<div class="line"><a id="l00524" name="l00524"></a><span class="lineno">  524</span>  real e = alpha - 1;</div>
+<div class="line"><a id="l00525" name="l00525"></a><span class="lineno">  525</span>  real log_G_over_y_min;</div>
+<div class="line"><a id="l00526" name="l00526"></a><span class="lineno">  526</span>  if (L * fmax(1, abs(e)) &lt; 0.1) {</div>
+<div class="line"><a id="l00527" name="l00527"></a><span class="lineno">  527</span>    // sum_{n &gt;= 2} L^n / n! * (1 + (-1)^n e^(n - 1))</div>
+<div class="line"><a id="l00528" name="l00528"></a><span class="lineno">  528</span>    real power = L;</div>
+<div class="line"><a id="l00529" name="l00529"></a><span class="lineno">  529</span>    real e_power = 1;</div>
+<div class="line"><a id="l00530" name="l00530"></a><span class="lineno">  530</span>    real g = 0;</div>
+<div class="line"><a id="l00531" name="l00531"></a><span class="lineno">  531</span>    for (n in 2:14) {</div>
+<div class="line"><a id="l00532" name="l00532"></a><span class="lineno">  532</span>      power *= L / n;</div>
+<div class="line"><a id="l00533" name="l00533"></a><span class="lineno">  533</span>      e_power *= e;</div>
+<div class="line"><a id="l00534" name="l00534"></a><span class="lineno">  534</span>      g += power * (1 + (n % 2 == 0 ? e_power : -e_power));</div>
+<div class="line"><a id="l00535" name="l00535"></a><span class="lineno">  535</span>    }</div>
+<div class="line"><a id="l00536" name="l00536"></a><span class="lineno">  536</span>    log_G_over_y_min = log(g);</div>
+<div class="line"><a id="l00537" name="l00537"></a><span class="lineno">  537</span>  } else {</div>
+<div class="line"><a id="l00538" name="l00538"></a><span class="lineno">  538</span>    real u = -e * L;</div>
+<div class="line"><a id="l00539" name="l00539"></a><span class="lineno">  539</span>    // expm1(u) / u, with a series near 0 so the derivative is finite</div>
+<div class="line"><a id="l00540" name="l00540"></a><span class="lineno">  540</span>    real expm1_over_u = abs(u) &lt; 1e-4</div>
+<div class="line"><a id="l00541" name="l00541"></a><span class="lineno">  541</span>      ? 1 + u * (0.5 + u * (inv(6) + u * inv(24))) : expm1(u) / u;</div>
+<div class="line"><a id="l00542" name="l00542"></a><span class="lineno">  542</span>    log_G_over_y_min = log(expm1(L) - L * expm1_over_u);</div>
+<div class="line"><a id="l00543" name="l00543"></a><span class="lineno">  543</span>  }</div>
+<div class="line"><a id="l00544" name="l00544"></a><span class="lineno">  544</span>  return [log(y_min) + log_G_over_y_min, negative_infinity()]&#39;;</div>
+<div class="line"><a id="l00545" name="l00545"></a><span class="lineno">  545</span>}</div>
 </div>
-<div class="line"><a id="l00570" name="l00570"></a><span class="lineno">  570</span> </div>
-<div class="foldopen" id="foldopen00583" data-start="{" data-end="}">
-<div class="line"><a id="l00583" name="l00583"></a><span class="lineno"><a class="line" href="group__primary__event__analytical__distributions.html#gacaf23c49145360658543b617ef155560">  583</a></span>real <a class="code hl_function" href="group__primary__event__analytical__distributions.html#gacaf23c49145360658543b617ef155560">primarycensored_gamma_uniform_lcdf</a>(data real d, real q,</div>
-<div class="line"><a id="l00584" name="l00584"></a><span class="lineno">  584</span>                                        array[] real params,</div>
-<div class="line"><a id="l00585" name="l00585"></a><span class="lineno">  585</span>                                        data real pwindow) {</div>
-<div class="line"><a id="l00586" name="l00586"></a><span class="lineno">  586</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#gaccd010f51a29cc10b7f603b8fe9fd6ee">primarycensored_uniform_lcdf_from_terms</a>(</div>
-<div class="line"><a id="l00587" name="l00587"></a><span class="lineno">  587</span>    <a class="code hl_function" href="group__analytical__solution__helpers.html#ga8385a71cb687fe480144a513d9ae992d">primarycensored_gamma_uniform_terms</a>(d, params),</div>
-<div class="line"><a id="l00588" name="l00588"></a><span class="lineno">  588</span>    <a class="code hl_function" href="group__analytical__solution__helpers.html#ga8385a71cb687fe480144a513d9ae992d">primarycensored_gamma_uniform_terms</a>(q, params), pwindow</div>
-<div class="line"><a id="l00589" name="l00589"></a><span class="lineno">  589</span>  );</div>
-<div class="line"><a id="l00590" name="l00590"></a><span class="lineno">  590</span>}</div>
+<div class="line"><a id="l00546" name="l00546"></a><span class="lineno">  546</span> </div>
+<div class="foldopen" id="foldopen00562" data-start="{" data-end="}">
+<div class="line"><a id="l00562" name="l00562"></a><span class="lineno"><a class="line" href="group__analytical__solution__helpers.html#gac9d640b5a0f8a90df6442a87ccb7270c">  562</a></span>vector <a class="code hl_function" href="group__analytical__solution__helpers.html#gac9d640b5a0f8a90df6442a87ccb7270c">primarycensored_uniform_terms</a>(real t, data <span class="keywordtype">int</span> dist_id,</div>
+<div class="line"><a id="l00563" name="l00563"></a><span class="lineno">  563</span>                                     array[] real params) {</div>
+<div class="line"><a id="l00564" name="l00564"></a><span class="lineno">  564</span>  <span class="keywordflow">if</span> (dist_id == 2) {</div>
+<div class="line"><a id="l00565" name="l00565"></a><span class="lineno">  565</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#ga8385a71cb687fe480144a513d9ae992d">primarycensored_gamma_uniform_terms</a>(t, params);</div>
+<div class="line"><a id="l00566" name="l00566"></a><span class="lineno">  566</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (dist_id == 1) {</div>
+<div class="line"><a id="l00567" name="l00567"></a><span class="lineno">  567</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#ga5310126254a7c012537676bfe2bbe6c5">primarycensored_lognormal_uniform_terms</a>(t, params);</div>
+<div class="line"><a id="l00568" name="l00568"></a><span class="lineno">  568</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (dist_id == 3) {</div>
+<div class="line"><a id="l00569" name="l00569"></a><span class="lineno">  569</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#ga520238790007ce2d3c5dc5e658144bbe">primarycensored_weibull_uniform_terms</a>(t, params);</div>
+<div class="line"><a id="l00570" name="l00570"></a><span class="lineno">  570</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (dist_id == 5) {</div>
+<div class="line"><a id="l00571" name="l00571"></a><span class="lineno">  571</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#ga5af8ccbc8febfee0c0b354f7689361db">primarycensored_gengamma_uniform_terms</a>(t, params);</div>
+<div class="line"><a id="l00572" name="l00572"></a><span class="lineno">  572</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (dist_id == 4) {</div>
+<div class="line"><a id="l00573" name="l00573"></a><span class="lineno">  573</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#gaa2a39949a53c5dcbca93e4f7e14adcc6">primarycensored_exponential_uniform_terms</a>(t, params);</div>
+<div class="line"><a id="l00574" name="l00574"></a><span class="lineno">  574</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (dist_id == 18) {</div>
+<div class="line"><a id="l00575" name="l00575"></a><span class="lineno">  575</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#gabc82b8750f81d620eabd36de209254d2">primarycensored_normal_uniform_terms</a>(t, params);</div>
+<div class="line"><a id="l00576" name="l00576"></a><span class="lineno">  576</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (dist_id == 16) {</div>
+<div class="line"><a id="l00577" name="l00577"></a><span class="lineno">  577</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#gaf8ac8ed557d090b87d8deab4fc402350">primarycensored_invgamma_uniform_terms</a>(t, params);</div>
+<div class="line"><a id="l00578" name="l00578"></a><span class="lineno">  578</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (dist_id == 13) {</div>
+<div class="line"><a id="l00579" name="l00579"></a><span class="lineno">  579</span>    <span class="comment">// Gamma with shape nu / 2 and rate 1 / 2</span></div>
+<div class="line"><a id="l00580" name="l00580"></a><span class="lineno">  580</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#ga8385a71cb687fe480144a513d9ae992d">primarycensored_gamma_uniform_terms</a>(t, {params[1] / 2, 0.5});</div>
+<div class="line"><a id="l00581" name="l00581"></a><span class="lineno">  581</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (dist_id == 19) {</div>
+<div class="line"><a id="l00582" name="l00582"></a><span class="lineno">  582</span>    <span class="comment">// Inverse gamma with shape nu / 2 and scale 1 / 2</span></div>
+<div class="line"><a id="l00583" name="l00583"></a><span class="lineno">  583</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#gaf8ac8ed557d090b87d8deab4fc402350">primarycensored_invgamma_uniform_terms</a>(</div>
+<div class="line"><a id="l00584" name="l00584"></a><span class="lineno">  584</span>      t, {params[1] / 2, 0.5}</div>
+<div class="line"><a id="l00585" name="l00585"></a><span class="lineno">  585</span>    );</div>
+<div class="line"><a id="l00586" name="l00586"></a><span class="lineno">  586</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (dist_id == 22) {</div>
+<div class="line"><a id="l00587" name="l00587"></a><span class="lineno">  587</span>    <span class="comment">// Inverse gamma with shape nu / 2 and scale nu * s^2 / 2</span></div>
+<div class="line"><a id="l00588" name="l00588"></a><span class="lineno">  588</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#gaf8ac8ed557d090b87d8deab4fc402350">primarycensored_invgamma_uniform_terms</a>(</div>
+<div class="line"><a id="l00589" name="l00589"></a><span class="lineno">  589</span>      t, {params[1] / 2, params[1] * square(params[2]) / 2}</div>
+<div class="line"><a id="l00590" name="l00590"></a><span class="lineno">  590</span>    );</div>
+<div class="line"><a id="l00591" name="l00591"></a><span class="lineno">  591</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (dist_id == 21) {</div>
+<div class="line"><a id="l00592" name="l00592"></a><span class="lineno">  592</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#ga0c44e4d173824de06c7f4f08735e2a90">primarycensored_pareto_uniform_terms</a>(t, params);</div>
+<div class="line"><a id="l00593" name="l00593"></a><span class="lineno">  593</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (dist_id == 9) {</div>
+<div class="line"><a id="l00594" name="l00594"></a><span class="lineno">  594</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#ga93d03e9b6f2bce85f3dfadf4035d7d5a">primarycensored_beta_uniform_terms</a>(t, params);</div>
+<div class="line"><a id="l00595" name="l00595"></a><span class="lineno">  595</span>  }</div>
+<div class="line"><a id="l00596" name="l00596"></a><span class="lineno">  596</span>  reject(<span class="stringliteral">&quot;Invalid distribution identifier: &quot;</span>, dist_id);</div>
+<div class="line"><a id="l00597" name="l00597"></a><span class="lineno">  597</span>}</div>
 </div>
-<div class="line"><a id="l00591" name="l00591"></a><span class="lineno">  591</span> </div>
-<div class="foldopen" id="foldopen00604" data-start="{" data-end="}">
-<div class="line"><a id="l00604" name="l00604"></a><span class="lineno"><a class="line" href="group__primary__event__analytical__distributions.html#gaa144386bb3c2a04524e4fe2e216c368d">  604</a></span>real <a class="code hl_function" href="group__primary__event__analytical__distributions.html#gaa144386bb3c2a04524e4fe2e216c368d">primarycensored_lognormal_uniform_lcdf</a>(data real d, real q,</div>
-<div class="line"><a id="l00605" name="l00605"></a><span class="lineno">  605</span>                                            array[] real params,</div>
-<div class="line"><a id="l00606" name="l00606"></a><span class="lineno">  606</span>                                            data real pwindow) {</div>
-<div class="line"><a id="l00607" name="l00607"></a><span class="lineno">  607</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#gaccd010f51a29cc10b7f603b8fe9fd6ee">primarycensored_uniform_lcdf_from_terms</a>(</div>
-<div class="line"><a id="l00608" name="l00608"></a><span class="lineno">  608</span>    <a class="code hl_function" href="group__analytical__solution__helpers.html#ga5310126254a7c012537676bfe2bbe6c5">primarycensored_lognormal_uniform_terms</a>(d, params),</div>
-<div class="line"><a id="l00609" name="l00609"></a><span class="lineno">  609</span>    <a class="code hl_function" href="group__analytical__solution__helpers.html#ga5310126254a7c012537676bfe2bbe6c5">primarycensored_lognormal_uniform_terms</a>(q, params), pwindow</div>
-<div class="line"><a id="l00610" name="l00610"></a><span class="lineno">  610</span>  );</div>
-<div class="line"><a id="l00611" name="l00611"></a><span class="lineno">  611</span>}</div>
+<div class="line"><a id="l00598" name="l00598"></a><span class="lineno">  598</span> </div>
+<div class="foldopen" id="foldopen00611" data-start="{" data-end="}">
+<div class="line"><a id="l00611" name="l00611"></a><span class="lineno"><a class="line" href="group__primary__event__analytical__distributions.html#gacaf23c49145360658543b617ef155560">  611</a></span>real <a class="code hl_function" href="group__primary__event__analytical__distributions.html#gacaf23c49145360658543b617ef155560">primarycensored_gamma_uniform_lcdf</a>(data real d, real q,</div>
+<div class="line"><a id="l00612" name="l00612"></a><span class="lineno">  612</span>                                        array[] real params,</div>
+<div class="line"><a id="l00613" name="l00613"></a><span class="lineno">  613</span>                                        data real pwindow) {</div>
+<div class="line"><a id="l00614" name="l00614"></a><span class="lineno">  614</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#gaccd010f51a29cc10b7f603b8fe9fd6ee">primarycensored_uniform_lcdf_from_terms</a>(</div>
+<div class="line"><a id="l00615" name="l00615"></a><span class="lineno">  615</span>    <a class="code hl_function" href="group__analytical__solution__helpers.html#ga8385a71cb687fe480144a513d9ae992d">primarycensored_gamma_uniform_terms</a>(d, params),</div>
+<div class="line"><a id="l00616" name="l00616"></a><span class="lineno">  616</span>    <a class="code hl_function" href="group__analytical__solution__helpers.html#ga8385a71cb687fe480144a513d9ae992d">primarycensored_gamma_uniform_terms</a>(q, params), pwindow</div>
+<div class="line"><a id="l00617" name="l00617"></a><span class="lineno">  617</span>  );</div>
+<div class="line"><a id="l00618" name="l00618"></a><span class="lineno">  618</span>}</div>
 </div>
-<div class="line"><a id="l00612" name="l00612"></a><span class="lineno">  612</span> </div>
-<div class="foldopen" id="foldopen00625" data-start="{" data-end="}">
-<div class="line"><a id="l00625" name="l00625"></a><span class="lineno"><a class="line" href="group__primary__event__analytical__distributions.html#ga435887da77ef71daacacddbaf3f1113f">  625</a></span>real <a class="code hl_function" href="group__primary__event__analytical__distributions.html#ga435887da77ef71daacacddbaf3f1113f">primarycensored_weibull_uniform_lcdf</a>(data real d, real q,</div>
-<div class="line"><a id="l00626" name="l00626"></a><span class="lineno">  626</span>                                          array[] real params,</div>
-<div class="line"><a id="l00627" name="l00627"></a><span class="lineno">  627</span>                                          data real pwindow) {</div>
-<div class="line"><a id="l00628" name="l00628"></a><span class="lineno">  628</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#gaccd010f51a29cc10b7f603b8fe9fd6ee">primarycensored_uniform_lcdf_from_terms</a>(</div>
-<div class="line"><a id="l00629" name="l00629"></a><span class="lineno">  629</span>    <a class="code hl_function" href="group__analytical__solution__helpers.html#ga520238790007ce2d3c5dc5e658144bbe">primarycensored_weibull_uniform_terms</a>(d, params),</div>
-<div class="line"><a id="l00630" name="l00630"></a><span class="lineno">  630</span>    <a class="code hl_function" href="group__analytical__solution__helpers.html#ga520238790007ce2d3c5dc5e658144bbe">primarycensored_weibull_uniform_terms</a>(q, params), pwindow</div>
-<div class="line"><a id="l00631" name="l00631"></a><span class="lineno">  631</span>  );</div>
-<div class="line"><a id="l00632" name="l00632"></a><span class="lineno">  632</span>}</div>
+<div class="line"><a id="l00619" name="l00619"></a><span class="lineno">  619</span> </div>
+<div class="foldopen" id="foldopen00632" data-start="{" data-end="}">
+<div class="line"><a id="l00632" name="l00632"></a><span class="lineno"><a class="line" href="group__primary__event__analytical__distributions.html#gaa144386bb3c2a04524e4fe2e216c368d">  632</a></span>real <a class="code hl_function" href="group__primary__event__analytical__distributions.html#gaa144386bb3c2a04524e4fe2e216c368d">primarycensored_lognormal_uniform_lcdf</a>(data real d, real q,</div>
+<div class="line"><a id="l00633" name="l00633"></a><span class="lineno">  633</span>                                            array[] real params,</div>
+<div class="line"><a id="l00634" name="l00634"></a><span class="lineno">  634</span>                                            data real pwindow) {</div>
+<div class="line"><a id="l00635" name="l00635"></a><span class="lineno">  635</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#gaccd010f51a29cc10b7f603b8fe9fd6ee">primarycensored_uniform_lcdf_from_terms</a>(</div>
+<div class="line"><a id="l00636" name="l00636"></a><span class="lineno">  636</span>    <a class="code hl_function" href="group__analytical__solution__helpers.html#ga5310126254a7c012537676bfe2bbe6c5">primarycensored_lognormal_uniform_terms</a>(d, params),</div>
+<div class="line"><a id="l00637" name="l00637"></a><span class="lineno">  637</span>    <a class="code hl_function" href="group__analytical__solution__helpers.html#ga5310126254a7c012537676bfe2bbe6c5">primarycensored_lognormal_uniform_terms</a>(q, params), pwindow</div>
+<div class="line"><a id="l00638" name="l00638"></a><span class="lineno">  638</span>  );</div>
+<div class="line"><a id="l00639" name="l00639"></a><span class="lineno">  639</span>}</div>
 </div>
-<div class="line"><a id="l00633" name="l00633"></a><span class="lineno">  633</span> </div>
-<div class="foldopen" id="foldopen00647" data-start="{" data-end="}">
-<div class="line"><a id="l00647" name="l00647"></a><span class="lineno"><a class="line" href="group__primary__event__analytical__distributions.html#gac32e3bd0460d97e0eac5d948425540d7">  647</a></span>real <a class="code hl_function" href="group__primary__event__analytical__distributions.html#gac32e3bd0460d97e0eac5d948425540d7">primarycensored_gengamma_uniform_lcdf</a>(data real d, real q,</div>
-<div class="line"><a id="l00648" name="l00648"></a><span class="lineno">  648</span>                                           array[] real params,</div>
-<div class="line"><a id="l00649" name="l00649"></a><span class="lineno">  649</span>                                           data real pwindow) {</div>
-<div class="line"><a id="l00650" name="l00650"></a><span class="lineno">  650</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#gaccd010f51a29cc10b7f603b8fe9fd6ee">primarycensored_uniform_lcdf_from_terms</a>(</div>
-<div class="line"><a id="l00651" name="l00651"></a><span class="lineno">  651</span>    <a class="code hl_function" href="group__analytical__solution__helpers.html#ga5af8ccbc8febfee0c0b354f7689361db">primarycensored_gengamma_uniform_terms</a>(d, params),</div>
-<div class="line"><a id="l00652" name="l00652"></a><span class="lineno">  652</span>    <a class="code hl_function" href="group__analytical__solution__helpers.html#ga5af8ccbc8febfee0c0b354f7689361db">primarycensored_gengamma_uniform_terms</a>(q, params), pwindow</div>
-<div class="line"><a id="l00653" name="l00653"></a><span class="lineno">  653</span>  );</div>
-<div class="line"><a id="l00654" name="l00654"></a><span class="lineno">  654</span>}</div>
+<div class="line"><a id="l00640" name="l00640"></a><span class="lineno">  640</span> </div>
+<div class="foldopen" id="foldopen00653" data-start="{" data-end="}">
+<div class="line"><a id="l00653" name="l00653"></a><span class="lineno"><a class="line" href="group__primary__event__analytical__distributions.html#ga435887da77ef71daacacddbaf3f1113f">  653</a></span>real <a class="code hl_function" href="group__primary__event__analytical__distributions.html#ga435887da77ef71daacacddbaf3f1113f">primarycensored_weibull_uniform_lcdf</a>(data real d, real q,</div>
+<div class="line"><a id="l00654" name="l00654"></a><span class="lineno">  654</span>                                          array[] real params,</div>
+<div class="line"><a id="l00655" name="l00655"></a><span class="lineno">  655</span>                                          data real pwindow) {</div>
+<div class="line"><a id="l00656" name="l00656"></a><span class="lineno">  656</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#gaccd010f51a29cc10b7f603b8fe9fd6ee">primarycensored_uniform_lcdf_from_terms</a>(</div>
+<div class="line"><a id="l00657" name="l00657"></a><span class="lineno">  657</span>    <a class="code hl_function" href="group__analytical__solution__helpers.html#ga520238790007ce2d3c5dc5e658144bbe">primarycensored_weibull_uniform_terms</a>(d, params),</div>
+<div class="line"><a id="l00658" name="l00658"></a><span class="lineno">  658</span>    <a class="code hl_function" href="group__analytical__solution__helpers.html#ga520238790007ce2d3c5dc5e658144bbe">primarycensored_weibull_uniform_terms</a>(q, params), pwindow</div>
+<div class="line"><a id="l00659" name="l00659"></a><span class="lineno">  659</span>  );</div>
+<div class="line"><a id="l00660" name="l00660"></a><span class="lineno">  660</span>}</div>
 </div>
-<div class="line"><a id="l00655" name="l00655"></a><span class="lineno">  655</span> </div>
-<div class="foldopen" id="foldopen00661" data-start="{" data-end="}">
-<div class="line"><a id="l00661" name="l00661"></a><span class="lineno"><a class="line" href="group__primary__event__analytical__distributions.html#ga9a23e4c237b331bc4de24caf05aa160c">  661</a></span>real <a class="code hl_function" href="group__primary__event__analytical__distributions.html#ga9a23e4c237b331bc4de24caf05aa160c">primarycensored_analytical_lcdf_raw</a>(data real d, <span class="keywordtype">int</span> dist_id,</div>
-<div class="line"><a id="l00662" name="l00662"></a><span class="lineno">  662</span>                                         array[] real params,</div>
-<div class="line"><a id="l00663" name="l00663"></a><span class="lineno">  663</span>                                         data real pwindow,</div>
-<div class="line"><a id="l00664" name="l00664"></a><span class="lineno">  664</span>                                         <span class="keywordtype">int</span> primary_id,</div>
-<div class="line"><a id="l00665" name="l00665"></a><span class="lineno">  665</span>                                         array[] real primary_params) {</div>
-<div class="line"><a id="l00666" name="l00666"></a><span class="lineno">  666</span>  <span class="comment">// Delays on the reals are not clipped at 0</span></div>
-<div class="line"><a id="l00667" name="l00667"></a><span class="lineno">  667</span>  real q = <a class="code hl_function" href="group__delay__log__cdfs.html#gac677200fa47a95f644537be481450960">dist_has_positive_support</a>(dist_id) ? max({d - pwindow, 0.0})</div>
-<div class="line"><a id="l00668" name="l00668"></a><span class="lineno">  668</span>                                              : d - pwindow;</div>
-<div class="line"><a id="l00669" name="l00669"></a><span class="lineno">  669</span> </div>
-<div class="line"><a id="l00670" name="l00670"></a><span class="lineno">  670</span>  <span class="keywordflow">if</span> (primary_id == 1 &amp;&amp; <a class="code hl_function" href="group__analytical__solution__helpers.html#ga48fce287e3b6df4c7bd8b75c5f3fd708">check_for_cpp_uniform</a>(dist_id)) {</div>
-<div class="line"><a id="l00671" name="l00671"></a><span class="lineno">  671</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="group__primary__event__analytical__distributions.html#gaf3549df611c158eaccee850975a1e260">primarycensored_uniform_lcdf</a>(d | dist_id, params, pwindow);</div>
-<div class="line"><a id="l00672" name="l00672"></a><span class="lineno">  672</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (<a class="code hl_function" href="group__analytical__solution__helpers.html#ga63328e760e16acbc3020f24fd5bc50de">check_for_uniform_terms</a>(dist_id, primary_id)) {</div>
-<div class="line"><a id="l00673" name="l00673"></a><span class="lineno">  673</span>    <span class="comment">// The Beta CDF is exactly 1 once the window is above its support</span></div>
-<div class="line"><a id="l00674" name="l00674"></a><span class="lineno">  674</span>    <span class="keywordflow">if</span> (dist_id == 9 &amp;&amp; q &gt;= 1) <span class="keywordflow">return</span> 0;</div>
-<div class="line"><a id="l00675" name="l00675"></a><span class="lineno">  675</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#gaccd010f51a29cc10b7f603b8fe9fd6ee">primarycensored_uniform_lcdf_from_terms</a>(</div>
-<div class="line"><a id="l00676" name="l00676"></a><span class="lineno">  676</span>      <a class="code hl_function" href="group__analytical__solution__helpers.html#gac9d640b5a0f8a90df6442a87ccb7270c">primarycensored_uniform_terms</a>(d, dist_id, params),</div>
-<div class="line"><a id="l00677" name="l00677"></a><span class="lineno">  677</span>      <a class="code hl_function" href="group__analytical__solution__helpers.html#gac9d640b5a0f8a90df6442a87ccb7270c">primarycensored_uniform_terms</a>(q, dist_id, params), pwindow</div>
-<div class="line"><a id="l00678" name="l00678"></a><span class="lineno">  678</span>    );</div>
-<div class="line"><a id="l00679" name="l00679"></a><span class="lineno">  679</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (dist_id == 26) {</div>
-<div class="line"><a id="l00680" name="l00680"></a><span class="lineno">  680</span>    <span class="comment">// params = [boundaries (K+1), pmf (K)]; length 2*K + 1.</span></div>
-<div class="line"><a id="l00681" name="l00681"></a><span class="lineno">  681</span>    <span class="keywordtype">int</span> K = (size(params) - 1) %/% 2;</div>
-<div class="line"><a id="l00682" name="l00682"></a><span class="lineno">  682</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="nonparametric_8stan.html#a7478bc2ddbf41081e9b519e720d06bc7">discretestep_lcdf</a>(</div>
-<div class="line"><a id="l00683" name="l00683"></a><span class="lineno">  683</span>      d | to_vector(segment(params, 1, K + 1)),</div>
-<div class="line"><a id="l00684" name="l00684"></a><span class="lineno">  684</span>          to_vector(segment(params, K + 2, K)),</div>
-<div class="line"><a id="l00685" name="l00685"></a><span class="lineno">  685</span>          primary_id, primary_params, pwindow</div>
-<div class="line"><a id="l00686" name="l00686"></a><span class="lineno">  686</span>    );</div>
-<div class="line"><a id="l00687" name="l00687"></a><span class="lineno">  687</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (dist_id == 27 || dist_id == 28) {</div>
-<div class="line"><a id="l00688" name="l00688"></a><span class="lineno">  688</span>    <span class="comment">// params = [boundaries (K+1), hazards (K)]; length 2*K + 1. The last</span></div>
-<div class="line"><a id="l00689" name="l00689"></a><span class="lineno">  689</span>    <span class="comment">// hazard must equal 1. RW (27) and RE (28) only differ in their</span></div>
-<div class="line"><a id="l00690" name="l00690"></a><span class="lineno">  690</span>    <span class="comment">// prior so they share this likelihood dispatch.</span></div>
-<div class="line"><a id="l00691" name="l00691"></a><span class="lineno">  691</span>    <span class="keywordtype">int</span> K = (size(params) - 1) %/% 2;</div>
-<div class="line"><a id="l00692" name="l00692"></a><span class="lineno">  692</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="nonparametric_8stan.html#aaa4a0e181293de9c80c3af8f03b852db">discretehazard_lcdf</a>(</div>
-<div class="line"><a id="l00693" name="l00693"></a><span class="lineno">  693</span>      d | to_vector(segment(params, 1, K + 1)),</div>
-<div class="line"><a id="l00694" name="l00694"></a><span class="lineno">  694</span>          to_vector(segment(params, K + 2, K)),</div>
-<div class="line"><a id="l00695" name="l00695"></a><span class="lineno">  695</span>          primary_id, primary_params, pwindow</div>
-<div class="line"><a id="l00696" name="l00696"></a><span class="lineno">  696</span>    );</div>
-<div class="line"><a id="l00697" name="l00697"></a><span class="lineno">  697</span>  }</div>
-<div class="line"><a id="l00698" name="l00698"></a><span class="lineno">  698</span>  <span class="keywordflow">return</span> negative_infinity();</div>
-<div class="line"><a id="l00699" name="l00699"></a><span class="lineno">  699</span>}</div>
+<div class="line"><a id="l00661" name="l00661"></a><span class="lineno">  661</span> </div>
+<div class="foldopen" id="foldopen00675" data-start="{" data-end="}">
+<div class="line"><a id="l00675" name="l00675"></a><span class="lineno"><a class="line" href="group__primary__event__analytical__distributions.html#gac32e3bd0460d97e0eac5d948425540d7">  675</a></span>real <a class="code hl_function" href="group__primary__event__analytical__distributions.html#gac32e3bd0460d97e0eac5d948425540d7">primarycensored_gengamma_uniform_lcdf</a>(data real d, real q,</div>
+<div class="line"><a id="l00676" name="l00676"></a><span class="lineno">  676</span>                                           array[] real params,</div>
+<div class="line"><a id="l00677" name="l00677"></a><span class="lineno">  677</span>                                           data real pwindow) {</div>
+<div class="line"><a id="l00678" name="l00678"></a><span class="lineno">  678</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#gaccd010f51a29cc10b7f603b8fe9fd6ee">primarycensored_uniform_lcdf_from_terms</a>(</div>
+<div class="line"><a id="l00679" name="l00679"></a><span class="lineno">  679</span>    <a class="code hl_function" href="group__analytical__solution__helpers.html#ga5af8ccbc8febfee0c0b354f7689361db">primarycensored_gengamma_uniform_terms</a>(d, params),</div>
+<div class="line"><a id="l00680" name="l00680"></a><span class="lineno">  680</span>    <a class="code hl_function" href="group__analytical__solution__helpers.html#ga5af8ccbc8febfee0c0b354f7689361db">primarycensored_gengamma_uniform_terms</a>(q, params), pwindow</div>
+<div class="line"><a id="l00681" name="l00681"></a><span class="lineno">  681</span>  );</div>
+<div class="line"><a id="l00682" name="l00682"></a><span class="lineno">  682</span>}</div>
 </div>
-<div class="line"><a id="l00700" name="l00700"></a><span class="lineno">  700</span> </div>
-<div class="foldopen" id="foldopen00717" data-start="{" data-end="}">
-<div class="line"><a id="l00717" name="l00717"></a><span class="lineno"><a class="line" href="group__primary__event__analytical__distributions.html#gab34e087915f10297d0afc22245f7fee1">  717</a></span>real <a class="code hl_function" href="group__primary__event__analytical__distributions.html#gab34e087915f10297d0afc22245f7fee1">primarycensored_analytical_lcdf</a>(data real d, <span class="keywordtype">int</span> dist_id,</div>
-<div class="line"><a id="l00718" name="l00718"></a><span class="lineno">  718</span>                                           array[] real params,</div>
-<div class="line"><a id="l00719" name="l00719"></a><span class="lineno">  719</span>                                           data real pwindow, data real L,</div>
-<div class="line"><a id="l00720" name="l00720"></a><span class="lineno">  720</span>                                           data real D, <span class="keywordtype">int</span> primary_id,</div>
-<div class="line"><a id="l00721" name="l00721"></a><span class="lineno">  721</span>                                           array[] real primary_params) {</div>
-<div class="line"><a id="l00722" name="l00722"></a><span class="lineno">  722</span>  <span class="keywordflow">if</span> (d &lt;= L) <span class="keywordflow">return</span> negative_infinity();</div>
-<div class="line"><a id="l00723" name="l00723"></a><span class="lineno">  723</span>  <span class="keywordflow">if</span> (d &gt;= D) <span class="keywordflow">return</span> 0;</div>
-<div class="line"><a id="l00724" name="l00724"></a><span class="lineno">  724</span> </div>
-<div class="line"><a id="l00725" name="l00725"></a><span class="lineno">  725</span>  real result = <a class="code hl_function" href="group__primary__event__analytical__distributions.html#ga9a23e4c237b331bc4de24caf05aa160c">primarycensored_analytical_lcdf_raw</a>(</div>
-<div class="line"><a id="l00726" name="l00726"></a><span class="lineno">  726</span>    d, dist_id, params, pwindow, primary_id, primary_params</div>
-<div class="line"><a id="l00727" name="l00727"></a><span class="lineno">  727</span>  );</div>
-<div class="line"><a id="l00728" name="l00728"></a><span class="lineno">  728</span> </div>
-<div class="line"><a id="l00729" name="l00729"></a><span class="lineno">  729</span>  <span class="comment">// Apply truncation normalization. Skip when F(L) = 0 makes it a no-op</span></div>
-<div class="line"><a id="l00730" name="l00730"></a><span class="lineno">  730</span>  <span class="comment">// (positive support, L &lt;= 0), as in primarycensored_cdf().</span></div>
-<div class="line"><a id="l00731" name="l00731"></a><span class="lineno">  731</span>  <span class="keywordflow">if</span> (!is_inf(D) || L &gt; 0 ||</div>
-<div class="line"><a id="l00732" name="l00732"></a><span class="lineno">  732</span>      (!is_inf(L) &amp;&amp; !<a class="code hl_function" href="group__delay__log__cdfs.html#gac677200fa47a95f644537be481450960">dist_has_positive_support</a>(dist_id))) {</div>
-<div class="line"><a id="l00733" name="l00733"></a><span class="lineno">  733</span>    vector[2] bounds = <a class="code hl_function" href="primarycensored_8stan.html#ae87aca017577bc03680c5f0bca4637e6">primarycensored_truncation_bounds</a>(</div>
-<div class="line"><a id="l00734" name="l00734"></a><span class="lineno">  734</span>      L, D, dist_id, params, pwindow, primary_id, primary_params</div>
-<div class="line"><a id="l00735" name="l00735"></a><span class="lineno">  735</span>    );</div>
-<div class="line"><a id="l00736" name="l00736"></a><span class="lineno">  736</span>    real log_cdf_L = bounds[1];</div>
-<div class="line"><a id="l00737" name="l00737"></a><span class="lineno">  737</span>    real log_cdf_D = bounds[2];</div>
-<div class="line"><a id="l00738" name="l00738"></a><span class="lineno">  738</span> </div>
-<div class="line"><a id="l00739" name="l00739"></a><span class="lineno">  739</span>    real log_normalizer = <a class="code hl_function" href="primarycensored_8stan.html#a265a7a4cb9d9f28774aa815d74570f47">primarycensored_log_normalizer</a>(log_cdf_D, log_cdf_L, L);</div>
-<div class="line"><a id="l00740" name="l00740"></a><span class="lineno">  740</span>    result = <a class="code hl_function" href="primarycensored_8stan.html#a1bd5e1e0fb7c8162729c535d4e1175d1">primarycensored_apply_truncation</a>(result, log_cdf_L, log_normalizer, L);</div>
-<div class="line"><a id="l00741" name="l00741"></a><span class="lineno">  741</span>  }</div>
-<div class="line"><a id="l00742" name="l00742"></a><span class="lineno">  742</span> </div>
-<div class="line"><a id="l00743" name="l00743"></a><span class="lineno">  743</span>  <span class="keywordflow">return</span> result;</div>
-<div class="line"><a id="l00744" name="l00744"></a><span class="lineno">  744</span>}</div>
+<div class="line"><a id="l00683" name="l00683"></a><span class="lineno">  683</span> </div>
+<div class="foldopen" id="foldopen00689" data-start="{" data-end="}">
+<div class="line"><a id="l00689" name="l00689"></a><span class="lineno"><a class="line" href="group__primary__event__analytical__distributions.html#ga9a23e4c237b331bc4de24caf05aa160c">  689</a></span>real <a class="code hl_function" href="group__primary__event__analytical__distributions.html#ga9a23e4c237b331bc4de24caf05aa160c">primarycensored_analytical_lcdf_raw</a>(data real d, <span class="keywordtype">int</span> dist_id,</div>
+<div class="line"><a id="l00690" name="l00690"></a><span class="lineno">  690</span>                                         array[] real params,</div>
+<div class="line"><a id="l00691" name="l00691"></a><span class="lineno">  691</span>                                         data real pwindow,</div>
+<div class="line"><a id="l00692" name="l00692"></a><span class="lineno">  692</span>                                         <span class="keywordtype">int</span> primary_id,</div>
+<div class="line"><a id="l00693" name="l00693"></a><span class="lineno">  693</span>                                         array[] real primary_params) {</div>
+<div class="line"><a id="l00694" name="l00694"></a><span class="lineno">  694</span>  <span class="keywordflow">if</span> (<a class="code hl_function" href="group__exponential__tilt__solutions.html#ga44126871eb041af96622c1338605cef8">check_for_exptilt</a>(dist_id, primary_id)) {</div>
+<div class="line"><a id="l00695" name="l00695"></a><span class="lineno">  695</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="group__exponential__tilt__solutions.html#gac780d640b15b75c8bd8ff4c711648177">primarycensored_exptilt_lcdf</a>(</div>
+<div class="line"><a id="l00696" name="l00696"></a><span class="lineno">  696</span>      d | dist_id, params, pwindow, primary_params[1]</div>
+<div class="line"><a id="l00697" name="l00697"></a><span class="lineno">  697</span>    );</div>
+<div class="line"><a id="l00698" name="l00698"></a><span class="lineno">  698</span>  }</div>
+<div class="line"><a id="l00699" name="l00699"></a><span class="lineno">  699</span>  <span class="comment">// Delays on the reals are not clipped at 0</span></div>
+<div class="line"><a id="l00700" name="l00700"></a><span class="lineno">  700</span>  real q = <a class="code hl_function" href="group__delay__log__cdfs.html#gac677200fa47a95f644537be481450960">dist_has_positive_support</a>(dist_id) ? max({d - pwindow, 0.0})</div>
+<div class="line"><a id="l00701" name="l00701"></a><span class="lineno">  701</span>                                              : d - pwindow;</div>
+<div class="line"><a id="l00702" name="l00702"></a><span class="lineno">  702</span> </div>
+<div class="line"><a id="l00703" name="l00703"></a><span class="lineno">  703</span>  <span class="keywordflow">if</span> (primary_id == 1 &amp;&amp; <a class="code hl_function" href="group__analytical__solution__helpers.html#ga48fce287e3b6df4c7bd8b75c5f3fd708">check_for_cpp_uniform</a>(dist_id)) {</div>
+<div class="line"><a id="l00704" name="l00704"></a><span class="lineno">  704</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="group__primary__event__analytical__distributions.html#gaf3549df611c158eaccee850975a1e260">primarycensored_uniform_lcdf</a>(d | dist_id, params, pwindow);</div>
+<div class="line"><a id="l00705" name="l00705"></a><span class="lineno">  705</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (<a class="code hl_function" href="group__analytical__solution__helpers.html#ga63328e760e16acbc3020f24fd5bc50de">check_for_uniform_terms</a>(dist_id, primary_id)) {</div>
+<div class="line"><a id="l00706" name="l00706"></a><span class="lineno">  706</span>    <span class="comment">// The Beta CDF is exactly 1 once the window is above its support</span></div>
+<div class="line"><a id="l00707" name="l00707"></a><span class="lineno">  707</span>    <span class="keywordflow">if</span> (dist_id == 9 &amp;&amp; q &gt;= 1) <span class="keywordflow">return</span> 0;</div>
+<div class="line"><a id="l00708" name="l00708"></a><span class="lineno">  708</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#gaccd010f51a29cc10b7f603b8fe9fd6ee">primarycensored_uniform_lcdf_from_terms</a>(</div>
+<div class="line"><a id="l00709" name="l00709"></a><span class="lineno">  709</span>      <a class="code hl_function" href="group__analytical__solution__helpers.html#gac9d640b5a0f8a90df6442a87ccb7270c">primarycensored_uniform_terms</a>(d, dist_id, params),</div>
+<div class="line"><a id="l00710" name="l00710"></a><span class="lineno">  710</span>      <a class="code hl_function" href="group__analytical__solution__helpers.html#gac9d640b5a0f8a90df6442a87ccb7270c">primarycensored_uniform_terms</a>(q, dist_id, params), pwindow</div>
+<div class="line"><a id="l00711" name="l00711"></a><span class="lineno">  711</span>    );</div>
+<div class="line"><a id="l00712" name="l00712"></a><span class="lineno">  712</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (dist_id == 26) {</div>
+<div class="line"><a id="l00713" name="l00713"></a><span class="lineno">  713</span>    <span class="comment">// params = [boundaries (K+1), pmf (K)]; length 2*K + 1.</span></div>
+<div class="line"><a id="l00714" name="l00714"></a><span class="lineno">  714</span>    <span class="keywordtype">int</span> K = (size(params) - 1) %/% 2;</div>
+<div class="line"><a id="l00715" name="l00715"></a><span class="lineno">  715</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="nonparametric_8stan.html#a7478bc2ddbf41081e9b519e720d06bc7">discretestep_lcdf</a>(</div>
+<div class="line"><a id="l00716" name="l00716"></a><span class="lineno">  716</span>      d | to_vector(segment(params, 1, K + 1)),</div>
+<div class="line"><a id="l00717" name="l00717"></a><span class="lineno">  717</span>          to_vector(segment(params, K + 2, K)),</div>
+<div class="line"><a id="l00718" name="l00718"></a><span class="lineno">  718</span>          primary_id, primary_params, pwindow</div>
+<div class="line"><a id="l00719" name="l00719"></a><span class="lineno">  719</span>    );</div>
+<div class="line"><a id="l00720" name="l00720"></a><span class="lineno">  720</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (dist_id == 27 || dist_id == 28) {</div>
+<div class="line"><a id="l00721" name="l00721"></a><span class="lineno">  721</span>    <span class="comment">// params = [boundaries (K+1), hazards (K)]; length 2*K + 1. The last</span></div>
+<div class="line"><a id="l00722" name="l00722"></a><span class="lineno">  722</span>    <span class="comment">// hazard must equal 1. RW (27) and RE (28) only differ in their</span></div>
+<div class="line"><a id="l00723" name="l00723"></a><span class="lineno">  723</span>    <span class="comment">// prior so they share this likelihood dispatch.</span></div>
+<div class="line"><a id="l00724" name="l00724"></a><span class="lineno">  724</span>    <span class="keywordtype">int</span> K = (size(params) - 1) %/% 2;</div>
+<div class="line"><a id="l00725" name="l00725"></a><span class="lineno">  725</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="nonparametric_8stan.html#aaa4a0e181293de9c80c3af8f03b852db">discretehazard_lcdf</a>(</div>
+<div class="line"><a id="l00726" name="l00726"></a><span class="lineno">  726</span>      d | to_vector(segment(params, 1, K + 1)),</div>
+<div class="line"><a id="l00727" name="l00727"></a><span class="lineno">  727</span>          to_vector(segment(params, K + 2, K)),</div>
+<div class="line"><a id="l00728" name="l00728"></a><span class="lineno">  728</span>          primary_id, primary_params, pwindow</div>
+<div class="line"><a id="l00729" name="l00729"></a><span class="lineno">  729</span>    );</div>
+<div class="line"><a id="l00730" name="l00730"></a><span class="lineno">  730</span>  }</div>
+<div class="line"><a id="l00731" name="l00731"></a><span class="lineno">  731</span>  <span class="keywordflow">return</span> negative_infinity();</div>
+<div class="line"><a id="l00732" name="l00732"></a><span class="lineno">  732</span>}</div>
 </div>
-<div class="line"><a id="l00745" name="l00745"></a><span class="lineno">  745</span> </div>
-<div class="foldopen" id="foldopen00762" data-start="{" data-end="}">
-<div class="line"><a id="l00762" name="l00762"></a><span class="lineno"><a class="line" href="group__primary__event__analytical__distributions.html#gaedf79a16588b8a36e0304a01e7c060a7">  762</a></span>real <a class="code hl_function" href="group__primary__event__analytical__distributions.html#gaedf79a16588b8a36e0304a01e7c060a7">primarycensored_analytical_cdf</a>(data real d, <span class="keywordtype">int</span> dist_id,</div>
-<div class="line"><a id="l00763" name="l00763"></a><span class="lineno">  763</span>                                          array[] real params,</div>
-<div class="line"><a id="l00764" name="l00764"></a><span class="lineno">  764</span>                                          data real pwindow, data real L,</div>
-<div class="line"><a id="l00765" name="l00765"></a><span class="lineno">  765</span>                                          data real D, <span class="keywordtype">int</span> primary_id,</div>
-<div class="line"><a id="l00766" name="l00766"></a><span class="lineno">  766</span>                                          array[] real primary_params) {</div>
-<div class="line"><a id="l00767" name="l00767"></a><span class="lineno">  767</span>  <span class="keywordflow">return</span> exp(<a class="code hl_function" href="group__primary__event__analytical__distributions.html#gab34e087915f10297d0afc22245f7fee1">primarycensored_analytical_lcdf</a>(d | dist_id, params, pwindow, L, D, primary_id, primary_params));</div>
-<div class="line"><a id="l00768" name="l00768"></a><span class="lineno">  768</span>}</div>
+<div class="line"><a id="l00733" name="l00733"></a><span class="lineno">  733</span> </div>
+<div class="foldopen" id="foldopen00750" data-start="{" data-end="}">
+<div class="line"><a id="l00750" name="l00750"></a><span class="lineno"><a class="line" href="group__primary__event__analytical__distributions.html#gab34e087915f10297d0afc22245f7fee1">  750</a></span>real <a class="code hl_function" href="group__primary__event__analytical__distributions.html#gab34e087915f10297d0afc22245f7fee1">primarycensored_analytical_lcdf</a>(data real d, <span class="keywordtype">int</span> dist_id,</div>
+<div class="line"><a id="l00751" name="l00751"></a><span class="lineno">  751</span>                                           array[] real params,</div>
+<div class="line"><a id="l00752" name="l00752"></a><span class="lineno">  752</span>                                           data real pwindow, data real L,</div>
+<div class="line"><a id="l00753" name="l00753"></a><span class="lineno">  753</span>                                           data real D, <span class="keywordtype">int</span> primary_id,</div>
+<div class="line"><a id="l00754" name="l00754"></a><span class="lineno">  754</span>                                           array[] real primary_params) {</div>
+<div class="line"><a id="l00755" name="l00755"></a><span class="lineno">  755</span>  <span class="keywordflow">if</span> (d &lt;= L) <span class="keywordflow">return</span> negative_infinity();</div>
+<div class="line"><a id="l00756" name="l00756"></a><span class="lineno">  756</span>  <span class="keywordflow">if</span> (d &gt;= D) <span class="keywordflow">return</span> 0;</div>
+<div class="line"><a id="l00757" name="l00757"></a><span class="lineno">  757</span> </div>
+<div class="line"><a id="l00758" name="l00758"></a><span class="lineno">  758</span>  real result = <a class="code hl_function" href="group__primary__event__analytical__distributions.html#ga9a23e4c237b331bc4de24caf05aa160c">primarycensored_analytical_lcdf_raw</a>(</div>
+<div class="line"><a id="l00759" name="l00759"></a><span class="lineno">  759</span>    d, dist_id, params, pwindow, primary_id, primary_params</div>
+<div class="line"><a id="l00760" name="l00760"></a><span class="lineno">  760</span>  );</div>
+<div class="line"><a id="l00761" name="l00761"></a><span class="lineno">  761</span> </div>
+<div class="line"><a id="l00762" name="l00762"></a><span class="lineno">  762</span>  <span class="comment">// Apply truncation normalization. Skip when F(L) = 0 makes it a no-op</span></div>
+<div class="line"><a id="l00763" name="l00763"></a><span class="lineno">  763</span>  <span class="comment">// (positive support, L &lt;= 0), as in primarycensored_cdf().</span></div>
+<div class="line"><a id="l00764" name="l00764"></a><span class="lineno">  764</span>  <span class="keywordflow">if</span> (!is_inf(D) || L &gt; 0 ||</div>
+<div class="line"><a id="l00765" name="l00765"></a><span class="lineno">  765</span>      (!is_inf(L) &amp;&amp; !<a class="code hl_function" href="group__delay__log__cdfs.html#gac677200fa47a95f644537be481450960">dist_has_positive_support</a>(dist_id))) {</div>
+<div class="line"><a id="l00766" name="l00766"></a><span class="lineno">  766</span>    vector[2] bounds = <a class="code hl_function" href="primarycensored_8stan.html#ae87aca017577bc03680c5f0bca4637e6">primarycensored_truncation_bounds</a>(</div>
+<div class="line"><a id="l00767" name="l00767"></a><span class="lineno">  767</span>      L, D, dist_id, params, pwindow, primary_id, primary_params</div>
+<div class="line"><a id="l00768" name="l00768"></a><span class="lineno">  768</span>    );</div>
+<div class="line"><a id="l00769" name="l00769"></a><span class="lineno">  769</span>    real log_cdf_L = bounds[1];</div>
+<div class="line"><a id="l00770" name="l00770"></a><span class="lineno">  770</span>    real log_cdf_D = bounds[2];</div>
+<div class="line"><a id="l00771" name="l00771"></a><span class="lineno">  771</span> </div>
+<div class="line"><a id="l00772" name="l00772"></a><span class="lineno">  772</span>    real log_normalizer = <a class="code hl_function" href="primarycensored_8stan.html#a265a7a4cb9d9f28774aa815d74570f47">primarycensored_log_normalizer</a>(log_cdf_D, log_cdf_L, L);</div>
+<div class="line"><a id="l00773" name="l00773"></a><span class="lineno">  773</span>    result = <a class="code hl_function" href="primarycensored_8stan.html#a1bd5e1e0fb7c8162729c535d4e1175d1">primarycensored_apply_truncation</a>(result, log_cdf_L, log_normalizer, L);</div>
+<div class="line"><a id="l00774" name="l00774"></a><span class="lineno">  774</span>  }</div>
+<div class="line"><a id="l00775" name="l00775"></a><span class="lineno">  775</span> </div>
+<div class="line"><a id="l00776" name="l00776"></a><span class="lineno">  776</span>  <span class="keywordflow">return</span> result;</div>
+<div class="line"><a id="l00777" name="l00777"></a><span class="lineno">  777</span>}</div>
 </div>
-<div class="line"><a id="l00769" name="l00769"></a><span class="lineno">  769</span> </div>
-<div class="foldopen" id="foldopen00788" data-start="{" data-end="}">
-<div class="line"><a id="l00788" name="l00788"></a><span class="lineno"><a class="line" href="group__analytical__solution__helpers.html#ga8849f96b10a4044e1e2dfbc40d2e5174">  788</a></span><span class="keywordtype">int</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#ga8849f96b10a4044e1e2dfbc40d2e5174">check_for_analytical_vectorized</a>(<span class="keywordtype">int</span> dist_id, <span class="keywordtype">int</span> primary_id,</div>
-<div class="line"><a id="l00789" name="l00789"></a><span class="lineno">  789</span>                                    data real pwindow) {</div>
-<div class="line"><a id="l00790" name="l00790"></a><span class="lineno">  790</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#ga63328e760e16acbc3020f24fd5bc50de">check_for_uniform_terms</a>(dist_id, primary_id) &amp;&amp;</div>
-<div class="line"><a id="l00791" name="l00791"></a><span class="lineno">  791</span>    pwindow &gt;= 1 &amp;&amp; floor(pwindow) == pwindow;</div>
-<div class="line"><a id="l00792" name="l00792"></a><span class="lineno">  792</span>}</div>
+<div class="line"><a id="l00778" name="l00778"></a><span class="lineno">  778</span> </div>
+<div class="foldopen" id="foldopen00795" data-start="{" data-end="}">
+<div class="line"><a id="l00795" name="l00795"></a><span class="lineno"><a class="line" href="group__primary__event__analytical__distributions.html#gaedf79a16588b8a36e0304a01e7c060a7">  795</a></span>real <a class="code hl_function" href="group__primary__event__analytical__distributions.html#gaedf79a16588b8a36e0304a01e7c060a7">primarycensored_analytical_cdf</a>(data real d, <span class="keywordtype">int</span> dist_id,</div>
+<div class="line"><a id="l00796" name="l00796"></a><span class="lineno">  796</span>                                          array[] real params,</div>
+<div class="line"><a id="l00797" name="l00797"></a><span class="lineno">  797</span>                                          data real pwindow, data real L,</div>
+<div class="line"><a id="l00798" name="l00798"></a><span class="lineno">  798</span>                                          data real D, <span class="keywordtype">int</span> primary_id,</div>
+<div class="line"><a id="l00799" name="l00799"></a><span class="lineno">  799</span>                                          array[] real primary_params) {</div>
+<div class="line"><a id="l00800" name="l00800"></a><span class="lineno">  800</span>  <span class="keywordflow">return</span> exp(<a class="code hl_function" href="group__primary__event__analytical__distributions.html#gab34e087915f10297d0afc22245f7fee1">primarycensored_analytical_lcdf</a>(d | dist_id, params, pwindow, L, D, primary_id, primary_params));</div>
+<div class="line"><a id="l00801" name="l00801"></a><span class="lineno">  801</span>}</div>
 </div>
-<div class="line"><a id="l00793" name="l00793"></a><span class="lineno">  793</span> </div>
-<div class="foldopen" id="foldopen00813" data-start="{" data-end="}">
-<div class="line"><a id="l00813" name="l00813"></a><span class="lineno"><a class="line" href="group__primary__event__analytical__distributions.html#ga89c93a594bc5bb75016001ea712f30bb">  813</a></span>vector <a class="code hl_function" href="group__primary__event__analytical__distributions.html#ga89c93a594bc5bb75016001ea712f30bb">primarycensored_analytical_lcdf_vectorized</a>(data <span class="keywordtype">int</span> start,</div>
-<div class="line"><a id="l00814" name="l00814"></a><span class="lineno">  814</span>                                                  data <span class="keywordtype">int</span> n,</div>
-<div class="line"><a id="l00815" name="l00815"></a><span class="lineno">  815</span>                                                  data <span class="keywordtype">int</span> dist_id,</div>
-<div class="line"><a id="l00816" name="l00816"></a><span class="lineno">  816</span>                                                  array[] real params,</div>
-<div class="line"><a id="l00817" name="l00817"></a><span class="lineno">  817</span>                                                  data real pwindow) {</div>
-<div class="line"><a id="l00818" name="l00818"></a><span class="lineno">  818</span>  <span class="keywordflow">if</span> (<a class="code hl_function" href="group__analytical__solution__helpers.html#ga48fce287e3b6df4c7bd8b75c5f3fd708">check_for_cpp_uniform</a>(dist_id)) {</div>
-<div class="line"><a id="l00819" name="l00819"></a><span class="lineno">  819</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="group__primary__event__analytical__distributions.html#ga4946ab57836f3150e1e4dd69ed0f9d99">primarycensored_uniform_lcdf_vectorized</a>(</div>
-<div class="line"><a id="l00820" name="l00820"></a><span class="lineno">  820</span>      start, n, dist_id, params, pwindow</div>
-<div class="line"><a id="l00821" name="l00821"></a><span class="lineno">  821</span>    );</div>
-<div class="line"><a id="l00822" name="l00822"></a><span class="lineno">  822</span>  }</div>
-<div class="line"><a id="l00823" name="l00823"></a><span class="lineno">  823</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="group__primary__event__analytical__distributions.html#ga788920271cf58aa39c8862704a7dad3c">primarycensored_uniform_terms_lcdf_vectorized</a>(</div>
-<div class="line"><a id="l00824" name="l00824"></a><span class="lineno">  824</span>    start, n, dist_id, params, pwindow</div>
-<div class="line"><a id="l00825" name="l00825"></a><span class="lineno">  825</span>  );</div>
-<div class="line"><a id="l00826" name="l00826"></a><span class="lineno">  826</span>}</div>
+<div class="line"><a id="l00802" name="l00802"></a><span class="lineno">  802</span> </div>
+<div class="foldopen" id="foldopen00822" data-start="{" data-end="}">
+<div class="line"><a id="l00822" name="l00822"></a><span class="lineno"><a class="line" href="group__analytical__solution__helpers.html#ga8849f96b10a4044e1e2dfbc40d2e5174">  822</a></span><span class="keywordtype">int</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#ga8849f96b10a4044e1e2dfbc40d2e5174">check_for_analytical_vectorized</a>(<span class="keywordtype">int</span> dist_id, <span class="keywordtype">int</span> primary_id,</div>
+<div class="line"><a id="l00823" name="l00823"></a><span class="lineno">  823</span>                                    data real pwindow) {</div>
+<div class="line"><a id="l00824" name="l00824"></a><span class="lineno">  824</span>  <span class="keywordflow">return</span> (<a class="code hl_function" href="group__analytical__solution__helpers.html#ga63328e760e16acbc3020f24fd5bc50de">check_for_uniform_terms</a>(dist_id, primary_id)</div>
+<div class="line"><a id="l00825" name="l00825"></a><span class="lineno">  825</span>          || <a class="code hl_function" href="group__exponential__tilt__solutions.html#ga44126871eb041af96622c1338605cef8">check_for_exptilt</a>(dist_id, primary_id)) &amp;&amp;</div>
+<div class="line"><a id="l00826" name="l00826"></a><span class="lineno">  826</span>    pwindow &gt;= 1 &amp;&amp; floor(pwindow) == pwindow;</div>
+<div class="line"><a id="l00827" name="l00827"></a><span class="lineno">  827</span>}</div>
 </div>
-<div class="line"><a id="l00827" name="l00827"></a><span class="lineno">  827</span> </div>
-<div class="foldopen" id="foldopen00849" data-start="{" data-end="}">
-<div class="line"><a id="l00849" name="l00849"></a><span class="lineno"><a class="line" href="group__primary__event__analytical__distributions.html#ga788920271cf58aa39c8862704a7dad3c">  849</a></span>vector <a class="code hl_function" href="group__primary__event__analytical__distributions.html#ga788920271cf58aa39c8862704a7dad3c">primarycensored_uniform_terms_lcdf_vectorized</a>(data <span class="keywordtype">int</span> start,</div>
-<div class="line"><a id="l00850" name="l00850"></a><span class="lineno">  850</span>                                                     data <span class="keywordtype">int</span> n,</div>
-<div class="line"><a id="l00851" name="l00851"></a><span class="lineno">  851</span>                                                     data <span class="keywordtype">int</span> dist_id,</div>
-<div class="line"><a id="l00852" name="l00852"></a><span class="lineno">  852</span>                                                     array[] real params,</div>
-<div class="line"><a id="l00853" name="l00853"></a><span class="lineno">  853</span>                                                     data real pwindow) {</div>
-<div class="line"><a id="l00854" name="l00854"></a><span class="lineno">  854</span>  <span class="keywordtype">int</span> pw = to_int(pwindow);</div>
-<div class="line"><a id="l00855" name="l00855"></a><span class="lineno">  855</span>  vector[n] log_cdfs;</div>
-<div class="line"><a id="l00856" name="l00856"></a><span class="lineno">  856</span>  <span class="keywordtype">int</span> first = <a class="code hl_function" href="group__delay__log__cdfs.html#gac677200fa47a95f644537be481450960">dist_has_positive_support</a>(dist_id) ? max(start - pw, 0)</div>
-<div class="line"><a id="l00857" name="l00857"></a><span class="lineno">  857</span>                                                 : start - pw;</div>
-<div class="line"><a id="l00858" name="l00858"></a><span class="lineno">  858</span>  <span class="comment">// terms[t - first + 1] holds the terms at delay t</span></div>
-<div class="line"><a id="l00859" name="l00859"></a><span class="lineno">  859</span>  array[n - first + 1] vector[2] terms;</div>
-<div class="line"><a id="l00860" name="l00860"></a><span class="lineno">  860</span>  <span class="keywordflow">for</span> (t in first:n) {</div>
-<div class="line"><a id="l00861" name="l00861"></a><span class="lineno">  861</span>    terms[t - first + 1] = <a class="code hl_function" href="group__analytical__solution__helpers.html#gac9d640b5a0f8a90df6442a87ccb7270c">primarycensored_uniform_terms</a>(t, dist_id, params);</div>
-<div class="line"><a id="l00862" name="l00862"></a><span class="lineno">  862</span>  }</div>
-<div class="line"><a id="l00863" name="l00863"></a><span class="lineno">  863</span>  <span class="keywordflow">for</span> (d in start:n) {</div>
-<div class="line"><a id="l00864" name="l00864"></a><span class="lineno">  864</span>    <span class="keywordtype">int</span> q = <a class="code hl_function" href="group__delay__log__cdfs.html#gac677200fa47a95f644537be481450960">dist_has_positive_support</a>(dist_id) ? max(d - pw, 0) : d - pw;</div>
-<div class="line"><a id="l00865" name="l00865"></a><span class="lineno">  865</span>    log_cdfs[d] = (dist_id == 9 &amp;&amp; q &gt;= 1) ? 0</div>
-<div class="line"><a id="l00866" name="l00866"></a><span class="lineno">  866</span>      : <a class="code hl_function" href="group__analytical__solution__helpers.html#gaccd010f51a29cc10b7f603b8fe9fd6ee">primarycensored_uniform_lcdf_from_terms</a>(</div>
-<div class="line"><a id="l00867" name="l00867"></a><span class="lineno">  867</span>          terms[d - first + 1], terms[q - first + 1], pwindow</div>
-<div class="line"><a id="l00868" name="l00868"></a><span class="lineno">  868</span>        );</div>
-<div class="line"><a id="l00869" name="l00869"></a><span class="lineno">  869</span>  }</div>
-<div class="line"><a id="l00870" name="l00870"></a><span class="lineno">  870</span>  <span class="keywordflow">return</span> log_cdfs;</div>
-<div class="line"><a id="l00871" name="l00871"></a><span class="lineno">  871</span>}</div>
+<div class="line"><a id="l00828" name="l00828"></a><span class="lineno">  828</span> </div>
+<div class="foldopen" id="foldopen00852" data-start="{" data-end="}">
+<div class="line"><a id="l00852" name="l00852"></a><span class="lineno"><a class="line" href="group__primary__event__analytical__distributions.html#ga6b14facbbd148a0571075e4ff51be274">  852</a></span>vector <a class="code hl_function" href="group__primary__event__analytical__distributions.html#ga6b14facbbd148a0571075e4ff51be274">primarycensored_analytical_lcdf_vectorized</a>(</div>
+<div class="line"><a id="l00853" name="l00853"></a><span class="lineno">  853</span>  data <span class="keywordtype">int</span> start, data <span class="keywordtype">int</span> n, data <span class="keywordtype">int</span> dist_id, array[] real params,</div>
+<div class="line"><a id="l00854" name="l00854"></a><span class="lineno">  854</span>  data real pwindow, data <span class="keywordtype">int</span> primary_id, array[] real primary_params</div>
+<div class="line"><a id="l00855" name="l00855"></a><span class="lineno">  855</span>) {</div>
+<div class="line"><a id="l00856" name="l00856"></a><span class="lineno">  856</span>  <span class="keywordflow">if</span> (<a class="code hl_function" href="group__exponential__tilt__solutions.html#ga44126871eb041af96622c1338605cef8">check_for_exptilt</a>(dist_id, primary_id)) {</div>
+<div class="line"><a id="l00857" name="l00857"></a><span class="lineno">  857</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="group__exponential__tilt__solutions.html#ga50673259425534b03d257374a35c6e90">primarycensored_exptilt_lcdf_vectorized</a>(</div>
+<div class="line"><a id="l00858" name="l00858"></a><span class="lineno">  858</span>      start, n, dist_id, params, to_int(pwindow), primary_params[1]</div>
+<div class="line"><a id="l00859" name="l00859"></a><span class="lineno">  859</span>    );</div>
+<div class="line"><a id="l00860" name="l00860"></a><span class="lineno">  860</span>  }</div>
+<div class="line"><a id="l00861" name="l00861"></a><span class="lineno">  861</span>  <span class="keywordflow">if</span> (<a class="code hl_function" href="group__analytical__solution__helpers.html#ga48fce287e3b6df4c7bd8b75c5f3fd708">check_for_cpp_uniform</a>(dist_id)) {</div>
+<div class="line"><a id="l00862" name="l00862"></a><span class="lineno">  862</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="group__primary__event__analytical__distributions.html#ga4946ab57836f3150e1e4dd69ed0f9d99">primarycensored_uniform_lcdf_vectorized</a>(</div>
+<div class="line"><a id="l00863" name="l00863"></a><span class="lineno">  863</span>      start, n, dist_id, params, pwindow</div>
+<div class="line"><a id="l00864" name="l00864"></a><span class="lineno">  864</span>    );</div>
+<div class="line"><a id="l00865" name="l00865"></a><span class="lineno">  865</span>  }</div>
+<div class="line"><a id="l00866" name="l00866"></a><span class="lineno">  866</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="group__primary__event__analytical__distributions.html#ga788920271cf58aa39c8862704a7dad3c">primarycensored_uniform_terms_lcdf_vectorized</a>(</div>
+<div class="line"><a id="l00867" name="l00867"></a><span class="lineno">  867</span>    start, n, dist_id, params, pwindow</div>
+<div class="line"><a id="l00868" name="l00868"></a><span class="lineno">  868</span>  );</div>
+<div class="line"><a id="l00869" name="l00869"></a><span class="lineno">  869</span>}</div>
 </div>
-<div class="line"><a id="l00872" name="l00872"></a><span class="lineno">  872</span> </div>
-<div class="foldopen" id="foldopen00887" data-start="{" data-end="}">
-<div class="line"><a id="l00887" name="l00887"></a><span class="lineno"><a class="line" href="group__primary__event__analytical__distributions.html#gaf3549df611c158eaccee850975a1e260">  887</a></span>real <a class="code hl_function" href="group__primary__event__analytical__distributions.html#gaf3549df611c158eaccee850975a1e260">primarycensored_uniform_lcdf</a>(data real d, data <span class="keywordtype">int</span> dist_id,</div>
-<div class="line"><a id="l00888" name="l00888"></a><span class="lineno">  888</span>                                  array[] real params, data real pwindow) {</div>
-<div class="line"><a id="l00889" name="l00889"></a><span class="lineno">  889</span>  <span class="comment">// Delays on the reals are not clipped at 0</span></div>
-<div class="line"><a id="l00890" name="l00890"></a><span class="lineno">  890</span>  real q = <a class="code hl_function" href="group__delay__log__cdfs.html#gac677200fa47a95f644537be481450960">dist_has_positive_support</a>(dist_id) ? max({d - pwindow, 0.0})</div>
-<div class="line"><a id="l00891" name="l00891"></a><span class="lineno">  891</span>                                              : d - pwindow;</div>
-<div class="line"><a id="l00892" name="l00892"></a><span class="lineno">  892</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#gaccd010f51a29cc10b7f603b8fe9fd6ee">primarycensored_uniform_lcdf_from_terms</a>(</div>
-<div class="line"><a id="l00893" name="l00893"></a><span class="lineno">  893</span>    <a class="code hl_function" href="group__analytical__solution__helpers.html#gac9d640b5a0f8a90df6442a87ccb7270c">primarycensored_uniform_terms</a>(d, dist_id, params),</div>
-<div class="line"><a id="l00894" name="l00894"></a><span class="lineno">  894</span>    <a class="code hl_function" href="group__analytical__solution__helpers.html#gac9d640b5a0f8a90df6442a87ccb7270c">primarycensored_uniform_terms</a>(q, dist_id, params), pwindow</div>
-<div class="line"><a id="l00895" name="l00895"></a><span class="lineno">  895</span>  );</div>
-<div class="line"><a id="l00896" name="l00896"></a><span class="lineno">  896</span>}</div>
+<div class="line"><a id="l00870" name="l00870"></a><span class="lineno">  870</span> </div>
+<div class="foldopen" id="foldopen00892" data-start="{" data-end="}">
+<div class="line"><a id="l00892" name="l00892"></a><span class="lineno"><a class="line" href="group__primary__event__analytical__distributions.html#ga788920271cf58aa39c8862704a7dad3c">  892</a></span>vector <a class="code hl_function" href="group__primary__event__analytical__distributions.html#ga788920271cf58aa39c8862704a7dad3c">primarycensored_uniform_terms_lcdf_vectorized</a>(data <span class="keywordtype">int</span> start,</div>
+<div class="line"><a id="l00893" name="l00893"></a><span class="lineno">  893</span>                                                     data <span class="keywordtype">int</span> n,</div>
+<div class="line"><a id="l00894" name="l00894"></a><span class="lineno">  894</span>                                                     data <span class="keywordtype">int</span> dist_id,</div>
+<div class="line"><a id="l00895" name="l00895"></a><span class="lineno">  895</span>                                                     array[] real params,</div>
+<div class="line"><a id="l00896" name="l00896"></a><span class="lineno">  896</span>                                                     data real pwindow) {</div>
+<div class="line"><a id="l00897" name="l00897"></a><span class="lineno">  897</span>  <span class="keywordtype">int</span> pw = to_int(pwindow);</div>
+<div class="line"><a id="l00898" name="l00898"></a><span class="lineno">  898</span>  vector[n] log_cdfs;</div>
+<div class="line"><a id="l00899" name="l00899"></a><span class="lineno">  899</span>  <span class="keywordtype">int</span> first = <a class="code hl_function" href="group__delay__log__cdfs.html#gac677200fa47a95f644537be481450960">dist_has_positive_support</a>(dist_id) ? max(start - pw, 0)</div>
+<div class="line"><a id="l00900" name="l00900"></a><span class="lineno">  900</span>                                                 : start - pw;</div>
+<div class="line"><a id="l00901" name="l00901"></a><span class="lineno">  901</span>  <span class="comment">// terms[t - first + 1] holds the terms at delay t</span></div>
+<div class="line"><a id="l00902" name="l00902"></a><span class="lineno">  902</span>  array[n - first + 1] vector[2] terms;</div>
+<div class="line"><a id="l00903" name="l00903"></a><span class="lineno">  903</span>  <span class="keywordflow">for</span> (t in first:n) {</div>
+<div class="line"><a id="l00904" name="l00904"></a><span class="lineno">  904</span>    terms[t - first + 1] = <a class="code hl_function" href="group__analytical__solution__helpers.html#gac9d640b5a0f8a90df6442a87ccb7270c">primarycensored_uniform_terms</a>(t, dist_id, params);</div>
+<div class="line"><a id="l00905" name="l00905"></a><span class="lineno">  905</span>  }</div>
+<div class="line"><a id="l00906" name="l00906"></a><span class="lineno">  906</span>  <span class="keywordflow">for</span> (d in start:n) {</div>
+<div class="line"><a id="l00907" name="l00907"></a><span class="lineno">  907</span>    <span class="keywordtype">int</span> q = <a class="code hl_function" href="group__delay__log__cdfs.html#gac677200fa47a95f644537be481450960">dist_has_positive_support</a>(dist_id) ? max(d - pw, 0) : d - pw;</div>
+<div class="line"><a id="l00908" name="l00908"></a><span class="lineno">  908</span>    log_cdfs[d] = (dist_id == 9 &amp;&amp; q &gt;= 1) ? 0</div>
+<div class="line"><a id="l00909" name="l00909"></a><span class="lineno">  909</span>      : <a class="code hl_function" href="group__analytical__solution__helpers.html#gaccd010f51a29cc10b7f603b8fe9fd6ee">primarycensored_uniform_lcdf_from_terms</a>(</div>
+<div class="line"><a id="l00910" name="l00910"></a><span class="lineno">  910</span>          terms[d - first + 1], terms[q - first + 1], pwindow</div>
+<div class="line"><a id="l00911" name="l00911"></a><span class="lineno">  911</span>        );</div>
+<div class="line"><a id="l00912" name="l00912"></a><span class="lineno">  912</span>  }</div>
+<div class="line"><a id="l00913" name="l00913"></a><span class="lineno">  913</span>  <span class="keywordflow">return</span> log_cdfs;</div>
+<div class="line"><a id="l00914" name="l00914"></a><span class="lineno">  914</span>}</div>
 </div>
-<div class="line"><a id="l00897" name="l00897"></a><span class="lineno">  897</span> </div>
-<div class="foldopen" id="foldopen00915" data-start="{" data-end="}">
-<div class="line"><a id="l00915" name="l00915"></a><span class="lineno"><a class="line" href="group__primary__event__analytical__distributions.html#ga4946ab57836f3150e1e4dd69ed0f9d99">  915</a></span>vector <a class="code hl_function" href="group__primary__event__analytical__distributions.html#ga4946ab57836f3150e1e4dd69ed0f9d99">primarycensored_uniform_lcdf_vectorized</a>(data <span class="keywordtype">int</span> start, data <span class="keywordtype">int</span> n,</div>
-<div class="line"><a id="l00916" name="l00916"></a><span class="lineno">  916</span>                                               data <span class="keywordtype">int</span> dist_id,</div>
-<div class="line"><a id="l00917" name="l00917"></a><span class="lineno">  917</span>                                               array[] real params,</div>
-<div class="line"><a id="l00918" name="l00918"></a><span class="lineno">  918</span>                                               data real pwindow) {</div>
-<div class="line"><a id="l00919" name="l00919"></a><span class="lineno">  919</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="group__primary__event__analytical__distributions.html#ga788920271cf58aa39c8862704a7dad3c">primarycensored_uniform_terms_lcdf_vectorized</a>(</div>
-<div class="line"><a id="l00920" name="l00920"></a><span class="lineno">  920</span>    start, n, dist_id, params, pwindow</div>
-<div class="line"><a id="l00921" name="l00921"></a><span class="lineno">  921</span>  );</div>
-<div class="line"><a id="l00922" name="l00922"></a><span class="lineno">  922</span>}</div>
+<div class="line"><a id="l00915" name="l00915"></a><span class="lineno">  915</span> </div>
+<div class="foldopen" id="foldopen00930" data-start="{" data-end="}">
+<div class="line"><a id="l00930" name="l00930"></a><span class="lineno"><a class="line" href="group__primary__event__analytical__distributions.html#gaf3549df611c158eaccee850975a1e260">  930</a></span>real <a class="code hl_function" href="group__primary__event__analytical__distributions.html#gaf3549df611c158eaccee850975a1e260">primarycensored_uniform_lcdf</a>(data real d, data <span class="keywordtype">int</span> dist_id,</div>
+<div class="line"><a id="l00931" name="l00931"></a><span class="lineno">  931</span>                                  array[] real params, data real pwindow) {</div>
+<div class="line"><a id="l00932" name="l00932"></a><span class="lineno">  932</span>  <span class="comment">// Delays on the reals are not clipped at 0</span></div>
+<div class="line"><a id="l00933" name="l00933"></a><span class="lineno">  933</span>  real q = <a class="code hl_function" href="group__delay__log__cdfs.html#gac677200fa47a95f644537be481450960">dist_has_positive_support</a>(dist_id) ? max({d - pwindow, 0.0})</div>
+<div class="line"><a id="l00934" name="l00934"></a><span class="lineno">  934</span>                                              : d - pwindow;</div>
+<div class="line"><a id="l00935" name="l00935"></a><span class="lineno">  935</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="group__analytical__solution__helpers.html#gaccd010f51a29cc10b7f603b8fe9fd6ee">primarycensored_uniform_lcdf_from_terms</a>(</div>
+<div class="line"><a id="l00936" name="l00936"></a><span class="lineno">  936</span>    <a class="code hl_function" href="group__analytical__solution__helpers.html#gac9d640b5a0f8a90df6442a87ccb7270c">primarycensored_uniform_terms</a>(d, dist_id, params),</div>
+<div class="line"><a id="l00937" name="l00937"></a><span class="lineno">  937</span>    <a class="code hl_function" href="group__analytical__solution__helpers.html#gac9d640b5a0f8a90df6442a87ccb7270c">primarycensored_uniform_terms</a>(q, dist_id, params), pwindow</div>
+<div class="line"><a id="l00938" name="l00938"></a><span class="lineno">  938</span>  );</div>
+<div class="line"><a id="l00939" name="l00939"></a><span class="lineno">  939</span>}</div>
 </div>
-<div class="ttc" id="agroup__analytical__solution__helpers_html_ga0c44e4d173824de06c7f4f08735e2a90"><div class="ttname"><a href="group__analytical__solution__helpers.html#ga0c44e4d173824de06c7f4f08735e2a90">primarycensored_pareto_uniform_terms</a></div><div class="ttdeci">vector primarycensored_pareto_uniform_terms(real t, array[] real params)</div><div class="ttdef"><b>Definition</b> <a href="#l00489">primarycensored_analytical_cdf.stan:489</a></div></div>
-<div class="ttc" id="agroup__analytical__solution__helpers_html_ga2cc78a10c9ffbc81af20655c206acfc4"><div class="ttname"><a href="group__analytical__solution__helpers.html#ga2cc78a10c9ffbc81af20655c206acfc4">log_weibull_g</a></div><div class="ttdeci">real log_weibull_g(real t, real shape, real scale)</div><div class="ttdef"><b>Definition</b> <a href="#l00210">primarycensored_analytical_cdf.stan:210</a></div></div>
+<div class="line"><a id="l00940" name="l00940"></a><span class="lineno">  940</span> </div>
+<div class="foldopen" id="foldopen00958" data-start="{" data-end="}">
+<div class="line"><a id="l00958" name="l00958"></a><span class="lineno"><a class="line" href="group__primary__event__analytical__distributions.html#ga4946ab57836f3150e1e4dd69ed0f9d99">  958</a></span>vector <a class="code hl_function" href="group__primary__event__analytical__distributions.html#ga4946ab57836f3150e1e4dd69ed0f9d99">primarycensored_uniform_lcdf_vectorized</a>(data <span class="keywordtype">int</span> start, data <span class="keywordtype">int</span> n,</div>
+<div class="line"><a id="l00959" name="l00959"></a><span class="lineno">  959</span>                                               data <span class="keywordtype">int</span> dist_id,</div>
+<div class="line"><a id="l00960" name="l00960"></a><span class="lineno">  960</span>                                               array[] real params,</div>
+<div class="line"><a id="l00961" name="l00961"></a><span class="lineno">  961</span>                                               data real pwindow) {</div>
+<div class="line"><a id="l00962" name="l00962"></a><span class="lineno">  962</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="group__primary__event__analytical__distributions.html#ga788920271cf58aa39c8862704a7dad3c">primarycensored_uniform_terms_lcdf_vectorized</a>(</div>
+<div class="line"><a id="l00963" name="l00963"></a><span class="lineno">  963</span>    start, n, dist_id, params, pwindow</div>
+<div class="line"><a id="l00964" name="l00964"></a><span class="lineno">  964</span>  );</div>
+<div class="line"><a id="l00965" name="l00965"></a><span class="lineno">  965</span>}</div>
+</div>
+<div class="ttc" id="agroup__analytical__solution__helpers_html_ga0c44e4d173824de06c7f4f08735e2a90"><div class="ttname"><a href="group__analytical__solution__helpers.html#ga0c44e4d173824de06c7f4f08735e2a90">primarycensored_pareto_uniform_terms</a></div><div class="ttdeci">vector primarycensored_pareto_uniform_terms(real t, array[] real params)</div><div class="ttdef"><b>Definition</b> <a href="#l00517">primarycensored_analytical_cdf.stan:517</a></div></div>
+<div class="ttc" id="agroup__analytical__solution__helpers_html_ga2cc78a10c9ffbc81af20655c206acfc4"><div class="ttname"><a href="group__analytical__solution__helpers.html#ga2cc78a10c9ffbc81af20655c206acfc4">log_weibull_g</a></div><div class="ttdeci">real log_weibull_g(real t, real shape, real scale)</div><div class="ttdef"><b>Definition</b> <a href="#l00238">primarycensored_analytical_cdf.stan:238</a></div></div>
 <div class="ttc" id="agroup__analytical__solution__helpers_html_ga33ffd426f455e48192a00c25d4ff6fe2"><div class="ttname"><a href="group__analytical__solution__helpers.html#ga33ffd426f455e48192a00c25d4ff6fe2">check_uniform_terms_params</a></div><div class="ttdeci">int check_uniform_terms_params(int dist_id, array[] real params)</div><div class="ttdef"><b>Definition</b> <a href="#l00057">primarycensored_analytical_cdf.stan:57</a></div></div>
+<div class="ttc" id="agroup__analytical__solution__helpers_html_ga4314f21c1eec021d9d505b4ce56bb110"><div class="ttname"><a href="group__analytical__solution__helpers.html#ga4314f21c1eec021d9d505b4ce56bb110">check_for_analytical_params</a></div><div class="ttdeci">int check_for_analytical_params(int dist_id, array[] real params, int primary_id, array[] real primary_params, data real pwindow)</div><div class="ttdef"><b>Definition</b> <a href="#l00109">primarycensored_analytical_cdf.stan:109</a></div></div>
 <div class="ttc" id="agroup__analytical__solution__helpers_html_ga48fce287e3b6df4c7bd8b75c5f3fd708"><div class="ttname"><a href="group__analytical__solution__helpers.html#ga48fce287e3b6df4c7bd8b75c5f3fd708">check_for_cpp_uniform</a></div><div class="ttdeci">int check_for_cpp_uniform(int dist_id)</div><div class="ttdef"><b>Definition</b> <a href="#l00037">primarycensored_analytical_cdf.stan:37</a></div></div>
-<div class="ttc" id="agroup__analytical__solution__helpers_html_ga520238790007ce2d3c5dc5e658144bbe"><div class="ttname"><a href="group__analytical__solution__helpers.html#ga520238790007ce2d3c5dc5e658144bbe">primarycensored_weibull_uniform_terms</a></div><div class="ttdeci">vector primarycensored_weibull_uniform_terms(real t, array[] real params)</div><div class="ttdef"><b>Definition</b> <a href="#l00232">primarycensored_analytical_cdf.stan:232</a></div></div>
-<div class="ttc" id="agroup__analytical__solution__helpers_html_ga5310126254a7c012537676bfe2bbe6c5"><div class="ttname"><a href="group__analytical__solution__helpers.html#ga5310126254a7c012537676bfe2bbe6c5">primarycensored_lognormal_uniform_terms</a></div><div class="ttdeci">vector primarycensored_lognormal_uniform_terms(real t, array[] real params)</div><div class="ttdef"><b>Definition</b> <a href="#l00180">primarycensored_analytical_cdf.stan:180</a></div></div>
-<div class="ttc" id="agroup__analytical__solution__helpers_html_ga5af8ccbc8febfee0c0b354f7689361db"><div class="ttname"><a href="group__analytical__solution__helpers.html#ga5af8ccbc8febfee0c0b354f7689361db">primarycensored_gengamma_uniform_terms</a></div><div class="ttdeci">vector primarycensored_gengamma_uniform_terms(real t, array[] real params)</div><div class="ttdef"><b>Definition</b> <a href="#l00262">primarycensored_analytical_cdf.stan:262</a></div></div>
+<div class="ttc" id="agroup__analytical__solution__helpers_html_ga520238790007ce2d3c5dc5e658144bbe"><div class="ttname"><a href="group__analytical__solution__helpers.html#ga520238790007ce2d3c5dc5e658144bbe">primarycensored_weibull_uniform_terms</a></div><div class="ttdeci">vector primarycensored_weibull_uniform_terms(real t, array[] real params)</div><div class="ttdef"><b>Definition</b> <a href="#l00260">primarycensored_analytical_cdf.stan:260</a></div></div>
+<div class="ttc" id="agroup__analytical__solution__helpers_html_ga5310126254a7c012537676bfe2bbe6c5"><div class="ttname"><a href="group__analytical__solution__helpers.html#ga5310126254a7c012537676bfe2bbe6c5">primarycensored_lognormal_uniform_terms</a></div><div class="ttdeci">vector primarycensored_lognormal_uniform_terms(real t, array[] real params)</div><div class="ttdef"><b>Definition</b> <a href="#l00208">primarycensored_analytical_cdf.stan:208</a></div></div>
+<div class="ttc" id="agroup__analytical__solution__helpers_html_ga5af8ccbc8febfee0c0b354f7689361db"><div class="ttname"><a href="group__analytical__solution__helpers.html#ga5af8ccbc8febfee0c0b354f7689361db">primarycensored_gengamma_uniform_terms</a></div><div class="ttdeci">vector primarycensored_gengamma_uniform_terms(real t, array[] real params)</div><div class="ttdef"><b>Definition</b> <a href="#l00290">primarycensored_analytical_cdf.stan:290</a></div></div>
 <div class="ttc" id="agroup__analytical__solution__helpers_html_ga63328e760e16acbc3020f24fd5bc50de"><div class="ttname"><a href="group__analytical__solution__helpers.html#ga63328e760e16acbc3020f24fd5bc50de">check_for_uniform_terms</a></div><div class="ttdeci">int check_for_uniform_terms(int dist_id, int primary_id)</div><div class="ttdef"><b>Definition</b> <a href="#l00016">primarycensored_analytical_cdf.stan:16</a></div></div>
-<div class="ttc" id="agroup__analytical__solution__helpers_html_ga8385a71cb687fe480144a513d9ae992d"><div class="ttname"><a href="group__analytical__solution__helpers.html#ga8385a71cb687fe480144a513d9ae992d">primarycensored_gamma_uniform_terms</a></div><div class="ttdeci">vector primarycensored_gamma_uniform_terms(real t, array[] real params)</div><div class="ttdef"><b>Definition</b> <a href="#l00146">primarycensored_analytical_cdf.stan:146</a></div></div>
-<div class="ttc" id="agroup__analytical__solution__helpers_html_ga8849f96b10a4044e1e2dfbc40d2e5174"><div class="ttname"><a href="group__analytical__solution__helpers.html#ga8849f96b10a4044e1e2dfbc40d2e5174">check_for_analytical_vectorized</a></div><div class="ttdeci">int check_for_analytical_vectorized(int dist_id, int primary_id, data real pwindow)</div><div class="ttdef"><b>Definition</b> <a href="#l00788">primarycensored_analytical_cdf.stan:788</a></div></div>
-<div class="ttc" id="agroup__analytical__solution__helpers_html_ga93d03e9b6f2bce85f3dfadf4035d7d5a"><div class="ttname"><a href="group__analytical__solution__helpers.html#ga93d03e9b6f2bce85f3dfadf4035d7d5a">primarycensored_beta_uniform_terms</a></div><div class="ttdeci">vector primarycensored_beta_uniform_terms(real t, array[] real params)</div><div class="ttdef"><b>Definition</b> <a href="#l00361">primarycensored_analytical_cdf.stan:361</a></div></div>
-<div class="ttc" id="agroup__analytical__solution__helpers_html_gaa2a39949a53c5dcbca93e4f7e14adcc6"><div class="ttname"><a href="group__analytical__solution__helpers.html#gaa2a39949a53c5dcbca93e4f7e14adcc6">primarycensored_exponential_uniform_terms</a></div><div class="ttdeci">vector primarycensored_exponential_uniform_terms(real t, array[] real params)</div><div class="ttdef"><b>Definition</b> <a href="#l00291">primarycensored_analytical_cdf.stan:291</a></div></div>
-<div class="ttc" id="agroup__analytical__solution__helpers_html_gabc82b8750f81d620eabd36de209254d2"><div class="ttname"><a href="group__analytical__solution__helpers.html#gabc82b8750f81d620eabd36de209254d2">primarycensored_normal_uniform_terms</a></div><div class="ttdeci">vector primarycensored_normal_uniform_terms(real t, array[] real params)</div><div class="ttdef"><b>Definition</b> <a href="#l00326">primarycensored_analytical_cdf.stan:326</a></div></div>
-<div class="ttc" id="agroup__analytical__solution__helpers_html_gac9d640b5a0f8a90df6442a87ccb7270c"><div class="ttname"><a href="group__analytical__solution__helpers.html#gac9d640b5a0f8a90df6442a87ccb7270c">primarycensored_uniform_terms</a></div><div class="ttdeci">vector primarycensored_uniform_terms(real t, data int dist_id, array[] real params)</div><div class="ttdef"><b>Definition</b> <a href="#l00534">primarycensored_analytical_cdf.stan:534</a></div></div>
-<div class="ttc" id="agroup__analytical__solution__helpers_html_gaccd010f51a29cc10b7f603b8fe9fd6ee"><div class="ttname"><a href="group__analytical__solution__helpers.html#gaccd010f51a29cc10b7f603b8fe9fd6ee">primarycensored_uniform_lcdf_from_terms</a></div><div class="ttdeci">real primarycensored_uniform_lcdf_from_terms(vector terms_d, vector terms_q, data real pwindow)</div><div class="ttdef"><b>Definition</b> <a href="#l00115">primarycensored_analytical_cdf.stan:115</a></div></div>
-<div class="ttc" id="agroup__analytical__solution__helpers_html_gaf8ac8ed557d090b87d8deab4fc402350"><div class="ttname"><a href="group__analytical__solution__helpers.html#gaf8ac8ed557d090b87d8deab4fc402350">primarycensored_invgamma_uniform_terms</a></div><div class="ttdeci">vector primarycensored_invgamma_uniform_terms(real t, array[] real params)</div><div class="ttdef"><b>Definition</b> <a href="#l00461">primarycensored_analytical_cdf.stan:461</a></div></div>
+<div class="ttc" id="agroup__analytical__solution__helpers_html_ga8385a71cb687fe480144a513d9ae992d"><div class="ttname"><a href="group__analytical__solution__helpers.html#ga8385a71cb687fe480144a513d9ae992d">primarycensored_gamma_uniform_terms</a></div><div class="ttdeci">vector primarycensored_gamma_uniform_terms(real t, array[] real params)</div><div class="ttdef"><b>Definition</b> <a href="#l00174">primarycensored_analytical_cdf.stan:174</a></div></div>
+<div class="ttc" id="agroup__analytical__solution__helpers_html_ga8849f96b10a4044e1e2dfbc40d2e5174"><div class="ttname"><a href="group__analytical__solution__helpers.html#ga8849f96b10a4044e1e2dfbc40d2e5174">check_for_analytical_vectorized</a></div><div class="ttdeci">int check_for_analytical_vectorized(int dist_id, int primary_id, data real pwindow)</div><div class="ttdef"><b>Definition</b> <a href="#l00822">primarycensored_analytical_cdf.stan:822</a></div></div>
+<div class="ttc" id="agroup__analytical__solution__helpers_html_ga93d03e9b6f2bce85f3dfadf4035d7d5a"><div class="ttname"><a href="group__analytical__solution__helpers.html#ga93d03e9b6f2bce85f3dfadf4035d7d5a">primarycensored_beta_uniform_terms</a></div><div class="ttdeci">vector primarycensored_beta_uniform_terms(real t, array[] real params)</div><div class="ttdef"><b>Definition</b> <a href="#l00389">primarycensored_analytical_cdf.stan:389</a></div></div>
+<div class="ttc" id="agroup__analytical__solution__helpers_html_gaa2a39949a53c5dcbca93e4f7e14adcc6"><div class="ttname"><a href="group__analytical__solution__helpers.html#gaa2a39949a53c5dcbca93e4f7e14adcc6">primarycensored_exponential_uniform_terms</a></div><div class="ttdeci">vector primarycensored_exponential_uniform_terms(real t, array[] real params)</div><div class="ttdef"><b>Definition</b> <a href="#l00319">primarycensored_analytical_cdf.stan:319</a></div></div>
+<div class="ttc" id="agroup__analytical__solution__helpers_html_gabc82b8750f81d620eabd36de209254d2"><div class="ttname"><a href="group__analytical__solution__helpers.html#gabc82b8750f81d620eabd36de209254d2">primarycensored_normal_uniform_terms</a></div><div class="ttdeci">vector primarycensored_normal_uniform_terms(real t, array[] real params)</div><div class="ttdef"><b>Definition</b> <a href="#l00354">primarycensored_analytical_cdf.stan:354</a></div></div>
+<div class="ttc" id="agroup__analytical__solution__helpers_html_gac9d640b5a0f8a90df6442a87ccb7270c"><div class="ttname"><a href="group__analytical__solution__helpers.html#gac9d640b5a0f8a90df6442a87ccb7270c">primarycensored_uniform_terms</a></div><div class="ttdeci">vector primarycensored_uniform_terms(real t, data int dist_id, array[] real params)</div><div class="ttdef"><b>Definition</b> <a href="#l00562">primarycensored_analytical_cdf.stan:562</a></div></div>
+<div class="ttc" id="agroup__analytical__solution__helpers_html_gaccd010f51a29cc10b7f603b8fe9fd6ee"><div class="ttname"><a href="group__analytical__solution__helpers.html#gaccd010f51a29cc10b7f603b8fe9fd6ee">primarycensored_uniform_lcdf_from_terms</a></div><div class="ttdeci">real primarycensored_uniform_lcdf_from_terms(vector terms_d, vector terms_q, data real pwindow)</div><div class="ttdef"><b>Definition</b> <a href="#l00143">primarycensored_analytical_cdf.stan:143</a></div></div>
+<div class="ttc" id="agroup__analytical__solution__helpers_html_gaf8ac8ed557d090b87d8deab4fc402350"><div class="ttname"><a href="group__analytical__solution__helpers.html#gaf8ac8ed557d090b87d8deab4fc402350">primarycensored_invgamma_uniform_terms</a></div><div class="ttdeci">vector primarycensored_invgamma_uniform_terms(real t, array[] real params)</div><div class="ttdef"><b>Definition</b> <a href="#l00489">primarycensored_analytical_cdf.stan:489</a></div></div>
 <div class="ttc" id="agroup__analytical__solution__helpers_html_gafbcb39f95f9afcd6128039ece98c070a"><div class="ttname"><a href="group__analytical__solution__helpers.html#gafbcb39f95f9afcd6128039ece98c070a">check_for_analytical</a></div><div class="ttdeci">int check_for_analytical(int dist_id, int primary_id)</div><div class="ttdef"><b>Definition</b> <a href="#l00080">primarycensored_analytical_cdf.stan:80</a></div></div>
-<div class="ttc" id="agroup__delay__log__cdfs_html_ga1a5d569acd7e560410c1d2653d162a28"><div class="ttname"><a href="group__delay__log__cdfs.html#ga1a5d569acd7e560410c1d2653d162a28">primarycensored_inv_gamma_lcdf</a></div><div class="ttdeci">real primarycensored_inv_gamma_lcdf(real y, real alpha, real beta)</div><div class="ttdef"><b>Definition</b> <a href="#l00393">primarycensored_analytical_cdf.stan:393</a></div></div>
+<div class="ttc" id="agroup__delay__log__cdfs_html_ga1a5d569acd7e560410c1d2653d162a28"><div class="ttname"><a href="group__delay__log__cdfs.html#ga1a5d569acd7e560410c1d2653d162a28">primarycensored_inv_gamma_lcdf</a></div><div class="ttdeci">real primarycensored_inv_gamma_lcdf(real y, real alpha, real beta)</div><div class="ttdef"><b>Definition</b> <a href="#l00421">primarycensored_analytical_cdf.stan:421</a></div></div>
 <div class="ttc" id="agroup__delay__log__cdfs_html_gab7c377752c0162278bf6de74a13ea644"><div class="ttname"><a href="group__delay__log__cdfs.html#gab7c377752c0162278bf6de74a13ea644">gamma_lcdf_logx</a></div><div class="ttdeci">real gamma_lcdf_logx(real log_x, real a)</div><div class="ttdef"><b>Definition</b> <a href="primarycensored__ode_8stan_source.html#l00018">primarycensored_ode.stan:18</a></div></div>
 <div class="ttc" id="agroup__delay__log__cdfs_html_gac677200fa47a95f644537be481450960"><div class="ttname"><a href="group__delay__log__cdfs.html#gac677200fa47a95f644537be481450960">dist_has_positive_support</a></div><div class="ttdeci">int dist_has_positive_support(data int dist_id)</div><div class="ttdef"><b>Definition</b> <a href="primarycensored__ode_8stan_source.html#l00091">primarycensored_ode.stan:91</a></div></div>
 <div class="ttc" id="agroup__delay__log__cdfs_html_gaf8192f7d9cb79b67e62f2a433c945437"><div class="ttname"><a href="group__delay__log__cdfs.html#gaf8192f7d9cb79b67e62f2a433c945437">gamma_log_rate</a></div><div class="ttdeci">real gamma_log_rate(real rate)</div><div class="ttdef"><b>Definition</b> <a href="primarycensored__ode_8stan_source.html#l00046">primarycensored_ode.stan:46</a></div></div>
-<div class="ttc" id="agroup__primary__event__analytical__distributions_html_ga435887da77ef71daacacddbaf3f1113f"><div class="ttname"><a href="group__primary__event__analytical__distributions.html#ga435887da77ef71daacacddbaf3f1113f">primarycensored_weibull_uniform_lcdf</a></div><div class="ttdeci">real primarycensored_weibull_uniform_lcdf(data real d, real q, array[] real params, data real pwindow)</div><div class="ttdef"><b>Definition</b> <a href="#l00625">primarycensored_analytical_cdf.stan:625</a></div></div>
-<div class="ttc" id="agroup__primary__event__analytical__distributions_html_ga4946ab57836f3150e1e4dd69ed0f9d99"><div class="ttname"><a href="group__primary__event__analytical__distributions.html#ga4946ab57836f3150e1e4dd69ed0f9d99">primarycensored_uniform_lcdf_vectorized</a></div><div class="ttdeci">vector primarycensored_uniform_lcdf_vectorized(data int start, data int n, data int dist_id, array[] real params, data real pwindow)</div><div class="ttdef"><b>Definition</b> <a href="#l00915">primarycensored_analytical_cdf.stan:915</a></div></div>
-<div class="ttc" id="agroup__primary__event__analytical__distributions_html_ga788920271cf58aa39c8862704a7dad3c"><div class="ttname"><a href="group__primary__event__analytical__distributions.html#ga788920271cf58aa39c8862704a7dad3c">primarycensored_uniform_terms_lcdf_vectorized</a></div><div class="ttdeci">vector primarycensored_uniform_terms_lcdf_vectorized(data int start, data int n, data int dist_id, array[] real params, data real pwindow)</div><div class="ttdef"><b>Definition</b> <a href="#l00849">primarycensored_analytical_cdf.stan:849</a></div></div>
-<div class="ttc" id="agroup__primary__event__analytical__distributions_html_ga89c93a594bc5bb75016001ea712f30bb"><div class="ttname"><a href="group__primary__event__analytical__distributions.html#ga89c93a594bc5bb75016001ea712f30bb">primarycensored_analytical_lcdf_vectorized</a></div><div class="ttdeci">vector primarycensored_analytical_lcdf_vectorized(data int start, data int n, data int dist_id, array[] real params, data real pwindow)</div><div class="ttdef"><b>Definition</b> <a href="#l00813">primarycensored_analytical_cdf.stan:813</a></div></div>
-<div class="ttc" id="agroup__primary__event__analytical__distributions_html_ga9a23e4c237b331bc4de24caf05aa160c"><div class="ttname"><a href="group__primary__event__analytical__distributions.html#ga9a23e4c237b331bc4de24caf05aa160c">primarycensored_analytical_lcdf_raw</a></div><div class="ttdeci">real primarycensored_analytical_lcdf_raw(data real d, int dist_id, array[] real params, data real pwindow, int primary_id, array[] real primary_params)</div><div class="ttdef"><b>Definition</b> <a href="#l00661">primarycensored_analytical_cdf.stan:661</a></div></div>
-<div class="ttc" id="agroup__primary__event__analytical__distributions_html_gaa144386bb3c2a04524e4fe2e216c368d"><div class="ttname"><a href="group__primary__event__analytical__distributions.html#gaa144386bb3c2a04524e4fe2e216c368d">primarycensored_lognormal_uniform_lcdf</a></div><div class="ttdeci">real primarycensored_lognormal_uniform_lcdf(data real d, real q, array[] real params, data real pwindow)</div><div class="ttdef"><b>Definition</b> <a href="#l00604">primarycensored_analytical_cdf.stan:604</a></div></div>
-<div class="ttc" id="agroup__primary__event__analytical__distributions_html_gab34e087915f10297d0afc22245f7fee1"><div class="ttname"><a href="group__primary__event__analytical__distributions.html#gab34e087915f10297d0afc22245f7fee1">primarycensored_analytical_lcdf</a></div><div class="ttdeci">real primarycensored_analytical_lcdf(data real d, int dist_id, array[] real params, data real pwindow, data real L, data real D, int primary_id, array[] real primary_params)</div><div class="ttdef"><b>Definition</b> <a href="#l00717">primarycensored_analytical_cdf.stan:717</a></div></div>
-<div class="ttc" id="agroup__primary__event__analytical__distributions_html_gac32e3bd0460d97e0eac5d948425540d7"><div class="ttname"><a href="group__primary__event__analytical__distributions.html#gac32e3bd0460d97e0eac5d948425540d7">primarycensored_gengamma_uniform_lcdf</a></div><div class="ttdeci">real primarycensored_gengamma_uniform_lcdf(data real d, real q, array[] real params, data real pwindow)</div><div class="ttdef"><b>Definition</b> <a href="#l00647">primarycensored_analytical_cdf.stan:647</a></div></div>
-<div class="ttc" id="agroup__primary__event__analytical__distributions_html_gacaf23c49145360658543b617ef155560"><div class="ttname"><a href="group__primary__event__analytical__distributions.html#gacaf23c49145360658543b617ef155560">primarycensored_gamma_uniform_lcdf</a></div><div class="ttdeci">real primarycensored_gamma_uniform_lcdf(data real d, real q, array[] real params, data real pwindow)</div><div class="ttdef"><b>Definition</b> <a href="#l00583">primarycensored_analytical_cdf.stan:583</a></div></div>
-<div class="ttc" id="agroup__primary__event__analytical__distributions_html_gaedf79a16588b8a36e0304a01e7c060a7"><div class="ttname"><a href="group__primary__event__analytical__distributions.html#gaedf79a16588b8a36e0304a01e7c060a7">primarycensored_analytical_cdf</a></div><div class="ttdeci">real primarycensored_analytical_cdf(data real d, int dist_id, array[] real params, data real pwindow, data real L, data real D, int primary_id, array[] real primary_params)</div><div class="ttdef"><b>Definition</b> <a href="#l00762">primarycensored_analytical_cdf.stan:762</a></div></div>
-<div class="ttc" id="agroup__primary__event__analytical__distributions_html_gaf3549df611c158eaccee850975a1e260"><div class="ttname"><a href="group__primary__event__analytical__distributions.html#gaf3549df611c158eaccee850975a1e260">primarycensored_uniform_lcdf</a></div><div class="ttdeci">real primarycensored_uniform_lcdf(data real d, data int dist_id, array[] real params, data real pwindow)</div><div class="ttdef"><b>Definition</b> <a href="#l00887">primarycensored_analytical_cdf.stan:887</a></div></div>
+<div class="ttc" id="agroup__exponential__tilt__solutions_html_ga44126871eb041af96622c1338605cef8"><div class="ttname"><a href="group__exponential__tilt__solutions.html#ga44126871eb041af96622c1338605cef8">check_for_exptilt</a></div><div class="ttdeci">int check_for_exptilt(int dist_id, int primary_id)</div><div class="ttdef"><b>Definition</b> <a href="primarycensored__exptilt_8stan_source.html#l00853">primarycensored_exptilt.stan:853</a></div></div>
+<div class="ttc" id="agroup__exponential__tilt__solutions_html_ga50673259425534b03d257374a35c6e90"><div class="ttname"><a href="group__exponential__tilt__solutions.html#ga50673259425534b03d257374a35c6e90">primarycensored_exptilt_lcdf_vectorized</a></div><div class="ttdeci">vector primarycensored_exptilt_lcdf_vectorized(data int start, data int n, data int dist_id, array[] real params, data int pw, real rho)</div><div class="ttdef"><b>Definition</b> <a href="primarycensored__exptilt_8stan_source.html#l01208">primarycensored_exptilt.stan:1208</a></div></div>
+<div class="ttc" id="agroup__exponential__tilt__solutions_html_gac780d640b15b75c8bd8ff4c711648177"><div class="ttname"><a href="group__exponential__tilt__solutions.html#gac780d640b15b75c8bd8ff4c711648177">primarycensored_exptilt_lcdf</a></div><div class="ttdeci">real primarycensored_exptilt_lcdf(data real d, int dist_id, array[] real params, data real pwindow, real rho)</div><div class="ttdef"><b>Definition</b> <a href="primarycensored__exptilt_8stan_source.html#l01137">primarycensored_exptilt.stan:1137</a></div></div>
+<div class="ttc" id="agroup__primary__event__analytical__distributions_html_ga435887da77ef71daacacddbaf3f1113f"><div class="ttname"><a href="group__primary__event__analytical__distributions.html#ga435887da77ef71daacacddbaf3f1113f">primarycensored_weibull_uniform_lcdf</a></div><div class="ttdeci">real primarycensored_weibull_uniform_lcdf(data real d, real q, array[] real params, data real pwindow)</div><div class="ttdef"><b>Definition</b> <a href="#l00653">primarycensored_analytical_cdf.stan:653</a></div></div>
+<div class="ttc" id="agroup__primary__event__analytical__distributions_html_ga4946ab57836f3150e1e4dd69ed0f9d99"><div class="ttname"><a href="group__primary__event__analytical__distributions.html#ga4946ab57836f3150e1e4dd69ed0f9d99">primarycensored_uniform_lcdf_vectorized</a></div><div class="ttdeci">vector primarycensored_uniform_lcdf_vectorized(data int start, data int n, data int dist_id, array[] real params, data real pwindow)</div><div class="ttdef"><b>Definition</b> <a href="#l00958">primarycensored_analytical_cdf.stan:958</a></div></div>
+<div class="ttc" id="agroup__primary__event__analytical__distributions_html_ga6b14facbbd148a0571075e4ff51be274"><div class="ttname"><a href="group__primary__event__analytical__distributions.html#ga6b14facbbd148a0571075e4ff51be274">primarycensored_analytical_lcdf_vectorized</a></div><div class="ttdeci">vector primarycensored_analytical_lcdf_vectorized(data int start, data int n, data int dist_id, array[] real params, data real pwindow, data int primary_id, array[] real primary_params)</div><div class="ttdef"><b>Definition</b> <a href="#l00852">primarycensored_analytical_cdf.stan:852</a></div></div>
+<div class="ttc" id="agroup__primary__event__analytical__distributions_html_ga788920271cf58aa39c8862704a7dad3c"><div class="ttname"><a href="group__primary__event__analytical__distributions.html#ga788920271cf58aa39c8862704a7dad3c">primarycensored_uniform_terms_lcdf_vectorized</a></div><div class="ttdeci">vector primarycensored_uniform_terms_lcdf_vectorized(data int start, data int n, data int dist_id, array[] real params, data real pwindow)</div><div class="ttdef"><b>Definition</b> <a href="#l00892">primarycensored_analytical_cdf.stan:892</a></div></div>
+<div class="ttc" id="agroup__primary__event__analytical__distributions_html_ga9a23e4c237b331bc4de24caf05aa160c"><div class="ttname"><a href="group__primary__event__analytical__distributions.html#ga9a23e4c237b331bc4de24caf05aa160c">primarycensored_analytical_lcdf_raw</a></div><div class="ttdeci">real primarycensored_analytical_lcdf_raw(data real d, int dist_id, array[] real params, data real pwindow, int primary_id, array[] real primary_params)</div><div class="ttdef"><b>Definition</b> <a href="#l00689">primarycensored_analytical_cdf.stan:689</a></div></div>
+<div class="ttc" id="agroup__primary__event__analytical__distributions_html_gaa144386bb3c2a04524e4fe2e216c368d"><div class="ttname"><a href="group__primary__event__analytical__distributions.html#gaa144386bb3c2a04524e4fe2e216c368d">primarycensored_lognormal_uniform_lcdf</a></div><div class="ttdeci">real primarycensored_lognormal_uniform_lcdf(data real d, real q, array[] real params, data real pwindow)</div><div class="ttdef"><b>Definition</b> <a href="#l00632">primarycensored_analytical_cdf.stan:632</a></div></div>
+<div class="ttc" id="agroup__primary__event__analytical__distributions_html_gab34e087915f10297d0afc22245f7fee1"><div class="ttname"><a href="group__primary__event__analytical__distributions.html#gab34e087915f10297d0afc22245f7fee1">primarycensored_analytical_lcdf</a></div><div class="ttdeci">real primarycensored_analytical_lcdf(data real d, int dist_id, array[] real params, data real pwindow, data real L, data real D, int primary_id, array[] real primary_params)</div><div class="ttdef"><b>Definition</b> <a href="#l00750">primarycensored_analytical_cdf.stan:750</a></div></div>
+<div class="ttc" id="agroup__primary__event__analytical__distributions_html_gac32e3bd0460d97e0eac5d948425540d7"><div class="ttname"><a href="group__primary__event__analytical__distributions.html#gac32e3bd0460d97e0eac5d948425540d7">primarycensored_gengamma_uniform_lcdf</a></div><div class="ttdeci">real primarycensored_gengamma_uniform_lcdf(data real d, real q, array[] real params, data real pwindow)</div><div class="ttdef"><b>Definition</b> <a href="#l00675">primarycensored_analytical_cdf.stan:675</a></div></div>
+<div class="ttc" id="agroup__primary__event__analytical__distributions_html_gacaf23c49145360658543b617ef155560"><div class="ttname"><a href="group__primary__event__analytical__distributions.html#gacaf23c49145360658543b617ef155560">primarycensored_gamma_uniform_lcdf</a></div><div class="ttdeci">real primarycensored_gamma_uniform_lcdf(data real d, real q, array[] real params, data real pwindow)</div><div class="ttdef"><b>Definition</b> <a href="#l00611">primarycensored_analytical_cdf.stan:611</a></div></div>
+<div class="ttc" id="agroup__primary__event__analytical__distributions_html_gaedf79a16588b8a36e0304a01e7c060a7"><div class="ttname"><a href="group__primary__event__analytical__distributions.html#gaedf79a16588b8a36e0304a01e7c060a7">primarycensored_analytical_cdf</a></div><div class="ttdeci">real primarycensored_analytical_cdf(data real d, int dist_id, array[] real params, data real pwindow, data real L, data real D, int primary_id, array[] real primary_params)</div><div class="ttdef"><b>Definition</b> <a href="#l00795">primarycensored_analytical_cdf.stan:795</a></div></div>
+<div class="ttc" id="agroup__primary__event__analytical__distributions_html_gaf3549df611c158eaccee850975a1e260"><div class="ttname"><a href="group__primary__event__analytical__distributions.html#gaf3549df611c158eaccee850975a1e260">primarycensored_uniform_lcdf</a></div><div class="ttdeci">real primarycensored_uniform_lcdf(data real d, data int dist_id, array[] real params, data real pwindow)</div><div class="ttdef"><b>Definition</b> <a href="#l00930">primarycensored_analytical_cdf.stan:930</a></div></div>
+<div class="ttc" id="agroup__tilt__transforms_html_ga29759e590fe46011b7e05c91dac623cb"><div class="ttname"><a href="group__tilt__transforms.html#ga29759e590fe46011b7e05c91dac623cb">check_for_tilt_transform</a></div><div class="ttdeci">int check_for_tilt_transform(int dist_id, real xi, array[] real params)</div><div class="ttdef"><b>Definition</b> <a href="primarycensored__exptilt_8stan_source.html#l00181">primarycensored_exptilt.stan:181</a></div></div>
 <div class="ttc" id="anonparametric_8stan_html_a7478bc2ddbf41081e9b519e720d06bc7"><div class="ttname"><a href="nonparametric_8stan.html#a7478bc2ddbf41081e9b519e720d06bc7">discretestep_lcdf</a></div><div class="ttdeci">real discretestep_lcdf(data real d, vector boundaries, vector pmf, int primary_id, array[] real primary_params, data real pwindow)</div><div class="ttdef"><b>Definition</b> <a href="nonparametric_8stan_source.html#l00137">nonparametric.stan:137</a></div></div>
 <div class="ttc" id="anonparametric_8stan_html_aaa4a0e181293de9c80c3af8f03b852db"><div class="ttname"><a href="nonparametric_8stan.html#aaa4a0e181293de9c80c3af8f03b852db">discretehazard_lcdf</a></div><div class="ttdeci">real discretehazard_lcdf(data real d, vector boundaries, vector hazards, int primary_id, array[] real primary_params, data real pwindow)</div><div class="ttdef"><b>Definition</b> <a href="nonparametric_8stan_source.html#l00211">nonparametric.stan:211</a></div></div>
 <div class="ttc" id="aprimarycensored_8stan_html_a1bd5e1e0fb7c8162729c535d4e1175d1"><div class="ttname"><a href="primarycensored_8stan.html#a1bd5e1e0fb7c8162729c535d4e1175d1">primarycensored_apply_truncation</a></div><div class="ttdeci">real primarycensored_apply_truncation(real log_cdf, real log_cdf_L, real log_normalizer, real L)</div><div class="ttdef"><b>Definition</b> <a href="primarycensored_8stan_source.html#l00058">primarycensored.stan:58</a></div></div>
