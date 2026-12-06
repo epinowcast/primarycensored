@@ -125,22 +125,7 @@ far_upper_L <- function(dist_id, params, setting) {
     return(FALSE)
   }
   surv <- function(at) {
-    switch(as.character(dist_id),
-      "1" = stats::plnorm(at, params[1], params[2], lower.tail = FALSE),
-      "2" = stats::pgamma(at, params[1], params[2], lower.tail = FALSE),
-      "3" = stats::pweibull(at, params[1], params[2], lower.tail = FALSE),
-      "4" = stats::pexp(at, params[1], lower.tail = FALSE),
-      "5" = stats::pgamma(
-        (at / params[2])^params[1], params[3],
-        lower.tail = FALSE
-      ),
-      "13" = stats::pchisq(at, params[1], lower.tail = FALSE),
-      "16" = stats::pgamma(params[2] / at, params[1]),
-      "18" = stats::pnorm(at, params[1], params[2], lower.tail = FALSE),
-      "19" = stats::pgamma(0.5 / at, params[1] / 2),
-      "21" = pmin(1, (params[1] / at)^params[2]),
-      "22" = stats::pgamma(params[1] * params[2]^2 / 2 / at, params[1] / 2)
-    )
+    delay_survival(dist_id, params, at) # nolint: object_usage_linter.
   }
   stats::integrate(surv, at, setting[2])$value / setting[4] < 1e-4
 }

@@ -102,7 +102,9 @@ expect_cpp_values_match <- function(models, data, params, info) {
 # CDFs close to 0, so small differences in how Stan and the C++ code
 # differentiate the special functions are amplified by about 1 / PMF, as
 # described in issue 404. The C++ gradient is checked against a 50-digit
-# reference there instead.
+# reference there instead. Elements whose cancellation error (see
+# pmf_cancellation_error()) is above 1e-12, the lp tolerance, also get
+# zero weight.
 expect_cpp_gradient_matches <- function(models, data, params, info,
                                         model = "cpp", tolerance = 1e-8,
                                         upper_tail = FALSE) {
@@ -112,6 +114,8 @@ expect_cpp_gradient_matches <- function(models, data, params, info,
   if (upper_tail) {
     past_mode <- seq_along(out) > which.max(out)
     data$w[past_mode & out < -10] <- 0
+    err <- pmf_cancellation_error(models$stan, data, params, upars, out)
+    data$w[is.na(err) | err > 1e-12] <- 0
   }
   stan <- stan_log_prob(models$stan, data, upars)
   cpp <- stan_log_prob(models[[model]], data, upars)
@@ -120,6 +124,54 @@ expect_cpp_gradient_matches <- function(models, data, params, info,
     cpp$grad, stan$grad,
     tolerance = tolerance, info = info
   )
+}
+
+# Survival function S_T of delay `dist_id` with parameters `params` at
+# `at`, which may be a vector.
+delay_survival <- function(dist_id, params, at) {
+  if (dist_id != 18L) {
+    at <- pmax(at, 0)
+  }
+  switch(as.character(dist_id),
+    "1" = stats::plnorm(at, params[1], params[2], lower.tail = FALSE),
+    "2" = stats::pgamma(at, params[1], params[2], lower.tail = FALSE),
+    "3" = stats::pweibull(at, params[1], params[2], lower.tail = FALSE),
+    "4" = stats::pexp(at, params[1], lower.tail = FALSE),
+    "5" = stats::pgamma(
+      (at / params[2])^params[1], params[3],
+      lower.tail = FALSE
+    ),
+    "13" = stats::pchisq(at, params[1], lower.tail = FALSE),
+    "16" = stats::pgamma(params[2] / at, params[1]),
+    "18" = stats::pnorm(at, params[1], params[2], lower.tail = FALSE),
+    "19" = stats::pgamma(0.5 / at, params[1] / 2),
+    "21" = pmin(1, (params[1] / at)^params[2]),
+    "22" = stats::pgamma(params[1] * params[2]^2 / 2 / at, params[1] / 2)
+  )
+}
+
+# Rough error of each element of a log PMF probe from rounding alone.
+# Each log CDF is (G(d) - G(q)) / pwindow with G(t) = t F_T(t) - M(t).
+# Its terms are about t F_T(t), or (t - mu) F_T(t) for the normal, so
+# G(d) - G(q) loses about eps * |t| F_T(t) / pwindow to cancellation, in
+# Stan and in C++ alike. The log PMF at delay d, and the truncation
+# normaliser at L, turn this into an error of that loss divided by the
+# PMF without truncation, and by F(D) - F(L). In the light upper tail of
+# the normal this is past the tolerances even where the log PMF is above
+# -10.
+pmf_cancellation_error <- function(model, data, params, upars, out) {
+  free <- stan_gq(
+    model, utils::modifyList(data, list(L = -Inf, D = Inf)), upars, "out"
+  )
+  log_norm <- out - free
+  log_norm <- stats::median(log_norm[is.finite(log_norm)])
+  shift <- if (data$dist_id == 18L) abs(params[1]) else 0
+  loss <- function(at) {
+    cdf <- 1 - delay_survival(data$dist_id, params, at)
+    .Machine$double.eps * pmax(abs(at) + shift, 1) * cdf / data$pwindow
+  }
+  loss_L <- if (is.finite(data$L)) loss(data$L) else 0
+  loss(seq_along(out)) * exp(-free) + loss_L * exp(-log_norm)
 }
 
 # Skips unless CmdStan's log_prob method can be run directly. It needs
