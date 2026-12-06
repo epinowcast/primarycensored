@@ -11,7 +11,8 @@ pcd_load_stan_functions(
   write_to_file = FALSE,
   output_file = "pcd_functions.stan",
   dependencies = FALSE,
-  overloads = list()
+  overloads = list(),
+  cpp = TRUE
 )
 }
 \arguments{
@@ -49,6 +50,16 @@ cannot expose overloaded functions to R. For example,
 The code does not compile if another loaded function calls a definition
 that is left out, so to keep only a later definition load that function
 with \code{dependencies = TRUE} rather than loading all functions.}
+
+\item{cpp}{Logical, whether to declare the functions that have a C++
+version without a body, so that the faster C++ versions are used.
+Default is TRUE. If the code declares any of them, the model must be
+compiled with the header from \code{\link[=pcd_stan_header]{pcd_stan_header()}}, and with
+\code{write_to_file = TRUE} the header and the files it includes are copied
+into the directory of \code{output_file}. With \code{dependencies = TRUE}, the Stan
+functions that only these functions call are left out. Use FALSE for
+Stan code that compiles on its own, for example as \code{model_code} in rstan
+or with \code{expose_functions()} in cmdstanr.}
 }
 \value{
 A character string containing the requested Stan functions
@@ -69,6 +80,7 @@ Tools for working with package Stan functions
 \code{\link{pcd_stan_files}()},
 \code{\link{pcd_stan_function_deps}()},
 \code{\link{pcd_stan_functions}()},
+\code{\link{pcd_stan_header}()},
 \code{\link{pcd_stan_path}()}
 }
 \concept{stantools}
