@@ -895,3 +895,24 @@ test_that("pprimarycensored and dprimarycensored work end to end with
   expect_true(all(pmf >= 0))
   expect_equal(sum(pmf), 1, tolerance = 1e-6)
 })
+
+test_that("the numerical CDF is accurate for delays small against the window", {
+  # The integrand is zero for p > d, so an unsplit integral over the window
+  # can miss the mass below d.
+  shape <- 2
+  rate <- 0.5
+  pwindow <- 10
+  obj <- new_pcens(
+    pgamma, dunif, primary_args = list(),
+    shape = shape, rate = rate
+  )
+  d <- c(1e-3, 0.05, 0.5)
+  # For d < pwindow the CDF is the integral of the gamma CDF up to d over
+  # the window
+  expected <- (d * pgamma(d, shape, rate) -
+    shape / rate * pgamma(d, shape + 1, rate)) / pwindow
+  expect_equal(
+    pcens_cdf(obj, d, pwindow, use_numeric = TRUE), expected,
+    tolerance = 1e-6
+  )
+})
