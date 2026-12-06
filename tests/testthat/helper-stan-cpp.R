@@ -44,18 +44,23 @@ compile_cpp_and_stan <- function(model_code, name, fallback = FALSE) {
 }
 
 # Code for a probe model. Its parameters are on the unconstrained scale, so
-# there is no Jacobian term. `out_code` fills `vector[N] out` from
-# `dist_id`, `params` and `pwindow`, and the data declared in `data_code`.
-# The target is the weighted sum of the finite elements of `out`, and `out`
-# is also a generated quantity.
+# there is no Jacobian term: theta holds the delay parameters, the first on
+# the identity scale for the lognormal (1) and normal (18) and the others on
+# the log scale, then the primary parameters. `out_code` fills
+# `vector[N] out` from `dist_id`, `params`, `primary_id`, `primary_params`
+# and the data declared in `data_code`. The target is the weighted sum of the
+# finite elements of `out`, and `out` is also a generated quantity.
 cpp_probe_code <- function(data_code, out_code) {
   paste0(
-    "data {\n  int dist_id;\n  real pwindow;\n  int N;\n", data_code,
-    "\n  vector[N] w;\n}\n",
-    "parameters {\n  vector[2] theta;\n}\n",
-    "transformed parameters {\n  array[2] real params;\n",
-    "  params[1] = dist_id == 1 ? theta[1] : exp(theta[1]);\n",
-    "  params[2] = exp(theta[2]);\n}\n",
+    "data {\n  int dist_id;\n  int n_params;\n  int primary_id;\n",
+    "  int n_primary;\n  int N;\n", data_code, "\n  vector[N] w;\n}\n",
+    "parameters {\n  vector[n_params + n_primary] theta;\n}\n",
+    "transformed parameters {\n  array[n_params] real params;\n",
+    "  for (j in 1:n_params) {\n",
+    "    params[j] = (dist_id == 1 || dist_id == 18) && j == 1 ? theta[j]\n",
+    "      : exp(theta[j]);\n  }\n",
+    "  array[n_primary] real primary_params = to_array_1d(\n",
+    "    theta[(n_params + 1):(n_params + n_primary)]\n  );\n}\n",
     "model {\n  vector[N] out;\n", out_code, "\n",
     "  for (i in 1:N) {\n",
     "    if (!is_inf(out[i]) && !is_nan(out[i])) {\n",
@@ -64,18 +69,16 @@ cpp_probe_code <- function(data_code, out_code) {
   )
 }
 
-# Unconstrained parameters for the probe models.
-cpp_probe_theta <- function(dist_id, params) {
-  if (dist_id == 1L) c(params[1], log(params[2])) else log(params)
+# Unconstrained parameters of the probe models.
+cpp_probe_theta <- function(dist_id, params, primary_params) {
+  location <- seq_along(params) == 1L & dist_id %in% c(1L, 18L)
+  c(ifelse(location, params, log(abs(params))), primary_params)
 }
 
 # Expects the C++ and Stan values of `out` to match, including which are
 # infinite or NaN. `theta` is the unconstrained parameter vector of the
 # probe model.
-expect_cpp_values_match <- function(models, data, params, info,
-                                    theta = cpp_probe_theta(
-                                      data$dist_id, params
-                                    )) {
+expect_cpp_values_match <- function(models, data, theta, info) {
   init <- list(theta = theta)
   stan <- stan_gq(models$stan, data, init, "out")
   cpp <- stan_gq(models$cpp, data, init, "out")
@@ -104,12 +107,8 @@ expect_cpp_values_match <- function(models, data, params, info,
 # differentiate the special functions are amplified by about 1 / PMF, as
 # described in issue 404. The C++ gradient is checked against a 50-digit
 # reference there instead.
-expect_cpp_gradient_matches <- function(models, data, params, info,
-                                        model = "cpp", tolerance = 1e-8,
-                                        upper_tail = FALSE,
-                                        theta = cpp_probe_theta(
-                                          data$dist_id, params
-                                        )) {
+expect_cpp_gradient_matches <- function(models, data, theta, info,
+                                        upper_tail, model) {
   upars <- list(theta = theta)
   out <- stan_gq(models$stan, data, upars, "out")
   data$w[!is.na(out) & out < -500] <- 0
@@ -122,7 +121,7 @@ expect_cpp_gradient_matches <- function(models, data, params, info,
   testthat::expect_equal(cpp$lp, stan$lp, tolerance = 1e-12, info = info)
   testthat::expect_equal(
     cpp$grad, stan$grad,
-    tolerance = tolerance, info = info
+    tolerance = 1e-8, info = info
   )
 }
 

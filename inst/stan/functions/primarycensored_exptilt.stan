@@ -1224,10 +1224,11 @@ vector primarycensored_exptilt_lcdf_vectorized(data int start, data int n,
     n_ok -= 1;
   }
   // terms[t - d0 + pw + 1] holds the terms at endpoint t
-  array[n_ok - d0 + pw + 1] vector[5] terms;
-  for (t in (d0 - pw):n_ok) {
-    terms[t - d0 + pw + 1] = primarycensored_exptilt_terms(
-      t, dist_id, rho, params, context
+  int n_terms = n_ok < d0 ? 0 : n_ok - d0 + pw + 1;
+  array[n_terms] vector[5] terms;
+  for (i in 1:n_terms) {
+    terms[i] = primarycensored_exptilt_terms(
+      d0 - pw + i - 1, dist_id, rho, params, context
     );
   }
   // Offset of the ODE CDF from the analytical CDF at the delay before
