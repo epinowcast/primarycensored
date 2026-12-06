@@ -1,0 +1,264 @@
+---
+title: "Analytical gradients for faster model fitting"
+description: "How primarycensored computes the gradients of its analytical solutions in closed form, why this makes Stan models faster, and how to use it."
+output:
+  bookdown::html_document2:
+    fig_caption: yes
+    code_folding: show
+pkgdown:
+  as_is: true
+vignette: >
+  %\VignetteIndexEntry{Analytical gradients for faster model fitting}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup-options, include = FALSE}
+knitr::opts_chunk$set(fig.align = "center", out.width = "100%")
+```
+
+# Introduction
+
+## What are we going to do in this vignette
+
+Fitting a delay distribution in Stan means evaluating the primary event censored distribution and its gradient many thousands of times.
+For some delays `primarycensored` computes that gradient from closed-form expressions rather than leaving it to Stan.
+In this vignette we will:
+
+1. See why the gradient sets the speed of a Stan fit.
+2. See how Stan computes gradients by default.
+3. See what an analytical gradient replaces this with, using schematics.
+4. Derive the gradient for one case and check it in R.
+5. See how we test these gradients and how much faster they make fits.
+6. Use them in our own Stan models.
+
+No prior knowledge of automatic differentiation is assumed.
+If you have not met the primary event censored distribution before, start with `vignette("why-it-works")`, and see `vignette("analytic-solutions")` for the analytical solutions themselves.
+
+## Packages used in this vignette
+
+```{r setup, message = FALSE}
+library(primarycensored)
+library(ggplot2)
+```
+
+# Why gradients matter
+
+Stan fits models with Hamiltonian Monte Carlo.
+To propose each new draw it simulates a particle moving over the log posterior, in a series of small steps called leapfrog steps.
+Every leapfrog step needs the gradient of the log posterior, that is how it changes with each parameter.
+A single draw often takes tens of leapfrog steps, so a fit of 4 chains with 2,000 iterations each can need hundreds of thousands of gradients.
+
+In a delay model nearly all of that cost is the primary event censored distribution.
+Making its gradient cheaper makes the whole fit faster by about the same factor.
+
+# How Stan computes gradients by default
+
+Stan computes gradients by reverse-mode automatic differentiation.
+It works in two passes.
+
+1. The forward pass computes the value, one operation at a time, and records every operation and its local derivative on a "tape".
+2. The backward pass walks the tape from the result back to the parameters, multiplying the local derivatives together by the chain rule.
+
+Panel A of Figure \@ref(fig:graphs) shows this for the log CDF of a gamma delay with shape $k$ and rate $\beta$ and a uniform primary event window of width $w$.
+Every box, and every step inside each box, is on the tape.
+The boxes labelled $P$ are regularised incomplete gamma functions.
+Their derivative with respect to the shape $k$ has no simple form, so Stan computes it with a slow series each time.
+
+This always gives the right gradient, but it does more work than needed.
+The tape costs memory and time, and the chain rule repeats work that a closed-form expression would share.
+
+```{r graphs, echo = FALSE, fig.cap = "The log CDF $\\ell$ of the censored gamma delay as Stan sees it. (A) Differentiating the Stan code records every operation and visits each one again on the backward pass. (B) The C++ version is a single node that returns the value and its derivatives together."}
+knitr::include_graphics(file.path("figures", "gradient-graphs.svg"))
+```
+
+# Analytical gradients
+
+When we know the derivatives of the log CDF in closed form we can compute them alongside the value.
+The C++ versions of the analytical solutions do this.
+Stan then sees one node with its derivatives already attached (Figure \@ref(fig:graphs), panel B).
+The backward pass is a single multiplication per parameter, and the closed forms reuse the values already computed for the log CDF.
+
+The Stan code is unchanged.
+The function keeps its name and is declared without a body, and the C++ header supplies it when the model is compiled.
+So the same model runs with either version, and the Stan version stays as the reference.
+
+# Where the formulas come from
+
+## The censored CDF as an area
+
+With a uniform primary event over a window of width $w$, the censored CDF at $d$ is the average of the delay CDF $F$ over the window $[d - w, d]$,
+$$
+F_{\text{cens}}(d) = \frac{1}{w} \int_{d - w}^{d} F(t) \, dt.
+$$
+That is the shaded area in Figure \@ref(fig:area) divided by $w$.
+
+```{r area, fig.cap = "The censored CDF at $d$ is the shaded area under the delay CDF over the primary window, divided by the window width. Here a gamma delay with shape 2 and rate 0.5, $d = 5$ and $w = 1$.", fig.height = 3.5}
+shape <- 2
+rate <- 0.5
+d <- 5
+w <- 1
+cdf <- data.frame(t = seq(0, 10, by = 0.05))
+cdf$cdf <- pgamma(cdf$t, shape, rate)
+ggplot(cdf, aes(x = t, y = cdf)) +
+  geom_area(
+    data = subset(cdf, t >= d - w & t <= d), fill = "#3a6ea5", alpha = 0.4
+  ) +
+  geom_line() +
+  annotate(
+    "segment", x = d - w, xend = d, y = 0.05, yend = 0.05,
+    arrow = arrow(ends = "both", length = unit(0.1, "inches"))
+  ) +
+  annotate("text", x = d - w / 2, y = 0.1, label = "w") +
+  scale_x_continuous(
+    breaks = c(0, d - w, d, 10), labels = c("0", "d - w", "d", "10")
+  ) +
+  labs(x = "Delay", y = "Delay CDF") +
+  theme_bw()
+```
+
+The area under $F$ from 0 to $t$ has a closed form,
+$$
+G(t) = \int_0^t F(s) \, ds = t F(t) - M(t),
+$$
+where $M(t)$ is the partial expectation, the mean of the delay counting only delays below $t$.
+So the censored CDF is a difference of two values of $G$,
+$$
+F_{\text{cens}}(d) = \frac{G(d) - G(q)}{w}, \qquad q = \max(d - w, 0).
+$$
+
+## The gradient
+
+Differentiating the log of this with respect to any parameter $\theta$ of the delay gives
+$$
+\frac{\partial}{\partial \theta} \log F_{\text{cens}}(d) =
+\frac{\partial_\theta G(d) - \partial_\theta G(q)}{G(d) - G(q)}.
+$$
+So we only need the derivative of $G$.
+For the delays with C++ versions it is short.
+
+| Delay | Parameter | $\partial_\theta G(t)$ |
+|---|---|---|
+| Gamma, shape $k$, rate $\beta$ | $\beta$ | $M(t) / \beta$ |
+| | $k$ | uses $\partial P / \partial k$, computed once and shared |
+| Lognormal, $\mu$, $\sigma$ | $\mu$ | $-M(t)$ |
+| | $\sigma$ | $-\sigma M(t) + t \phi(z)$, with $z = (\log t - \mu) / \sigma$ |
+| Weibull, shape $k$, scale $\lambda$ | $\lambda$ | $-M(t) / \lambda$ |
+| | $k$ | uses $\partial P / \partial a$ at $a = 1 + 1 / k$ |
+
+The full expressions, including those that need $\partial P / \partial k$, are in the doc comment of the C++ header (see `pcd_stan_header()`).
+
+## Checking one by hand
+
+For the gamma rate the formula needs nothing beyond `pgamma()`, so we can check it in R.
+The partial expectation of a gamma delay is $M(t) = (k / \beta) P(k + 1, \beta t)$.
+
+```{r check-gradient}
+big_g <- function(t, shape, rate) {
+  t * pgamma(t, shape, rate) - shape / rate * pgamma(t, shape + 1, rate)
+}
+big_m <- function(t, shape, rate) {
+  shape / rate * pgamma(t, shape + 1, rate)
+}
+q <- max(d - w, 0)
+
+# The censored CDF from G matches the package
+c(
+  from_g = (big_g(d, shape, rate) - big_g(q, shape, rate)) / w,
+  package = pprimarycensored(d, pgamma, pwindow = w, shape = shape, rate = rate)
+)
+
+# The closed-form gradient of the log CDF in the rate
+closed_form <- (big_m(d, shape, rate) - big_m(q, shape, rate)) / rate /
+  (big_g(d, shape, rate) - big_g(q, shape, rate))
+
+# A central finite difference of the package's log CDF
+log_cdf <- function(rate) {
+  log(pprimarycensored(d, pgamma, pwindow = w, shape = shape, rate = rate))
+}
+h <- 1e-5
+finite_difference <- (log_cdf(rate + h) - log_cdf(rate - h)) / (2 * h)
+
+c(closed_form = closed_form, finite_difference = finite_difference)
+```
+
+The two agree.
+The C++ code evaluates the same expression, with care in the tails where $G(d) - G(q)$ loses precision.
+
+# How we check them
+
+Each C++ function is tested against its Stan version, which stays in the package as the reference (Figure \@ref(fig:checks)).
+The values must agree to a relative error of $10^{-13}$, and the gradients must agree with Stan's automatic differentiation of the Stan code to $10^{-8}$.
+The tests cover a grid of delays, parameters and primary windows, including far into both tails.
+
+```{r checks, echo = FALSE, fig.cap = "Each C++ function is tested against the Stan code it replaces, both for its values and for its gradients."}
+knitr::include_graphics(file.path("figures", "gradient-checks.svg"))
+```
+
+# How much faster
+
+The table below gives the time for one gradient, in microseconds, at fixed parameters.
+`pmf` is the vector of daily probabilities up to a maximum delay, as used by EpiNow2.
+`lpmf` is 20 calls of `primarycensored_lpmf()`, as in the package model.
+
+```{r speed}
+speed <- data.frame(
+  delay = rep(c(
+    "lognormal(1.6, 0.42)", "gamma(1.4, 0.38)", "gamma(5, 1.2)",
+    "Weibull(1.5, 5)"
+  ), each = 2),
+  max_delay = rep(c(14, 40), 4),
+  pmf_stan = c(13.6, 37.7, 37.7, 119.9, 45.3, 95.1, 31.1, 111.1),
+  pmf_cpp = c(5.8, 18.7, 16.2, 29.5, 10.9, 24.6, 11.6, 31.3),
+  lpmf_stan = c(72, 71, 235, 284, 321, 246, 222, 202),
+  lpmf_cpp = c(38, 34, 89, 80, 75, 73, 95, 88),
+  stringsAsFactors = FALSE
+)
+speed$pmf_speed_up <- round(speed$pmf_stan / speed$pmf_cpp, 1)
+speed$lpmf_speed_up <- round(speed$lpmf_stan / speed$lpmf_cpp, 1)
+knitr::kable(speed)
+```
+
+Gradients are 2 to 4 times faster.
+The gain is largest for the gamma delay, where the C++ version computes the derivative of the incomplete gamma function in its shape once and shares it.
+Fits gain about the same factor, as the gradient is most of their cost.
+
+The C++ versions currently cover the uniform primary log CDF for lognormal, gamma and Weibull delays.
+The other analytical solutions use Stan's automatic differentiation of their Stan code.
+
+# Using them in your own models
+
+## The package model
+
+`pcd_cmdstan_model()` uses the C++ versions by default, so fits with the package model need no changes.
+
+## Your own Stan code
+
+`pcd_load_stan_functions()` declares the functions that have a C++ version without a body, by default.
+The model must then be compiled with the header from `pcd_stan_header()`.
+With cmdstanr that is the `user_header` argument.
+
+```{r own-model, eval = FALSE}
+# Write the functions to a file that my_model.stan includes in its
+# functions block with #include pcd_functions.stan
+pcd_load_stan_functions(
+  write_to_file = TRUE, output_file = "pcd_functions.stan"
+)
+model <- cmdstanr::cmdstan_model(
+  "my_model.stan",
+  user_header = pcd_stan_header()
+)
+```
+
+With `write_to_file = TRUE` the header and the files it includes are copied next to the Stan file, so code copied into another project keeps them together.
+
+## When you cannot pass a header
+
+Some tools compile Stan code without a way to add a header, for example `rstan` with `model_code`, the `expose_functions()` method in cmdstanr, or code passed to `brms` as `stanvars`.
+For these use `cpp = FALSE`, which keeps the Stan bodies.
+
+```{r stan-only, eval = FALSE}
+functions <- pcd_load_stan_functions(cpp = FALSE)
+```
+
+The values are the same and the gradients are computed by Stan, so fits are slower but otherwise identical.

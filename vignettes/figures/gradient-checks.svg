@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 250" width="780" height="250" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <defs>
+    <marker id="both" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555555"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="780" height="250" fill="#ffffff"/>
+  <text x="170" y="28" text-anchor="middle" font-size="16" font-weight="bold" fill="#222222">Stan code (reference)</text>
+  <text x="610" y="28" text-anchor="middle" font-size="16" font-weight="bold" fill="#222222">C++ version</text>
+
+  <rect x="40" y="50" width="260" height="56" rx="8" fill="#eef3fb" stroke="#3a6ea5" stroke-width="1.5"/>
+  <text x="170" y="75" text-anchor="middle" fill="#222222">log CDF from the Stan body</text>
+  <text x="170" y="95" text-anchor="middle" fill="#555555">primarycensored_uniform_lcdf()</text>
+  <rect x="480" y="50" width="260" height="56" rx="8" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/>
+  <text x="610" y="75" text-anchor="middle" fill="#222222">log CDF from the C++ function</text>
+  <text x="610" y="95" text-anchor="middle" fill="#555555">same name, declared without a body</text>
+  <line x1="302" y1="78" x2="478" y2="78" stroke="#555555" stroke-width="1.5" marker-start="url(#both)" marker-end="url(#both)"/>
+  <text x="390" y="70" text-anchor="middle" fill="#222222">values agree</text>
+  <text x="390" y="98" text-anchor="middle" fill="#555555">relative error ≤ 1e-13</text>
+
+  <rect x="40" y="130" width="260" height="56" rx="8" fill="#eef3fb" stroke="#3a6ea5" stroke-width="1.5"/>
+  <text x="170" y="155" text-anchor="middle" fill="#222222">gradient by Stan's automatic</text>
+  <text x="170" y="175" text-anchor="middle" fill="#222222">differentiation of that body</text>
+  <rect x="480" y="130" width="260" height="56" rx="8" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/>
+  <text x="610" y="155" text-anchor="middle" fill="#222222">gradient from the</text>
+  <text x="610" y="175" text-anchor="middle" fill="#222222">closed-form expressions</text>
+  <line x1="302" y1="158" x2="478" y2="158" stroke="#555555" stroke-width="1.5" marker-start="url(#both)" marker-end="url(#both)"/>
+  <text x="390" y="150" text-anchor="middle" fill="#222222">gradients agree</text>
+  <text x="390" y="178" text-anchor="middle" fill="#555555">relative error ≤ 1e-8</text>
+
+  <text x="390" y="222" text-anchor="middle" fill="#444444">Checked over a grid of delays, parameters and primary windows, including far into both tails.</text>
+</svg>

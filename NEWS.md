@@ -23,6 +23,10 @@
   They need a finite mean and otherwise use the numerical path.
   See #377.
 
+## Documentation
+
+- A new vignette, `vignette("analytical-gradients")`, explains with schematics how the C++ versions compute the gradients of the analytical solutions, how they are tested, how much faster they are, and how to use them in your own Stan code.
+
 ## Bug fixes
 
 - `dprimarycensored()` and `pprimarycensored()` again take delay and primary distribution parameters given per row, with one value for each element of `x` or `q`. Since the vector settings were added they reused the first value for every row (#439).

@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 540" width="780" height="540" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <defs>
+    <marker id="fwd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555555"/>
+    </marker>
+    <marker id="bwd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#d95f02"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="780" height="540" fill="#ffffff"/>
+
+  <!-- Panel A -->
+  <text x="20" y="28" font-size="16" font-weight="bold" fill="#222222">A. Gradient by automatic differentiation of the Stan code</text>
+  <path d="M 745 150 C 745 60, 400 52, 60 52 L 60 100" fill="none" stroke="#d95f02" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#bwd)"/>
+  <text x="400" y="47" text-anchor="middle" fill="#d95f02">backward pass: the chain rule visits every box in reverse</text>
+
+  <circle cx="60" cy="125" r="18" fill="#fff4e5" stroke="#d95f02" stroke-width="1.5"/>
+  <text x="60" y="130" text-anchor="middle" fill="#222222">k</text>
+  <circle cx="60" cy="215" r="18" fill="#fff4e5" stroke="#d95f02" stroke-width="1.5"/>
+  <text x="60" y="220" text-anchor="middle" fill="#222222">β</text>
+
+  <g stroke="#999999" stroke-width="1">
+    <line x1="78" y1="125" x2="128" y2="87"/><line x1="78" y1="125" x2="128" y2="137"/>
+    <line x1="78" y1="125" x2="128" y2="187"/><line x1="78" y1="125" x2="128" y2="237"/>
+    <line x1="78" y1="215" x2="128" y2="87"/><line x1="78" y1="215" x2="128" y2="137"/>
+    <line x1="78" y1="215" x2="128" y2="187"/><line x1="78" y1="215" x2="128" y2="237"/>
+  </g>
+  <g fill="#eef3fb" stroke="#3a6ea5" stroke-width="1.5">
+    <rect x="130" y="70" width="130" height="34" rx="6"/>
+    <rect x="130" y="120" width="130" height="34" rx="6"/>
+    <rect x="130" y="170" width="130" height="34" rx="6"/>
+    <rect x="130" y="220" width="130" height="34" rx="6"/>
+    <rect x="310" y="95" width="100" height="34" rx="6"/>
+    <rect x="310" y="195" width="100" height="34" rx="6"/>
+    <rect x="460" y="145" width="120" height="34" rx="6"/>
+    <rect x="620" y="145" width="90" height="34" rx="6"/>
+  </g>
+  <g text-anchor="middle" fill="#222222">
+    <text x="195" y="92">P(k, βd)</text>
+    <text x="195" y="142">P(k + 1, βd)</text>
+    <text x="195" y="192">P(k, βq)</text>
+    <text x="195" y="242">P(k + 1, βq)</text>
+    <text x="360" y="117">G(d)</text>
+    <text x="360" y="217">G(q)</text>
+    <text x="520" y="167">G(d) − G(q)</text>
+    <text x="665" y="167">log, ÷ w</text>
+  </g>
+  <g stroke="#555555" stroke-width="1.5" fill="none" marker-end="url(#fwd)">
+    <line x1="260" y1="87" x2="308" y2="108"/>
+    <line x1="260" y1="137" x2="308" y2="116"/>
+    <line x1="260" y1="187" x2="308" y2="208"/>
+    <line x1="260" y1="237" x2="308" y2="216"/>
+    <line x1="410" y1="112" x2="458" y2="156"/>
+    <line x1="410" y1="212" x2="458" y2="168"/>
+    <line x1="580" y1="162" x2="618" y2="162"/>
+    <line x1="710" y1="162" x2="728" y2="162"/>
+  </g>
+  <rect x="730" y="145" width="40" height="34" rx="6" fill="#fff4e5" stroke="#d95f02" stroke-width="1.5"/>
+  <text x="750" y="167" text-anchor="middle" fill="#222222">ℓ</text>
+  <text x="20" y="290" fill="#444444">Each box, and each step inside it, is stored so that it can be visited on the way back.</text>
+  <text x="20" y="310" fill="#444444">The P boxes are regularised incomplete gamma functions, whose derivative in k is slow to compute.</text>
+
+  <line x1="20" y1="335" x2="760" y2="335" stroke="#dddddd" stroke-width="1"/>
+
+  <!-- Panel B -->
+  <text x="20" y="368" font-size="16" font-weight="bold" fill="#222222">B. One node with analytical gradients</text>
+  <circle cx="60" cy="420" r="18" fill="#fff4e5" stroke="#d95f02" stroke-width="1.5"/>
+  <text x="60" y="425" text-anchor="middle" fill="#222222">k</text>
+  <circle cx="60" cy="480" r="18" fill="#fff4e5" stroke="#d95f02" stroke-width="1.5"/>
+  <text x="60" y="485" text-anchor="middle" fill="#222222">β</text>
+  <g stroke="#555555" stroke-width="1.5" fill="none" marker-end="url(#fwd)">
+    <line x1="78" y1="420" x2="148" y2="440"/>
+    <line x1="78" y1="480" x2="148" y2="460"/>
+    <line x1="650" y1="450" x2="728" y2="450"/>
+  </g>
+  <rect x="150" y="410" width="500" height="80" rx="8" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/>
+  <text x="400" y="438" text-anchor="middle" fill="#222222" font-weight="bold">C++: the log CDF ℓ and its derivatives together</text>
+  <text x="400" y="460" text-anchor="middle" fill="#222222">∂ℓ/∂k and ∂ℓ/∂β come from closed-form expressions</text>
+  <text x="400" y="480" text-anchor="middle" fill="#222222">that reuse the values computed for ℓ</text>
+  <rect x="730" y="433" width="40" height="34" rx="6" fill="#fff4e5" stroke="#d95f02" stroke-width="1.5"/>
+  <text x="750" y="455" text-anchor="middle" fill="#222222">ℓ</text>
+  <path d="M 750 467 C 750 525, 400 525, 72 497" fill="none" stroke="#d95f02" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#bwd)"/>
+  <text x="400" y="530" text-anchor="middle" fill="#d95f02">backward pass: one step, multiplying by the stored derivatives</text>
+</svg>
