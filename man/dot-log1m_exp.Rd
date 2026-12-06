@@ -22,6 +22,6 @@
 }
 \description{
 Vectorised. \code{.log_diff_exp()} gives \code{-Inf} rather than \code{NaN} for a zero or
-negative difference.
+negative difference, and \code{NA} where either input is missing.
 }
 \keyword{internal}
