@@ -165,6 +165,13 @@ necessary.
 See `methods(pcens_cdf)` for which combinations have analytical
 solutions implemented.
 
+### Vector settings
+
+`pwindow`, `L` and `D` must each have length 1 or the length of `q`. The
+CDF depends only on `pwindow`, so it is evaluated once per unique point
+for each value of `pwindow`. The delay and primary event distribution
+parameters must be single values.
+
 ## See also
 
 [`new_pcens()`](https://primarycensored.epinowcast.org/dev/reference/new_pcens.md)

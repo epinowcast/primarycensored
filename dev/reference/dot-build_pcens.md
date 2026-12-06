@@ -11,7 +11,17 @@ CDF and the class.
 ## Usage
 
 ``` r
-.build_pcens(pdist, dprimary, primary_args, pprimary, args, pwindow, D, check)
+.build_pcens(
+  pdist,
+  dprimary,
+  primary_args,
+  pprimary,
+  args,
+  pwindow,
+  D,
+  check,
+  n
+)
 ```
 
 ## Arguments
@@ -86,6 +96,10 @@ CDF and the class.
   [`stats::runif()`](https://rdrr.io/r/stats/Uniform.html), so skipping
   it avoids that cost and leaves the random number stream untouched.
   Must be given by its full name, as it follows `...`.
+
+- n:
+
+  Number of rows, used to find parameters given per row.
 
 ## Value
 

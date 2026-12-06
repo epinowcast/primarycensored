@@ -16,7 +16,7 @@ example posterior draws.
 
 ``` r
 # S3 method for class 'pcens'
-update(object, ..., primary_args = NULL)
+update(object, ..., primary_args = NULL, check = TRUE)
 ```
 
 ## Arguments
@@ -39,6 +39,13 @@ update(object, ..., primary_args = NULL)
   into `object$args`. Defaults to `NULL`, which leaves the primary event
   distribution arguments unchanged.
 
+- check:
+
+  Logical. If `TRUE`, the default, validate `...` and `primary_args`.
+  Set to `FALSE` when repeatedly updating one object with names that
+  have already been checked. As `check` comes after `...`, a delay
+  parameter called `check` cannot be set.
+
 ## Value
 
 A `pcens` object with the same class as `object` and updated `args`,
@@ -59,18 +66,31 @@ of `object$pdist` other than its first, unless `pdist` takes `...`.
 Otherwise an error is raised. Names in `primary_args` are not checked
 against `dprimary`.
 
+With `check = FALSE` none of these checks are run, so only use it with
+names that have already been checked. A fully unnamed `...` is then
+ignored. Misspelt or partly unnamed parameters are added to the object,
+and when it is evaluated they may give an error, be ignored or change
+the result.
+
 ## See also
 
 Low level primary event censored distribution objects and methods
 [`new_pcens()`](https://primarycensored.epinowcast.org/dev/reference/new_pcens.md),
 [`pcens_cdf()`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.md),
 [`pcens_cdf.default()`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.default.md),
+[`pcens_cdf.pcens_pbeta_dunif()`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.pcens_pbeta_dunif.md),
+[`pcens_cdf.pcens_pchisq_dunif()`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.pcens_pchisq_dunif.md),
 [`pcens_cdf.pcens_pdiscretehazard()`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.pcens_pdiscretehazard.md),
 [`pcens_cdf.pcens_pdiscretestep()`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.pcens_pdiscretestep.md),
+[`pcens_cdf.pcens_pexp_dunif()`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.pcens_pexp_dunif.md),
 [`pcens_cdf.pcens_pgamma_dunif()`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.pcens_pgamma_dunif.md),
 [`pcens_cdf.pcens_pgengamma.orig_dunif()`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.pcens_pgengamma.orig_dunif.md),
 [`pcens_cdf.pcens_pgengamma_dunif()`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.pcens_pgengamma_dunif.md),
+[`pcens_cdf.pcens_pinvchisq_dunif()`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.pcens_pinvchisq_dunif.md),
+[`pcens_cdf.pcens_pinvgamma_dunif()`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.pcens_pinvgamma_dunif.md),
 [`pcens_cdf.pcens_plnorm_dunif()`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.pcens_plnorm_dunif.md),
+[`pcens_cdf.pcens_pnorm_dunif()`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.pcens_pnorm_dunif.md),
+[`pcens_cdf.pcens_ppareto_dunif()`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.pcens_ppareto_dunif.md),
 [`pcens_cdf.pcens_pweibull_dunif()`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.pcens_pweibull_dunif.md),
 [`pcens_pmf()`](https://primarycensored.epinowcast.org/dev/reference/pcens_pmf.md),
 [`pcens_pmf.default()`](https://primarycensored.epinowcast.org/dev/reference/pcens_pmf.default.md),

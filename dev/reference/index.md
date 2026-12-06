@@ -67,10 +67,16 @@ handling censored distributions.
   : Compute primary event censored CDF
 - [`pcens_cdf(`*`<default>`*`)`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.default.md)
   : Default method for computing primary event censored CDF
+- [`pcens_cdf(`*`<pcens_pbeta_dunif>`*`)`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.pcens_pbeta_dunif.md)
+  : Method for Beta delay with uniform primary
+- [`pcens_cdf(`*`<pcens_pchisq_dunif>`*`)`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.pcens_pchisq_dunif.md)
+  : Method for Chi-square delay with uniform primary
 - [`pcens_cdf(`*`<pcens_pdiscretehazard>`*`)`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.pcens_pdiscretehazard.md)
   : Method for hazard CDF delay with general primary event distribution
 - [`pcens_cdf(`*`<pcens_pdiscretestep>`*`)`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.pcens_pdiscretestep.md)
   : Method for step CDF delay with general primary event distribution
+- [`pcens_cdf(`*`<pcens_pexp_dunif>`*`)`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.pcens_pexp_dunif.md)
+  : Method for Exponential delay with uniform primary
 - [`pcens_cdf(`*`<pcens_pgamma_dunif>`*`)`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.pcens_pgamma_dunif.md)
   : Method for Gamma delay with uniform primary
 - [`pcens_cdf(`*`<pcens_pgengamma.orig_dunif>`*`)`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.pcens_pgengamma.orig_dunif.md)
@@ -78,8 +84,16 @@ handling censored distributions.
 - [`pcens_cdf(`*`<pcens_pgengamma_dunif>`*`)`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.pcens_pgengamma_dunif.md)
   : Method for generalised gamma (Prentice parameterisation) delay with
   uniform primary
+- [`pcens_cdf(`*`<pcens_pinvchisq_dunif>`*`)`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.pcens_pinvchisq_dunif.md)
+  : Method for inverse chi-square delay with uniform primary
+- [`pcens_cdf(`*`<pcens_pinvgamma_dunif>`*`)`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.pcens_pinvgamma_dunif.md)
+  : Method for inverse gamma delay with uniform primary
 - [`pcens_cdf(`*`<pcens_plnorm_dunif>`*`)`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.pcens_plnorm_dunif.md)
   : Method for Log-Normal delay with uniform primary
+- [`pcens_cdf(`*`<pcens_pnorm_dunif>`*`)`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.pcens_pnorm_dunif.md)
+  : Method for Normal delay with uniform primary
+- [`pcens_cdf(`*`<pcens_ppareto_dunif>`*`)`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.pcens_ppareto_dunif.md)
+  : Method for Pareto delay with uniform primary
 - [`pcens_cdf(`*`<pcens_pweibull_dunif>`*`)`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.pcens_pweibull_dunif.md)
   : Method for Weibull delay with uniform primary
 - [`pcens_pmf()`](https://primarycensored.epinowcast.org/dev/reference/pcens_pmf.md)
@@ -136,6 +150,8 @@ results
   : Get dependencies for a Stan function
 - [`pcd_stan_functions()`](https://primarycensored.epinowcast.org/dev/reference/pcd_stan_functions.md)
   : Get Stan function names from Stan files
+- [`pcd_stan_header()`](https://primarycensored.epinowcast.org/dev/reference/pcd_stan_header.md)
+  : Get the path to the C++ header for the Stan functions
 - [`pcd_stan_path()`](https://primarycensored.epinowcast.org/dev/reference/pcd_stan_path.md)
   : Get the path to the Stan code
 

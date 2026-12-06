@@ -203,7 +203,8 @@ specification. Contributions of any kind are welcome!
 [zsusswein](https://github.com/epinowcast/primarycensored/issues?q=is%3Aissue+author%3Azsusswein),
 [jcblemai](https://github.com/epinowcast/primarycensored/issues?q=is%3Aissue+author%3Ajcblemai),
 [adamkucharski](https://github.com/epinowcast/primarycensored/issues?q=is%3Aissue+author%3Aadamkucharski),
-[OvertonC2](https://github.com/epinowcast/primarycensored/issues?q=is%3Aissue+author%3AOvertonC2)
+[OvertonC2](https://github.com/epinowcast/primarycensored/issues?q=is%3Aissue+author%3AOvertonC2),
+[nsiccha](https://github.com/epinowcast/primarycensored/issues?q=is%3Aissue+author%3Ansiccha)
 
 ### Issue Contributors
 

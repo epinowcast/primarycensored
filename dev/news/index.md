@@ -2,35 +2,209 @@
 
 ## primarycensored (development version)
 
+### Breaking changes
+
+- [`pcd_load_stan_functions()`](https://primarycensored.epinowcast.org/dev/reference/pcd_load_stan_functions.md)
+  now declares the functions that have a C++ version without a body,
+  through its new `cpp` argument. Code that uses them must be compiled
+  with the header from
+  [`pcd_stan_header()`](https://primarycensored.epinowcast.org/dev/reference/pcd_stan_header.md),
+  which is copied next to `output_file` when writing to a file. Use
+  `cpp = FALSE` for Stan code that compiles on its own. See
+  [\#362](https://github.com/epinowcast/primarycensored/issues/362).
+
 ### New features
 
-- Added an [`update()`](https://rdrr.io/r/stats/update.html) method for
-  `pcens` objects. It replaces the delay distribution parameters, and
-  optionally `primary_args`, without looking up distributions by name or
-  rebuilding the object. This makes it cheaper to evaluate one
-  distribution for many parameter sets, such as posterior draws. See
-  [\#348](https://github.com/epinowcast/primarycensored/issues/348).
-- Added
-  [`pcens_pmf()`](https://primarycensored.epinowcast.org/dev/reference/pcens_pmf.md),
-  an S3 generic for the primary event censored PMF of a `pcens` object.
-  The default method differences
+- [`dprimarycensored()`](https://primarycensored.epinowcast.org/dev/reference/dprimarycensored.md)
+  and
+  [`pprimarycensored()`](https://primarycensored.epinowcast.org/dev/reference/pprimarycensored.md)
+  accept vectors for `pwindow`, `L` and `D`, as
+  [`dprimarycensored()`](https://primarycensored.epinowcast.org/dev/reference/dprimarycensored.md)
+  already did for `swindow`. Each must have length 1 or the length of
+  `x` or `q`. The CDF is evaluated once per unique point for each
+  `pwindow`, so data with mixed settings need only one call.
+  [`fitdistdoublecens()`](https://primarycensored.epinowcast.org/dev/reference/fitdistdoublecens.md)
+  uses the same code. See
+  [\#376](https://github.com/epinowcast/primarycensored/issues/376) and
+  [\#390](https://github.com/epinowcast/primarycensored/issues/390).
+- Stan has uniform primary analytical solutions for exponential, normal,
+  beta, chi-square and Pareto delays.
   [`pcens_cdf()`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.md)
-  and handles `swindow`, `L` and `D` in the same way as
-  [`dprimarycensored()`](https://primarycensored.epinowcast.org/dev/reference/dprimarycensored.md).
-  See [\#348](https://github.com/epinowcast/primarycensored/issues/348).
-- Documented the fields of a `pcens` object in
-  [`new_pcens()`](https://primarycensored.epinowcast.org/dev/reference/new_pcens.md).
-- `primarycensored_sone_lpmf_vectorized()` and
-  `primarycensored_sone_pmf_vectorized()` are faster in Stan for
-  lognormal, gamma, Weibull and generalised gamma delays with a uniform
-  primary and an integer `pwindow`. The terms of the analytical CDF at
-  each integer delay are computed once and shared, rather than once as
-  the upper and again as the lower end of the primary window. Values are
-  unchanged and gradients match to rounding. Gradient evaluations are
-  about 1.3 times faster for lognormal and 1.7 times faster for gamma
-  and Weibull delays. See
+  has them for exponential, normal, chi-square and beta delays. It also
+  has the Pareto solution for
+  [`extraDistr::ppareto()`](https://rdrr.io/pkg/extraDistr/man/Pareto.html),
+  which needs the suggested extraDistr package. See
+  [\#377](https://github.com/epinowcast/primarycensored/issues/377).
+- Stan has uniform primary analytical solutions for inverse gamma,
+  inverse chi-square and scaled inverse chi-square delays.
+  [`pcens_cdf()`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.md)
+  has them for
+  [`extraDistr::pinvgamma()`](https://rdrr.io/pkg/extraDistr/man/InvGamma.html)
+  and
+  [`extraDistr::pinvchisq()`](https://rdrr.io/pkg/extraDistr/man/InvChiSq.html),
+  which need the suggested extraDistr package. They need a finite mean
+  and otherwise use the numerical path. See
+  [\#377](https://github.com/epinowcast/primarycensored/issues/377).
+
+### Bug fixes
+
+- [`pcd_as_stan_data()`](https://primarycensored.epinowcast.org/dev/reference/pcd_as_stan_data.md)
+  now gives the discrete hazard models the same default prior on
+  `log_sigma` as
+  [`fitdistdoublecens()`](https://primarycensored.epinowcast.org/dev/reference/fitdistdoublecens.md),
+  normal with mean `log(0.5)`, in place of mean 0.
+- [`dprimarycensored()`](https://primarycensored.epinowcast.org/dev/reference/dprimarycensored.md)
+  and
+  [`pprimarycensored()`](https://primarycensored.epinowcast.org/dev/reference/pprimarycensored.md)
+  again take delay and primary distribution parameters given per row,
+  with one value for each element of `x` or `q`. Since the vector
+  settings were added they reused the first value for every row
+  ([\#439](https://github.com/epinowcast/primarycensored/issues/439)).
+- A bug was fixed where Stan gradients for a Weibull delay with a
+  uniform primary event were wrong far in the upper tail. Reverse-mode
+  `gamma_p()` in Stan drops its gradients there, so `log_weibull_g()`
+  now uses `gamma_lcdf()`, which gives the same values. See
+  [\#364](https://github.com/epinowcast/primarycensored/issues/364).
+- The analytical Stan log CDF for gamma, lognormal, Weibull and
+  generalised gamma delays is now at most 0. The Stan log PMF is `-Inf`
+  rather than NaN for an interval far in the upper tail. A beta delay no
+  longer errors in the Stan numerical path for delays above 1. See
+  [\#377](https://github.com/epinowcast/primarycensored/issues/377).
+- The Stan log CDFs of Gamma and generalised gamma delays no longer
+  return `-Inf` in the lower tail, and their shape gradients there are
+  now correct. This affects `dist_lcdf()`, `gengamma_lcdf()` and the
+  analytical solutions with a uniform primary. A Gamma rate that is not
+  positive and finite is now rejected, as is a negative `y` in
+  `gengamma_lcdf()`. See
+  [\#363](https://github.com/epinowcast/primarycensored/issues/363) and
+  [\#395](https://github.com/epinowcast/primarycensored/issues/395).
+
+### Performance
+
+- The uniform primary log CDFs for lognormal, gamma and Weibull delays
+  have C++ versions with closed-form gradients, used by
+  `primarycensored_lpmf()`, `primarycensored_lcdf()` and
+  `primarycensored_sone_pmf_vectorized()`.
+  [`pcd_cmdstan_model()`](https://primarycensored.epinowcast.org/dev/reference/pcd_cmdstan_model.md)
+  uses them by default, and the new
+  [`pcd_stan_header()`](https://primarycensored.epinowcast.org/dev/reference/pcd_stan_header.md)
+  gives the header to compile other models with. See
+  [\#362](https://github.com/epinowcast/primarycensored/issues/362).
+- The analytical
+  [`pcens_cdf()`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.md)
+  methods for gamma, lognormal, Weibull and generalised gamma delays
+  with a uniform primary are faster. They cost less per call and, for 64
+  or more points on a lattice such as the one used by
+  [`dprimarycensored()`](https://primarycensored.epinowcast.org/dev/reference/dprimarycensored.md)
+  and
+  [`fitdistdoublecens()`](https://primarycensored.epinowcast.org/dev/reference/fitdistdoublecens.md),
+  evaluate the delay terms once per distinct point. They also return 1
+  for `q = Inf`, where they returned `NaN`, and are accurate far in the
+  upper tail and for windows much narrower than the delay. They error
+  for missing `q` or invalid `pwindow`, recycle `q`, `pwindow` and
+  vector delay parameters element-wise with a warning for uneven
+  lengths, and give the delay CDF for zero-width windows. Vector delay
+  parameters were previously misaligned when some `q` were not positive.
+  See [\#366](https://github.com/epinowcast/primarycensored/issues/366),
+  [\#378](https://github.com/epinowcast/primarycensored/issues/378) and
+  [\#380](https://github.com/epinowcast/primarycensored/issues/380).
+- [`update()`](https://rdrr.io/r/stats/update.html) for `pcens` objects
+  has a new `check` argument. `check = FALSE` skips validating the
+  parameter names, and
+  [`fitdistdoublecens()`](https://primarycensored.epinowcast.org/dev/reference/fitdistdoublecens.md)
+  uses it for its likelihood evaluations. See
+  [\#379](https://github.com/epinowcast/primarycensored/issues/379).
+- [`pcd_cmdstan_model()`](https://primarycensored.epinowcast.org/dev/reference/pcd_cmdstan_model.md)
+  fits are faster when rows share `pwindow` and truncation points, with
+  or without `use_reduce_sum`.
+  [`pcd_as_stan_data()`](https://primarycensored.epinowcast.org/dev/reference/pcd_as_stan_data.md)
+  groups these rows, and the model computes the CDF once per unique
+  delay interval end point in each group. A new overload of the Stan
+  function `primarycensored_lpmf()`, taking an array of counts, gives
+  the summed log PMF of such a group.
+  [`pcd_load_stan_functions()`](https://primarycensored.epinowcast.org/dev/reference/pcd_load_stan_functions.md)
+  has a new `overloads` argument to choose which definitions of
+  overloaded Stan functions to keep. By default it keeps the first, so
+  the functions can be exposed to R with cmdstanr. With
+  `dependencies = TRUE` it now also includes functions passed as
+  arguments, such as ODE right-hand sides. See
+  [\#378](https://github.com/epinowcast/primarycensored/issues/378) and
+  [\#421](https://github.com/epinowcast/primarycensored/issues/421).
+
+## primarycensored 1.6.0
+
+CRAN release: 2026-09-25
+
+This release makes
+[`dprimarycensored()`](https://primarycensored.epinowcast.org/dev/reference/dprimarycensored.md),
+[`pprimarycensored()`](https://primarycensored.epinowcast.org/dev/reference/pprimarycensored.md),
+[`new_pcens()`](https://primarycensored.epinowcast.org/dev/reference/new_pcens.md)
+and
+[`fitdistdoublecens()`](https://primarycensored.epinowcast.org/dev/reference/fitdistdoublecens.md)
+substantially faster. The vectorised Stan PMF is also faster for common
+delays with a uniform primary. It adds support for zero-width primary
+and secondary censoring windows, so exact, single interval censored and
+doubly interval censored data can be fitted together, and adds
+[`update()`](https://rdrr.io/r/stats/update.html) and
+[`pcens_pmf()`](https://primarycensored.epinowcast.org/dev/reference/pcens_pmf.md)
+for `pcens` objects. The one breaking change is that
+[`dprimarycensored()`](https://primarycensored.epinowcast.org/dev/reference/dprimarycensored.md)
+and
+[`pcens_pmf()`](https://primarycensored.epinowcast.org/dev/reference/pcens_pmf.md)
+with `swindow = 0` now return a density rather than 0.
+
+### Performance
+
+- [`dprimarycensored()`](https://primarycensored.epinowcast.org/dev/reference/dprimarycensored.md),
+  [`pprimarycensored()`](https://primarycensored.epinowcast.org/dev/reference/pprimarycensored.md)
+  and
+  [`new_pcens()`](https://primarycensored.epinowcast.org/dev/reference/new_pcens.md)
+  have much lower per-call overhead, with unchanged results. These
+  functions and
+  [`qprimarycensored()`](https://primarycensored.epinowcast.org/dev/reference/qprimarycensored.md)
+  look up distribution names once per call. Base R functions listed in
+  `pcd_distributions` or `pcd_primary_distributions` are identified by
+  comparing them with the registry functions, without deparsing their
+  bodies. See
+  [\#347](https://github.com/epinowcast/primarycensored/issues/347).
+- [`fitdistdoublecens()`](https://primarycensored.epinowcast.org/dev/reference/fitdistdoublecens.md)
+  fits are several times faster, with the same estimates. Each fit
+  builds one `pcens` object and updates its parameters with
+  [`update()`](https://rdrr.io/r/stats/update.html) for each likelihood
+  evaluation. Observations are grouped by their censoring and truncation
+  settings once per fit, and the fitted CDF is evaluated per group
+  rather than per observation. See
+  [\#347](https://github.com/epinowcast/primarycensored/issues/347).
+- [`update()`](https://rdrr.io/r/stats/update.html) followed by
+  [`pcens_cdf()`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.md)
+  or
+  [`pcens_pmf()`](https://primarycensored.epinowcast.org/dev/reference/pcens_pmf.md)
+  is a fast path for evaluating one distribution over many parameter
+  sets, such as posterior draws. See
+  [\#348](https://github.com/epinowcast/primarycensored/issues/348).
+- The vectorised Stan PMF functions
+  `primarycensored_sone_lpmf_vectorized()` and
+  `primarycensored_sone_pmf_vectorized()` are faster for lognormal,
+  gamma, Weibull and generalised gamma delays with a uniform primary and
+  an integer `pwindow`. The analytical CDF terms at each integer delay
+  are now computed once and shared between neighbouring windows. Values
+  are unchanged and gradients match to rounding. See
   [\#101](https://github.com/epinowcast/primarycensored/issues/101) and
   [\#356](https://github.com/epinowcast/primarycensored/issues/356).
+
+### Breaking changes
+
+- [`dprimarycensored()`](https://primarycensored.epinowcast.org/dev/reference/dprimarycensored.md)
+  and
+  [`pcens_pmf()`](https://primarycensored.epinowcast.org/dev/reference/pcens_pmf.md)
+  with `swindow = 0` now return the primary event censored density. They
+  previously returned 0 without a warning. Code that relied on a zero
+  result for `swindow = 0` should drop those rows or use a positive
+  `swindow`. See
+  [\#345](https://github.com/epinowcast/primarycensored/issues/345).
+
+### New features
+
 - Zero-width censoring windows are now supported. With `pwindow = 0` the
   primary event time is exact and
   [`pprimarycensored()`](https://primarycensored.epinowcast.org/dev/reference/pprimarycensored.md),
@@ -49,34 +223,25 @@
   matches the exact, single interval censored and doubly interval
   censored data used by `coarseDataTools::dic.fit()`. See
   [\#345](https://github.com/epinowcast/primarycensored/issues/345).
+- Added an [`update()`](https://rdrr.io/r/stats/update.html) method for
+  `pcens` objects. It replaces the delay distribution parameters, and
+  optionally `primary_args`, without looking up distributions by name or
+  rebuilding the object. This makes it cheaper to evaluate one
+  distribution for many parameter sets, such as posterior draws. See
+  [\#348](https://github.com/epinowcast/primarycensored/issues/348).
+- Added
+  [`pcens_pmf()`](https://primarycensored.epinowcast.org/dev/reference/pcens_pmf.md),
+  an S3 generic for the primary event censored PMF of a `pcens` object.
+  The default method differences
+  [`pcens_cdf()`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.md)
+  and handles `swindow`, `L` and `D` in the same way as
+  [`dprimarycensored()`](https://primarycensored.epinowcast.org/dev/reference/dprimarycensored.md).
+  See [\#348](https://github.com/epinowcast/primarycensored/issues/348).
 
-### Performance
+### Documentation
 
-- [`dprimarycensored()`](https://primarycensored.epinowcast.org/dev/reference/dprimarycensored.md),
-  [`pprimarycensored()`](https://primarycensored.epinowcast.org/dev/reference/pprimarycensored.md),
-  [`qprimarycensored()`](https://primarycensored.epinowcast.org/dev/reference/qprimarycensored.md)
-  and
-  [`new_pcens()`](https://primarycensored.epinowcast.org/dev/reference/new_pcens.md)
-  look up distribution names once per call. Base R functions listed in
-  `pcd_distributions` or `pcd_primary_distributions` are identified by
-  comparing them with the registry functions, without deparsing their
-  bodies. This makes
-  [`new_pcens()`](https://primarycensored.epinowcast.org/dev/reference/new_pcens.md)
-  about 5 times faster and
-  [`dprimarycensored()`](https://primarycensored.epinowcast.org/dev/reference/dprimarycensored.md)
-  and
-  [`pprimarycensored()`](https://primarycensored.epinowcast.org/dev/reference/pprimarycensored.md)
-  about 2.5 times faster for a gamma delay with a uniform primary.
-  Results are unchanged. See
-  [\#347](https://github.com/epinowcast/primarycensored/issues/347).
-- [`fitdistdoublecens()`](https://primarycensored.epinowcast.org/dev/reference/fitdistdoublecens.md)
-  builds one `pcens` object per fit and updates its parameters with
-  [`update()`](https://rdrr.io/r/stats/update.html) for each likelihood
-  evaluation. It also groups observations by their censoring and
-  truncation settings once per fit, and evaluates the fitted CDF per
-  group rather than per observation. A gamma fit to 100 observations is
-  about 3.5 times faster, with the same estimates. See
-  [\#347](https://github.com/epinowcast/primarycensored/issues/347).
+- Documented the fields of a `pcens` object in
+  [`new_pcens()`](https://primarycensored.epinowcast.org/dev/reference/new_pcens.md).
 
 ### Bug fixes
 
@@ -119,9 +284,9 @@ and
   distribution with a uniform primary event, in R and Stan. In R,
   [`pcens_cdf()`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.md)
   gains methods for
-  [`flexsurv::pgengamma.orig()`](http://chjackson.github.io/flexsurv-dev/reference/GenGamma.orig.md)
+  [`flexsurv::pgengamma.orig()`](https://chjackson.github.io/flexsurv/reference/GenGamma.orig.html)
   (Stacy parameterisation, always analytical) and
-  [`flexsurv::pgengamma()`](http://chjackson.github.io/flexsurv-dev/reference/GenGamma.md)
+  [`flexsurv::pgengamma()`](https://chjackson.github.io/flexsurv/reference/GenGamma.html)
   (Prentice parameterisation, analytical for `Q > 0` and numeric
   otherwise).
   [`pprimarycensored()`](https://primarycensored.epinowcast.org/dev/reference/pprimarycensored.md)
@@ -135,7 +300,7 @@ and
   [`pcd_cmdstan_model()`](https://primarycensored.epinowcast.org/dev/reference/pcd_cmdstan_model.md).
   `flexsurv` has been added to `Suggests`.
 - Functions exported by other packages (for example
-  [`flexsurv::pgengamma.orig()`](http://chjackson.github.io/flexsurv-dev/reference/GenGamma.orig.md))
+  [`flexsurv::pgengamma.orig()`](https://chjackson.github.io/flexsurv/reference/GenGamma.orig.html))
   are now identified by name when passed as `pdist` or `dprimary`, so
   analytical solutions are used without needing
   [`add_name_attribute()`](https://primarycensored.epinowcast.org/dev/reference/add_name_attribute.md).

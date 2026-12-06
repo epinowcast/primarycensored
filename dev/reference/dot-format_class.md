@@ -56,3 +56,11 @@ those to establish a class hierarchy for potential analytical solutions.
 
 A character vector of class names: specific (delay + primary),
 delay-only, and base class.
+
+## Details
+
+Registry names and aliases are resolved to the function names used by
+the
+[`pcens_cdf()`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.md)
+methods, for example `"lognormal"` to `"plnorm"` and `"uniform"` to
+`"dunif"`. Other names are used as they are.

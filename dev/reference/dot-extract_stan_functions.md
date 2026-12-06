@@ -25,4 +25,5 @@ Extract function names or content from Stan code
 
 ## Value
 
-Character vector of function names or content
+Character vector of function names or content, with one element per
+definition, so overloaded names appear more than once.

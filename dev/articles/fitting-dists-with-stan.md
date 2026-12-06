@@ -256,13 +256,13 @@ naive_fit
 ```
 
     ##  variable       mean     median   sd  mad         q5        q95 rhat ess_bulk
-    ##     lp__  -381721.38 -381721.10 0.99 0.76 -381723.44 -381720.42 1.00     1817
-    ##     mu         -0.60      -0.60 0.01 0.01      -0.62      -0.58 1.00     1601
-    ##     sigma       5.10       5.10 0.01 0.01       5.08       5.11 1.00     3935
+    ##     lp__  -381721.35 -381721.04 0.97 0.72 -381723.36 -381720.41 1.00     1815
+    ##     mu         -0.60      -0.60 0.01 0.01      -0.62      -0.58 1.01     1246
+    ##     sigma       5.10       5.10 0.01 0.01       5.08       5.12 1.00     4173
     ##  ess_tail
-    ##      2101
-    ##      1882
-    ##      2752
+    ##      2319
+    ##      1597
+    ##      3218
 
 You may see a warning that `NAs introduced by coercion` this can be
 ignored as it is an artefact of this simple example model.
@@ -364,9 +364,9 @@ primarycensored_fit
 ```
 
     ##  variable     mean   median   sd  mad       q5      q95 rhat ess_bulk ess_tail
-    ##     lp__  -3422.77 -3422.47 1.01 0.74 -3424.70 -3421.80 1.00     1338     1847
-    ##     mu        1.55     1.54 0.05 0.05     1.47     1.63 1.00     1239     1369
-    ##     sigma     0.78     0.78 0.03 0.03     0.73     0.84 1.00     1232     1365
+    ##     lp__  -3422.73 -3422.45 0.95 0.71 -3424.62 -3421.80 1.00     1261     1702
+    ##     mu        1.55     1.54 0.05 0.04     1.48     1.63 1.00     1064     1425
+    ##     sigma     0.78     0.78 0.03 0.03     0.73     0.83 1.00     1068     1313
 
 We see that the model has converged and the diagnostics look good. We
 also see that the posterior means are very near the true parameters and
@@ -422,19 +422,19 @@ pcd_fit
     ## Warning: NAs introduced by coercion
 
     ##        variable     mean   median   sd  mad       q5      q95 rhat ess_bulk
-    ##  lp__           -3422.70 -3422.42 0.94 0.71 -3424.62 -3421.79 1.00     1300
-    ##  params[1]          1.55     1.54 0.04 0.04     1.48     1.62 1.00     1403
-    ##  params[2]          0.78     0.78 0.03 0.03     0.73     0.83 1.00     1420
+    ##  lp__           -3422.75 -3422.45 1.01 0.74 -3424.72 -3421.80 1.00     1545
+    ##  params[1]          1.55     1.54 0.05 0.04     1.48     1.63 1.00     1215
+    ##  params[2]          0.78     0.78 0.03 0.03     0.73     0.83 1.00     1192
     ##  np_pmf[1]          1.00     1.00 0.00 0.00     1.00     1.00   NA       NA
-    ##  lpmf_params[1]     1.55     1.54 0.04 0.04     1.48     1.62 1.00     1403
-    ##  lpmf_params[2]     0.78     0.78 0.03 0.03     0.73     0.83 1.00     1420
+    ##  lpmf_params[1]     1.55     1.54 0.05 0.04     1.48     1.63 1.00     1215
+    ##  lpmf_params[2]     0.78     0.78 0.03 0.03     0.73     0.83 1.00     1192
     ##  ess_tail
-    ##      2160
-    ##      1450
-    ##      1556
+    ##      1801
+    ##      1227
+    ##      1394
     ##        NA
-    ##      1450
-    ##      1556
+    ##      1227
+    ##      1394
 
 In this model we have a generic `params` vector that contains the
 parameters for the delay distribution. In this case these are `mu` and
