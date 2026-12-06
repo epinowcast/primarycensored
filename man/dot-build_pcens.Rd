@@ -4,7 +4,17 @@
 \alias{.build_pcens}
 \title{Resolve, validate and build the pcens object for one call}
 \usage{
-.build_pcens(pdist, dprimary, primary_args, pprimary, args, pwindow, D, check)
+.build_pcens(
+  pdist,
+  dprimary,
+  primary_args,
+  pprimary,
+  args,
+  pwindow,
+  D,
+  check,
+  n
+)
 }
 \arguments{
 \item{pdist}{Distribution function (CDF). The package can identify base R
@@ -51,6 +61,8 @@ skip both when they have already been validated. \code{\link[=check_pdist]{check
 \code{pdist} at four points drawn with \code{\link[stats:Uniform]{stats::runif()}}, so skipping it avoids
 that cost and leaves the random number stream untouched. Must be given by
 its full name, as it follows \code{...}.}
+
+\item{n}{Number of rows, used to find parameters given per row.}
 }
 \value{
 A \code{pcens} object. See \code{\link[=new_pcens]{new_pcens()}}.
