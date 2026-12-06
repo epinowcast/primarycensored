@@ -1097,11 +1097,14 @@ real primarycensored_exptilt_lcdf_shared(data real d, int dist_id,
       primarycensored_tilt_moments(d, dist_id, params), rho, pwindow
     );
   }
-  real log_cdf = primarycensored_exptilt_lcdf_from_terms(
-    primarycensored_exptilt_terms(d, dist_id, rho, params, context),
-    primarycensored_exptilt_terms(q, dist_id, rho, params, context),
-    d, rho, pwindow
-  );
+  real log_cdf = not_a_number();
+  if (check_for_tilt_transform_at(dist_id, -rho, params, d, pwindow)) {
+    log_cdf = primarycensored_exptilt_lcdf_from_terms(
+      primarycensored_exptilt_terms(d, dist_id, rho, params, context),
+      primarycensored_exptilt_terms(q, dist_id, rho, params, context),
+      d, rho, pwindow
+    );
+  }
   if (is_nan(log_cdf)) {
     return log(
       primarycensored_numeric_cdf(d | dist_id, params, pwindow, 2, {rho})
@@ -1116,9 +1119,9 @@ real primarycensored_exptilt_lcdf_shared(data real d, int dist_id,
   * @ingroup exponential_tilt_solutions
   *
   * Chooses the direct form or the small tilt forms. A zero width window
-  * gives the delay log CDF. Where the direct form is `nan` it uses the ODE
-  * path of primarycensored_numeric_cdf(). Only for check_for_exptilt() is 1
-  * and check_for_tilt_transform() is 1 for -rho.
+  * gives the delay log CDF. Where check_for_tilt_transform_at() is 0 for -rho
+  * or the direct form is `nan` it uses the ODE path of
+  * primarycensored_numeric_cdf(). Only for check_for_exptilt() is 1.
   *
   * @param d Delay
   * @param dist_id Distribution identifier: 1 (Lognormal), 2 (Gamma),
@@ -1185,7 +1188,8 @@ vector primarycensored_exptilt_lcdf_pair(data real d, data real d_upper,
   * delay, so they cover a first run of delays, each computed with
   * primarycensored_exptilt_lcdf(). The direct form covers the rest, with the
   * terms at each endpoint computed once and shared by the delays t and
-  * t + pwindow. Where the direct form uses the ODE, its values are shifted by
+  * t + pwindow, up to the last delay where check_for_tilt_transform_at() is
+  * 1. Where the direct form uses the ODE, its values are shifted by
   * their difference from the analytical value at the delay before, so that
   * the PMF across the switch is a difference of ODE values.
   *
@@ -1211,9 +1215,15 @@ vector primarycensored_exptilt_lcdf_vectorized(data int start, data int n,
   }
   if (d0 > n) return log_cdfs;
   vector[4] context = log_tilt_transform_context(dist_id, -rho, params);
+  // The direct form applies up to n_ok, see check_for_tilt_transform_at()
+  int n_ok = n;
+  while (n_ok >= d0
+         && !check_for_tilt_transform_at(dist_id, -rho, params, n_ok, pw)) {
+    n_ok -= 1;
+  }
   // terms[t - d0 + pw + 1] holds the terms at endpoint t
-  array[n - d0 + pw + 1] vector[5] terms;
-  for (t in (d0 - pw):n) {
+  array[n_ok - d0 + pw + 1] vector[5] terms;
+  for (t in (d0 - pw):n_ok) {
     terms[t - d0 + pw + 1] = primarycensored_exptilt_terms(
       t, dist_id, rho, params, context
     );
@@ -1222,9 +1232,12 @@ vector primarycensored_exptilt_lcdf_vectorized(data int start, data int n,
   real shift = 0;
   int is_ode = d0 == start;
   for (d in d0:n) {
-    log_cdfs[d] = primarycensored_exptilt_lcdf_from_terms(
-      terms[d - d0 + pw + 1], terms[d - d0 + 1], d, rho, pw
-    );
+    log_cdfs[d] = not_a_number();
+    if (d <= n_ok) {
+      log_cdfs[d] = primarycensored_exptilt_lcdf_from_terms(
+        terms[d - d0 + pw + 1], terms[d - d0 + 1], d, rho, pw
+      );
+    }
     if (is_nan(log_cdfs[d])) {
       if (!is_ode) {
         shift = exp(log_cdfs[d - 1]) - primarycensored_numeric_cdf(
