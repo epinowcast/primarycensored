@@ -23,6 +23,10 @@
   They need a finite mean and otherwise use the numerical path.
   See #377.
 
+## Documentation
+
+- A new vignette, `vignette("analytical-gradients")`, explains with schematics how the C++ versions compute the gradients of the analytical solutions, how they are tested, how much faster they are, and how to use them in your own Stan code.
+
 ## Bug fixes
 
 - `pcd_as_stan_data()` now gives the discrete hazard models the same default prior on `log_sigma` as `fitdistdoublecens()`, normal with mean `log(0.5)`, in place of mean 0.
