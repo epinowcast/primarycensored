@@ -10,7 +10,8 @@
 ## New features
 
 - `pcd_stan_compile_args()` gives the arguments rstan or cmdstanr need to compile Stan code that uses the C++ functions, for packages that build their own models, for example with brms.
-  See #451.
+  It works whether the code keeps the Stan bodies of these functions or declares them without a body.
+  See #451 and #454.
 - `dprimarycensored()` and `pprimarycensored()` accept vectors for `pwindow`, `L` and `D`, as `dprimarycensored()` already did for `swindow`.
   Each must have length 1 or the length of `x` or `q`.
   The CDF is evaluated once per unique point for each `pwindow`, so data with mixed settings need only one call.
@@ -31,7 +32,6 @@
 
 ## Bug fixes
 
-- The C++ header compiles with rstan when the Stan code keeps the bodies of `primarycensored_uniform_lcdf()` and `primarycensored_uniform_lcdf_vectorized()`. Overloads for `var` parameters stop rstan finding the header's versions and the Stan bodies ambiguous, so `pcd_stan_compile_args()` now gives rstan the header for such code too. See #452.
 - `pcd_as_stan_data()` now gives the discrete hazard models the same default prior on `log_sigma` as `fitdistdoublecens()`, normal with mean `log(0.5)`, in place of mean 0.
 - `dprimarycensored()` and `pprimarycensored()` again take delay and primary distribution parameters given per row, with one value for each element of `x` or `q`. Since the vector settings were added they reused the first value for every row (#439).
 - A bug was fixed where Stan gradients for a Weibull delay with a uniform primary event were wrong far in the upper tail.

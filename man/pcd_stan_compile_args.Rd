@@ -32,15 +32,9 @@ that build their own models, for example with brms.
 \details{
 The header works whether the code declares these functions without a body
 (\code{pcd_load_stan_functions(cpp = TRUE)}) or keeps the Stan bodies
-(\code{cpp = FALSE}). With the bodies the header's versions are used for
-parameters, and \code{brms::expose_functions()}, cmdstanr's model methods and
-recompiling without the header still work.
-
-cmdstanr takes the header as \code{user_header}. rstan places its \code{includes}
-inside the model's namespace, where the header cannot go, so the header is
-included through \code{PKG_CXXFLAGS} instead. Set \code{env} again when an rstan model
-is recompiled, for example by \code{update(fit, recompile = TRUE)} in brms;
-without it, code with the Stan bodies compiles without the header.
+(\code{cpp = FALSE}). cmdstanr takes it as \code{user_header}. rstan places its
+\code{includes} inside the model's namespace, where the header cannot go, so it
+is included through \code{PKG_CXXFLAGS} instead.
 }
 \examples{
 pcd_stan_compile_args(backend = "cmdstanr")

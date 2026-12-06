@@ -378,7 +378,7 @@ test_that("pcd_stan_compile_args follows how the code uses the C++ functions", {
   expect_identical(pcd_stan_compile_args(vectorised, "rstan"), rstan)
 })
 
-test_that("pcd_stan_compile_args compiles Stan bodies with the header on cmdstanr", { # nolint: line_length_linter.
+test_that("cmdstanr compiles Stan bodies with the header", {
   skip_on_cran()
   skip_if_not_installed("cmdstanr")
   skip_if(is.null(cmdstanr::cmdstan_version(error_on_NA = FALSE)))
@@ -402,14 +402,14 @@ model {
   expect_true(file.exists(model$exe_file()))
 })
 
-test_that("pcd_stan_compile_args compiles Stan bodies with the header on rstan", { # nolint: line_length_linter.
+test_that("rstan compiles Stan bodies with the header", {
   skip_on_cran()
   # rstan is not a dependency, so it is only used where it is installed
   skip_if_not(nzchar(system.file(package = "rstan")))
   stan_model <- getExportedValue("rstan", "stan_model")
   functions <- pcd_load_stan_functions(
-    "primarycensored_lpmf", dependencies = TRUE, wrap_in_block = TRUE,
-    cpp = FALSE
+    c("primarycensored_lpmf", "primarycensored_uniform_lcdf_vectorized"),
+    dependencies = TRUE, wrap_in_block = TRUE, cpp = FALSE
   )
   code <- paste0(functions, "
 parameters {
@@ -417,6 +417,9 @@ parameters {
 }
 model {
   target += primarycensored_lpmf(2 | 1, {mu, 0.5}, 1, 3, 0, 10, 1, {0.0});
+  target += sum(
+    primarycensored_uniform_lcdf_vectorized(1, 3, 1, {mu, 0.5}, 1)
+  );
 }")
   args <- pcd_stan_compile_args(code, "rstan")
   withr::local_envvar(args$env)
