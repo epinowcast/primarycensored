@@ -25,6 +25,7 @@
 
 ## Bug fixes
 
+- `dprimarycensored()` and `pprimarycensored()` again take delay and primary distribution parameters given per row, with one value for each element of `x` or `q`. Since the vector settings were added they reused the first value for every row (#439).
 - A bug was fixed where Stan gradients for a Weibull delay with a uniform primary event were wrong far in the upper tail.
   Reverse-mode `gamma_p()` in Stan drops its gradients there, so `log_weibull_g()` now uses `gamma_lcdf()`, which gives the same values.
   See #364.

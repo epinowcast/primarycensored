@@ -111,11 +111,13 @@ new_pcens <- function(
 #'
 #' @param args Named list of delay distribution parameters.
 #'
+#' @param n Number of rows, used to find parameters given per row.
+#'
 #' @return A `pcens` object. See [new_pcens()].
 #'
 #' @keywords internal
 .build_pcens <- function(pdist, dprimary, primary_args, pprimary, args,
-                         pwindow, D, check) {
+                         pwindow, D, check, n) {
   pdist <- .resolve_pdist(pdist, type = "p")
   dprim_name <- .dist_name(dprimary)
   # Resolve `pprimary` before the checks so name-mismatch errors surface
@@ -123,17 +125,19 @@ new_pcens <- function(
   # less specific message.
   pprimary <- .resolve_pprimary(dprimary, pprimary, dprim_name)
 
-  if (isTRUE(check)) {
-    do.call(check_pdist, c(list(pdist, D = max(D)), args))
-    for (pw in unique(pwindow)) {
-      check_dprimary(dprimary, pw, primary_args)
-    }
-  }
-
-  .new_pcens(
+  obj <- .new_pcens(
     pdist, dprimary, primary_args, pprimary, args,
     dprim_name = dprim_name
   )
+  if (isTRUE(check)) {
+    # Parameters given per row are checked at their values in the first row
+    first <- .row_object(obj, .row_args(obj, n), 1L)
+    do.call(check_pdist, c(list(pdist, D = max(D)), first$args))
+    for (pw in unique(pwindow)) {
+      check_dprimary(dprimary, pw, first$primary_args)
+    }
+  }
+  obj
 }
 
 #' Update the parameters of a pcens object

@@ -526,7 +526,7 @@ fitdistdoublecens <- function(
   }
   state$obj <- .build_pcens(
     pdist, dprimary, primary_args, pprimary, args,
-    pwindow = NULL, D = NULL, check = FALSE
+    pwindow = NULL, D = NULL, check = FALSE, n = 1L
   )
   state
 }
