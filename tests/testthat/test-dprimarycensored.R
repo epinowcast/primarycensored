@@ -485,3 +485,24 @@ test_that("dprimarycensored reports the row of invalid vector settings", {
     fixed = TRUE
   )
 })
+
+test_that("dprimarycensored with per-row parameters matches per-row calls", {
+  set.seed(439)
+  n <- 80
+  x <- sample(0:9, n, replace = TRUE)
+  swindow <- sample(c(0, 1), n, replace = TRUE)
+  D <- sample(c(Inf, 12), n, replace = TRUE)
+  shape <- sample(c(1.5, 3), n, replace = TRUE)
+  r <- sample(c(-0.2, 0.3), n, replace = TRUE)
+  pmf <- function(x, swindow, D, shape, r) {
+    dprimarycensored(
+      x, pgamma, pwindow = 1, swindow = swindow, D = D,
+      dprimary = dexpgrowth, primary_args = list(r = r),
+      shape = shape, rate = 1
+    )
+  }
+  reference <- vapply(seq_len(n), function(i) {
+    pmf(x[i], swindow[i], D[i], shape[i], r[i])
+  }, numeric(1))
+  expect_equal(pmf(x, swindow, D, shape, r), reference, tolerance = 1e-10)
+})

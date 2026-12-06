@@ -314,3 +314,35 @@ test_that("pprimarycensored settings have length 1 or length(q)", {
   )
   expect_error(cdf(2, D = c(10, Inf)), "D must have length 1 or length")
 })
+
+test_that("pprimarycensored with per-row parameters matches per-row calls", {
+  set.seed(439)
+  n <- 80
+  q <- sample(0:20, n, replace = TRUE) / 2
+  pwindow <- sample(c(1, 2), n, replace = TRUE)
+  D <- sample(c(Inf, 12), n, replace = TRUE)
+  meanlog <- sample(c(1, 1.5, 2), n, replace = TRUE)
+  r <- sample(c(-0.2, 0.3), n, replace = TRUE)
+  cdf <- function(q, pwindow, D, meanlog, r) {
+    pprimarycensored(
+      q, plnorm, pwindow = pwindow, D = D, dprimary = dexpgrowth,
+      primary_args = list(r = r), meanlog = meanlog, sdlog = 0.5
+    )
+  }
+  reference <- vapply(seq_len(n), function(i) {
+    cdf(q[i], pwindow[i], D[i], meanlog[i], r[i])
+  }, numeric(1))
+  expect_equal(cdf(q, pwindow, D, meanlog, r), reference, tolerance = 1e-10)
+  expect_equal(cdf(q, 1, Inf, meanlog, 0.3), vapply(seq_len(n), function(i) {
+    cdf(q[i], 1, Inf, meanlog[i], 0.3)
+  }, numeric(1)), tolerance = 1e-10)
+  expect_identical(
+    pprimarycensored(
+      c(5, 5, 5), plnorm, pwindow = c(1, 1, 1), meanlog = c(1, 1.5, 2),
+      sdlog = 0.5
+    ),
+    pprimarycensored(
+      c(5, 5, 5), plnorm, pwindow = 1, meanlog = c(1, 1.5, 2), sdlog = 0.5
+    )
+  )
+})

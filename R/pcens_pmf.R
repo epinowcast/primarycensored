@@ -125,9 +125,13 @@ pcens_pmf.default <- function(
   result <- cdf[[2]] - cdf[[1]]
   if (any(exact)) {
     pwindow <- rep_len(pwindow, n)
-    for (rows in .row_groups(pwindow[exact])) {
+    args <- .row_args(object, n)
+    keys <- lapply(unname(unlist(args, recursive = FALSE)), `[`, exact)
+    for (rows in do.call(.row_groups, c(list(pwindow[exact]), keys))) {
       rows <- which(exact)[rows]
-      result[rows] <- .pcens_density(object, x[rows], pwindow[rows[1]])
+      result[rows] <- .pcens_density(
+        .row_object(object, args, rows[1]), x[rows], pwindow[rows[1]]
+      )
     }
   }
 
@@ -148,7 +152,8 @@ pcens_pmf.default <- function(
 #' Primary event censored CDF at pooled points
 #'
 #' Evaluates [pcens_cdf()] once at the unique finite points of each set of
-#' rows sharing a `pwindow`, as the CDF depends on no other setting.
+#' rows sharing a `pwindow` and the values of any distribution parameters
+#' given per row, as the CDF depends on no other setting.
 #'
 #' @param object A `pcens` object.
 #'
@@ -164,18 +169,21 @@ pcens_pmf.default <- function(
 #' @keywords internal
 .pcens_cdf_pooled <- function(object, points, pwindow,
                               use_numeric = FALSE) {
-  if (length(pwindow) > 1L) {
-    n <- max(lengths(c(points, list(pwindow))))
+  n <- max(lengths(c(points, list(pwindow))))
+  args <- .row_args(object, n)
+  keys <- unname(unlist(args, recursive = FALSE))
+  if (length(pwindow) > 1L || length(keys) > 0L) {
     pwindow <- rep_len(pwindow, n)
     # Single points, such as L and D, are kept as they are in every batch
     vary <- lengths(points) > 1L
     points[vary] <- lapply(points[vary], rep_len, n)
     cdf <- rep(list(numeric(n)), length(points))
-    for (rows in .row_groups(pwindow)) {
+    for (rows in do.call(.row_groups, c(list(pwindow), keys))) {
       batch <- points
       batch[vary] <- lapply(points[vary], `[`, rows)
       batch <- .pcens_cdf_pooled(
-        object, batch, pwindow[[rows[[1L]]]], use_numeric
+        .row_object(object, args, rows[[1L]]), batch,
+        pwindow[[rows[[1L]]]], use_numeric
       )
       for (k in seq_along(cdf)) {
         cdf[[k]][rows] <- batch[[k]]
@@ -205,6 +213,65 @@ pcens_pmf.default <- function(
     done <- done + len
   }
   points
+}
+
+#' Distribution parameters given per row
+#'
+#' A parameter is given per row when its length is the number of rows, `n`,
+#' and above 1.
+#' Other lengths are passed to the distribution functions as they are, as
+#' are all parameters of a function with a `vector_param` attribute, such
+#' as [pdiscretestep()], which takes whole vectors.
+#'
+#' @param object A `pcens` object.
+#'
+#' @param n Number of rows.
+#'
+#' @return A list of the delay (`args`) and primary (`primary_args`)
+#'   parameters of `object` given per row, each named, with unnamed
+#'   parameters named by their position in the form `args[[2]]`.
+#'
+#' @keywords internal
+.row_args <- function(object, n) {
+  sets <- list(args = object$pdist, primary_args = object$dprimary)
+  lapply(stats::setNames(nm = names(sets)), function(set) {
+    x <- object[[set]]
+    if (n <= 1L || length(x) == 0L ||
+          !is.null(attr(sets[[set]], "vector_param"))) {
+      return(list())
+    }
+    nms <- names(x)
+    if (is.null(nms)) nms <- character(length(x))
+    unnamed <- !nzchar(nms)
+    nms[unnamed] <- paste0(set, "[[", which(unnamed), "]]")
+    names(x) <- nms
+    x[lengths(x) == n]
+  })
+}
+
+#' A pcens object with the parameters of one row
+#'
+#' @param object A `pcens` object.
+#'
+#' @param args Per row parameters from [.row_args()].
+#'
+#' @param row Row whose parameter values are used.
+#'
+#' @return `object` with each per row parameter set to its value at `row`.
+#'
+#' @keywords internal
+.row_object <- function(object, args, row) {
+  for (set in names(args)) {
+    for (nm in names(args[[set]])) {
+      value <- args[[set]][[nm]][row]
+      if (startsWith(nm, paste0(set, "[["))) {
+        nm <- as.integer(gsub("\\D", "", nm))
+      }
+      object[[set]][[nm]] <- value
+    }
+  }
+  object$dprimary_args <- object$primary_args
+  object
 }
 
 #' Group rows that share values

@@ -24,6 +24,7 @@ at \code{Inf}.
 }
 \description{
 Evaluates \code{\link[=pcens_cdf]{pcens_cdf()}} once at the unique finite points of each set of
-rows sharing a \code{pwindow}, as the CDF depends on no other setting.
+rows sharing a \code{pwindow} and the values of any distribution parameters
+given per row, as the CDF depends on no other setting.
 }
 \keyword{internal}
