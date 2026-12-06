@@ -132,7 +132,7 @@ scalar_delays <- c(0, 0.5, 1, 1.5, 2.5, 4, 7, 10.25, 15.3, 25, 40, 64.5)
 # tolerance of 1e-8.
 far_upper_L <- function(dist_id, params, setting) {
   at <- setting[2] - setting[4]
-  if (!is.finite(at) || at <= 0) {
+  if (!dist_id %in% 1:3 || !is.finite(at) || at <= 0) {
     return(FALSE)
   }
   surv <- switch(dist_id,
@@ -305,11 +305,16 @@ test_that("C++ gradients match finite differences", {
   skip_if_no_log_prob()
   set.seed(2)
   h <- 1e-5
-  for (probe in probes) {
+  for (probe_name in names(probes)) {
+    probe <- probes[[probe_name]]
     models <- probe$models()
     for (case in cpp_cases) {
       settings <- probe$settings[[case$primary]]
-      if (is.null(settings)) next
+      # The tilt is checked through the vectorised log CDF
+      if (is.null(settings) ||
+        (case$primary == "tilt" && probe_name != "vectorized")) {
+        next
+      }
       params <- case$params[[1]]
       primary_params <- cpp_primaries[[case$primary]]$params[[1]]
       data <- probe_data(
