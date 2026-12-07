@@ -77,9 +77,10 @@ The last object built is kept. A call with the same \code{pdist},
 \code{dprimary}, \code{pprimary} and \code{primary_args} reuses it with the new \code{args},
 as \link[=update.pcens]{update()} does, rather than looking up the names and
 class again. Repeated calls that change only the delay parameters, as in
-\code{\link[=fitdistdoublecens]{fitdistdoublecens()}}, then build the object once. Functions are
-compared as objects with \code{\link[=identical]{identical()}}, so a different function with the
-same name is rebuilt. Only the last object is kept, and reuse never
-changes results.
+\code{\link[=fitdistdoublecens]{fitdistdoublecens()}}, then build the object once. \code{pdist} is resolved
+to its function first, and functions are compared as objects with
+\code{\link[=identical]{identical()}}, so a different function with the same name is rebuilt.
+Primary distributions given by name are not reused. Only the last object
+is kept, and reuse never changes results.
 }
 \keyword{internal}

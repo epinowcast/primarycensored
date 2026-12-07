@@ -88,3 +88,26 @@ test_that("a distribution with the same name but a new body is rebuilt", {
   )
   expect_false(isTRUE(all.equal(exp_cdf, gamma_cdf)))
 })
+
+test_that("a pdist given by name is resolved before reuse", {
+  .pcens_last$key <- NULL
+  # "mydelay" resolves to pmydelay on the search path
+  assign(
+    "pmydelay", function(q, rate) stats::pexp(q, rate),
+    envir = globalenv()
+  )
+  withr::defer(rm("pmydelay", envir = globalenv()))
+  exp_cdf <- pprimarycensored(c(1, 3), "mydelay", rate = 0.5)
+  assign(
+    "pmydelay", function(q, rate) stats::pgamma(q, 2, rate),
+    envir = globalenv()
+  )
+  gamma_cdf <- pprimarycensored(c(1, 3), "mydelay", rate = 0.5)
+  # The user function takes the numerical path, so match to its tolerance
+  expect_equal(
+    gamma_cdf,
+    pprimarycensored(c(1, 3), stats::pgamma, shape = 2, rate = 0.5),
+    tolerance = 1e-8
+  )
+  expect_false(isTRUE(all.equal(exp_cdf, gamma_cdf)))
+})

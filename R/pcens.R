@@ -113,10 +113,11 @@ new_pcens <- function(
 #' `dprimary`, `pprimary` and `primary_args` reuses it with the new `args`,
 #' as [update()][update.pcens()] does, rather than looking up the names and
 #' class again. Repeated calls that change only the delay parameters, as in
-#' [fitdistdoublecens()], then build the object once. Functions are
-#' compared as objects with [identical()], so a different function with the
-#' same name is rebuilt. Only the last object is kept, and reuse never
-#' changes results.
+#' [fitdistdoublecens()], then build the object once. `pdist` is resolved
+#' to its function first, and functions are compared as objects with
+#' [identical()], so a different function with the same name is rebuilt.
+#' Primary distributions given by name are not reused. Only the last object
+#' is kept, and reuse never changes results.
 #'
 #' @inheritParams pprimarycensored
 #'
@@ -131,12 +132,17 @@ new_pcens <- function(
 #' @keywords internal
 .build_pcens <- function(pdist, dprimary, primary_args, pprimary, args,
                          pwindow, D, check, n) {
+  # A name can resolve to a user's function on the search path, so the key
+  # holds the resolved function. Primary distributions given by name are not
+  # reused.
+  pdist <- .resolve_pdist(pdist, type = "p")
   key <- list(pdist, dprimary, pprimary, primary_args)
-  if (identical(.pcens_last$key, key)) {
+  reusable <- is.function(dprimary) &&
+    (is.null(pprimary) || is.function(pprimary))
+  if (reusable && identical(.pcens_last$key, key)) {
     obj <- .pcens_last$obj
     obj$args <- args
   } else {
-    pdist <- .resolve_pdist(pdist, type = "p")
     dprim_name <- .dist_name(dprimary)
     # Resolve `pprimary` before the checks so name-mismatch errors surface
     # before the delay/primary checks, which may otherwise fail first with
@@ -146,8 +152,10 @@ new_pcens <- function(
       pdist, dprimary, primary_args, pprimary, args,
       dprim_name = dprim_name
     )
-    .pcens_last$key <- key
-    .pcens_last$obj <- obj
+    if (reusable) {
+      .pcens_last$key <- key
+      .pcens_last$obj <- obj
+    }
   }
   if (isTRUE(check)) {
     # Parameters given per row are checked at their values in the first row
