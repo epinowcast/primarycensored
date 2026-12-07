@@ -1,8 +1,8 @@
 skip_on_cran()
 
 # Stan solutions for a truncated Gumbel primary (primary_id 4 with
-# primary_params = [mu, beta]). Normal delays have the series, and the other
-# delays use the numerical path.
+# primary_params = [mu, beta]). Normal, exponential and gamma delays have the
+# series, and the other delays use the numerical path.
 
 gumbel_stan_cases <- list(
   list(
@@ -23,7 +23,7 @@ gumbel_stan_cases <- list(
   )
 )
 
-gumbel_series_cases <- gumbel_stan_cases[3:4]
+gumbel_series_cases <- gumbel_stan_cases
 
 gumbel_case_lower <- function(case) {
   if (case$dist_id == 18L) -Inf else 0
@@ -98,12 +98,15 @@ test_that("gumbel_n_terms matches the R number of terms", {
 })
 
 test_that("the Gumbel series is checked for the delay and parameters", {
-  expect_identical(check_for_gumbel(18L, 4L), 1L)
-  for (primary_id in 1:3) {
-    expect_identical(check_for_gumbel(18L, primary_id), 0L)
+  for (dist_id in c(2L, 4L, 18L)) {
+    expect_identical(check_for_gumbel(dist_id, 4L), 1L)
+    for (primary_id in 1:3) {
+      expect_identical(check_for_gumbel(dist_id, primary_id), 0L)
+    }
   }
-  # Only the normal delay has a series
-  for (dist_id in c(1L, 2L, 3L, 4L, 5L, 12L, 26L)) {
+  # The lognormal, Weibull and generalised gamma series are slower than the
+  # numerical path
+  for (dist_id in c(1L, 3L, 5L, 12L, 26L)) {
     expect_identical(check_for_gumbel(dist_id, 4L), 0L)
     expect_identical(check_for_analytical(dist_id, 4L), 0L)
   }
@@ -123,14 +126,23 @@ test_that("the Gumbel series is checked for the delay and parameters", {
       case[[4]], info = toString(unlist(case))
     )
   }
-  expect_identical(check_for_gumbel_params(4L, 80, 0, 1), 0L)
+  # The exponential and gamma series need every tilt below the rate
+  n_terms <- gumbel_n_terms(0)
+  expect_identical(check_for_gumbel_params(4L, 80, 0, 1), 1L)
+  expect_identical(check_for_gumbel_params(4L, n_terms, 0, 1), 0L)
+  expect_identical(check_for_gumbel_params(2L, c(3, 80), 0, 1), 1L)
+  expect_identical(check_for_gumbel_params(2L, c(3, n_terms), 0, 1), 0L)
+  expect_identical(check_for_gumbel_params(2L, c(3, 80), 0, 0.1), 0L)
   expect_identical(
     check_for_analytical_params(18L, c(3, 2), 4L, c(0, 1), 1), 1L
   )
   expect_identical(
     check_for_analytical_params(18L, c(3, 2), 4L, c(0.5, 0.1), 1), 0L
   )
-  expect_identical(check_for_analytical_params(4L, 80, 4L, c(0, 1), 1), 0L)
+  expect_identical(check_for_analytical_params(4L, 80, 4L, c(0, 1), 1), 1L)
+  expect_identical(
+    check_for_analytical_params(3L, c(1.5, 3), 4L, c(0, 1), 1), 0L
+  )
 })
 
 test_that("Stan gumbel terms match the R transforms", {
@@ -143,12 +155,13 @@ test_that("Stan gumbel terms match the R transforms", {
       ))
       info <- gumbel_case_label(case, t = t)
       expect_equal(
-        terms[c(TRUE, FALSE)], .pcens_tilt_transform(obj, t, 0:n_terms, FALSE),
+        terms[c(TRUE, FALSE)],
+        .pcens_tilt_transform(obj, rep(t, n_terms + 1), 0:n_terms, FALSE),
         tolerance = 1e-10, info = info
       )
       expect_equal(
         terms[c(FALSE, TRUE)],
-        .pcens_tilt_transform(obj, t, 0:n_terms, upper = TRUE),
+        .pcens_tilt_transform(obj, rep(t, n_terms + 1), 0:n_terms, TRUE),
         tolerance = 1e-10, info = info
       )
     }
@@ -604,7 +617,10 @@ test_that("the vectorised Gumbel solution needs an integer pwindow", {
   expect_identical(check_for_analytical_vectorized(18L, 4L, 1.5), 0L)
   expect_identical(check_for_analytical_vectorized(18L, 4L, 0.5), 0L)
   expect_identical(check_for_analytical_vectorized(18L, 3L, 1), 0L)
-  for (dist_id in c(1L, 2L, 3L, 4L, 26L)) {
+  for (dist_id in c(2L, 4L)) {
+    expect_identical(check_for_analytical_vectorized(dist_id, 4L, 1), 1L)
+  }
+  for (dist_id in c(1L, 3L, 26L)) {
     expect_identical(check_for_analytical_vectorized(dist_id, 4L, 1), 0L)
   }
 })
@@ -848,10 +864,41 @@ test_that("Gumbel log CDFs have gradients matching finite differences", {
   # The vectorised log PMF, for normal delays only, as the PMF of a short
   # exponential delay is a difference of CDFs that are 1 in double precision
   expect_gumbel_gradients(
-    model, gumbel_series_cases,
+    model, gumbel_stan_cases[3:4],
     gumbel_points(c(12, 8, 10), c(3, 2, 1), c(-0.5, 0, 1), c(0.5, 1, 1)),
     vectorised = TRUE, scale = 5
   )
+})
+
+test_that("exponential and gamma Gumbel series gradients match finite
+  differences", {
+  model <- gumbel_gradient_model()
+  # Rates above the largest tilt N / beta (about 7 for beta = 3), so the
+  # series applies, and PMFs well inside (0, 1) up to the largest delay
+  cases <- list(
+    list(dist_id = 4L, params = 8, max_d = 2),
+    list(dist_id = 2L, params = c(20, 8), max_d = 5)
+  )
+  for (case in cases) {
+    for (mu in c(-0.5, 0, 0.5)) {
+      expect_identical(
+        check_for_gumbel_params(case$dist_id, case$params, mu, 3), 1L,
+        info = toString(c(case$dist_id, mu))
+      )
+    }
+    lcdf_points <- gumbel_points(
+      d = c(0.5, 1, 2.5, 3), pwindow = c(1, 2, 1, 2),
+      mu = c(-0.5, 0, 0.5, 0), beta = 3
+    )
+    expect_gumbel_gradients(model, list(case), lcdf_points)
+    pmf_points <- gumbel_points(
+      d = case$max_d, pwindow = c(1, 2, 1), mu = c(-0.5, 0, 0.5), beta = 3
+    )
+    expect_gumbel_gradients(
+      model, list(case), pmf_points,
+      vectorised = TRUE, scale = 5
+    )
+  }
 })
 
 test_that("Gumbel log CDF gradients match finite differences across the

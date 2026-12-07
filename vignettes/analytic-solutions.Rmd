@@ -316,8 +316,8 @@ The R method for a pair is `pcens_cdf.pcens_p<delay>_d<primary>`, for example `p
 
 | Delay | Uniform | Exponential tilt | Truncated logistic | Truncated Gumbel |
 |:---|:---|:---|:---|:---|
-| Exponential | analytic | analytic if $\lambda > -\rho$ | analytic if $m \geq w_P$ or $\lambda$ exceeds the largest tilt | numerical method |
-| Gamma | analytic | analytic if $\lambda > -\rho$ | analytic if $m \geq w_P$ or $\lambda$ exceeds the largest tilt | numerical method |
+| Exponential | analytic | analytic if $\lambda > -\rho$ | analytic if $m \geq w_P$ or $\lambda$ exceeds the largest tilt | analytic if $\lambda$ exceeds the largest tilt |
+| Gamma | analytic | analytic if $\lambda > -\rho$ | analytic if $m \geq w_P$ or $\lambda$ exceeds the largest tilt | analytic if $\lambda$ exceeds the largest tilt |
 | Normal | analytic | analytic | analytic | analytic |
 | Weibull | analytic | semi-analytic | numerical method | numerical method |
 | Generalised gamma | analytic | semi-analytic | numerical method | numerical method |
@@ -330,8 +330,10 @@ The R method for a pair is `pcens_cdf.pcens_p<delay>_d<primary>`, for example `p
 The logistic window needs the tilts $n / s$ and $-n / s$ up to the number of series terms.
 For $m \geq w_P$ it needs no positive tilt.
 The Gumbel window needs the tilts $n / \beta$ for $n = 0, \ldots, N$, with $N$ at least 2.
-The normal delay has a transform at every tilt, and is the only delay the package pairs with the Gumbel window.
-The Weibull, generalised gamma and lognormal delays have transforms, but no method pairs them with the logistic or Gumbel windows.
+The normal delay has a transform at every tilt.
+The exponential and gamma delays have one where the rate $\lambda$ exceeds $N / \beta$.
+The Weibull, generalised gamma and lognormal delays have transforms at these tilts, but their Gumbel series is slower than the numerical method in R and in Stan, so the package uses the numerical method for them.
+No method pairs them with the logistic window.
 
 # Departures from the transform paper
 
