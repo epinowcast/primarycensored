@@ -2,7 +2,7 @@
 % Please edit documentation in R/fitdistdoublecens.R
 \name{.check_fit_data}
 \alias{.check_fit_data}
-\title{Check and prepare the data for fitdistdoublecens()}
+\title{Check the data for fitdistdoublecens() and add a missing \code{L} column}
 \usage{
 .check_fit_data(
   censdata,
@@ -54,9 +54,6 @@ Set to NULL to skip the check. Default is 2.}
 \code{censdata}, with an \code{L} column.
 }
 \description{
-Checks that the required columns are present, adds \code{L = -Inf} when the
-\code{L} column is missing, and checks the truncation bounds and, unless
-\code{truncation_check_multiplier} is \code{NULL}, how \code{D} compares with the
-observed delays.
+Check the data for fitdistdoublecens() and add a missing \code{L} column
 }
 \keyword{internal}
