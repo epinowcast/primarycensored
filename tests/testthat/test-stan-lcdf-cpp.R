@@ -43,6 +43,12 @@ cpp_cases <- list(
   list(dist_id = 22L, primary = "uniform", params = list(
     c(5, 2), c(3, 0.5), c(10, 4)
   )),
+  # Log-logistic, parameters are the scale then the shape. The scalar and
+  # PMF probes go through the switch to the numerical CDF in Stan.
+  list(dist_id = 29L, primary = "uniform", params = list(
+    c(5, 3), c(1, 0.5), c(30, 20), c(10, 1.5), c(2, 8), c(20, 0.8),
+    c(1, 20)
+  )),
   list(dist_id = 1L, primary = "tilt", params = list(
     c(1.5, 0.5), c(0.2, 1.2), c(3, 0.3)
   )),
@@ -318,6 +324,78 @@ test_that("C++ vectorized gradient with the nested autodiff dP/da matches
       )
     }
   )
+})
+
+test_that("the C++ log-logistic cases reach the numerical CDF", {
+  case <- list(dist_id = 29L, primary = "uniform")
+  # Whether the log-logistic solution is ill conditioned at the delays `d`,
+  # from the Stan log CDFs `out`, as in loglogistic_window_ill_conditioned()
+  n_ill <- function(d, params, pwindow, out) {
+    sum(.loglogistic_uniform_ill(
+      d, pwindow, list(scale = params[1], shape = params[2]), exp(out)
+    ))
+  }
+  ll_params <- list(c(30, 20), c(2, 8), c(1, 20))
+  stan_out <- function(models, probe, params, setting) {
+    probe_in <- probe_data(
+      probe, case, params, numeric(0), setting, function(n) rep(1, n)
+    )
+    theta <- list(theta = cpp_probe_theta(29L, params, numeric(0)))
+    stan_gq(models$stan, probe_in, theta, "out")
+  }
+  scalar <- scalar_models()
+  n_scalar <- 0
+  positive <- scalar_delays > 0
+  for (params in ll_params) {
+    for (setting in probes$scalar$settings$uniform) {
+      out <- stan_out(scalar, probes$scalar, params, setting)
+      n_scalar <- n_scalar + n_ill(
+        scalar_delays[positive], params, setting, out[positive]
+      )
+    }
+  }
+  expect_gt(n_scalar, 0)
+  vectorized <- vectorized_models()
+  n_vectorized <- 0
+  for (params in ll_params) {
+    for (setting in probes$vectorized$settings$uniform) {
+      out <- stan_out(vectorized, probes$vectorized, params, setting)
+      d <- setting[1]:setting[2]
+      n_vectorized <- n_vectorized + n_ill(d, params, setting[3], out[d])
+    }
+  }
+  expect_gt(n_vectorized, 0)
+})
+
+test_that("C++ log-logistic gradient is finite where M underflows", {
+  skip_if_no_log_prob()
+  models <- scalar_models()
+  case <- list(dist_id = 29L, primary = "uniform")
+  probe <- function(log_scale) {
+    params <- c(exp(log_scale), 1)
+    list(
+      data = probe_data(
+        probes$scalar, case, params, numeric(0), 1, function(n) rep(1, n)
+      ),
+      theta = cpp_probe_theta(29L, params, numeric(0))
+    )
+  }
+  # Close to the underflow C++ and Stan still agree
+  near <- probe(-700)
+  expect_cpp_values_match(models, near$data, near$theta, "scale exp(-700)")
+  expect_cpp_gradient_matches(
+    models, near$data, near$theta, "scale exp(-700)", FALSE, "cpp"
+  )
+  # With a scale of exp(-744), at the bottom of the subnormal doubles, and
+  # shape 1, A = d / scale is above exp(744) for every delay of 1 or more,
+  # so the moment ratio and M underflow to 0. Stan's autodiff gives a NaN
+  # gradient there, so only the C++ is checked.
+  under <- probe(-744)
+  init <- list(theta = under$theta)
+  out <- stan_gq(models$cpp, under$data, init, "out")
+  expect_false(anyNA(out))
+  cpp <- stan_log_prob(models$cpp, under$data, init)
+  expect_true(all(is.finite(cpp$grad)))
 })
 
 test_that("C++ gradients match finite differences", {

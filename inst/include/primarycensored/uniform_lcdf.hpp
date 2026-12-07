@@ -6,8 +6,8 @@
  * functions primarycensored_uniform_lcdf() and
  * primarycensored_uniform_lcdf_vectorized(), for lognormal, gamma, Weibull,
  * exponential, generalised gamma, chi-square, inverse gamma, inverse
- * chi-square, scaled inverse chi-square, Pareto and normal delays with a
- * uniform primary.
+ * chi-square, scaled inverse chi-square, Pareto, normal and log-logistic
+ * delays with a uniform primary.
  *
  * Their Stan bodies, in inst/stan/functions/primarycensored_analytical_cdf.stan
  * of the primarycensored package, are the reference. Values match the Stan
@@ -44,7 +44,21 @@
  *   dG/dalpha = y_min int_0^L v exp(-(alpha - 1) v) dv / G.
  * Normal (mu, sigma), whose first Stan term is G, z = (t - mu) / sigma:
  *   dG/dmu = -Phi(z) / G,  dG/dsigma = phi(z) / G.
+ * Log-logistic (lambda, k), A = (t / lambda)^k, M = t F_T r_{1/k}(A) with
+ * the moment ratio series r of loglogistic_moment_ratio() in Stan:
+ *   dG/dlambda = -r / lambda,
+ *   dG/dk = d log(t F_T) / dk - r d log M / dk,
+ * with the derivatives in k from one forward-mode pass over the series.
  * Each function is one autodiff node.
+ *
+ * The log-logistic solution is ill conditioned for some windows, where
+ * Stan uses a numerical CDF. That switch is not done here. These functions
+ * return the analytical solution only, as their Stan bodies do, and the
+ * Stan functions primarycensored_loglogistic_uniform_lcdf() and
+ * primarycensored_loglogistic_uniform_lcdf_vectorized() call them, check
+ * each delay and use the numerical CDF where needed. The check only needs
+ * log(t F_T(t)), which is cheap to recompute in Stan, so the numerical
+ * path stays in Stan.
  *
  * The functions are put in stan::math. For var arguments argument-dependent
  * lookup also finds them, so they are used even if the Stan bodies are
@@ -599,6 +613,200 @@ inline Node scaled_inv_chi_square_node(double t, double nu, double s,
 }
 
 /**
+ * Moment ratio r_a(A) for A up to 1, as loglogistic_ratio_small() in Stan.
+ * The power may be a double or an fvar, which the shape gradient uses.
+ *
+ * @param a Power, non-negative.
+ * @param log_A Log of A, at most 0.
+ * @param tol Relative tolerance of the series.
+ * @return r_a(A).
+ */
+template <typename T>
+inline T loglogistic_ratio_small(const T& a, const T& log_A, double tol) {
+  using stan::math::value_of;
+  const T A = stan::math::exp(log_A);
+  const T B = A / (1 + A);
+  T weight = stan::math::exp(-a * stan::math::log1p(A));
+  T total = weight / (a + 1);
+  for (int m = 0; m <= 5000; ++m) {
+    weight *= B * (a + m) / (m + 1);
+    const T term = weight / (a + m + 2);
+    total += term;
+    if (value_of(term) <= tol * value_of(total)) {
+      break;
+    }
+  }
+  return total;
+}
+
+/**
+ * Partial moment M_a(1), as loglogistic_partial_at_one() in Stan.
+ *
+ * @param a Power, non-negative.
+ * @return M_a(1).
+ */
+template <typename T>
+inline T loglogistic_partial_at_one(const T& a) {
+  if (stan::math::value_of(a) <= 0) {
+    return T(0.5);
+  }
+  return 0.5
+         * (a * (stan::math::digamma((a + 1) / 2) - stan::math::digamma(a / 2))
+            - 1);
+}
+
+/**
+ * Series of M_a(A) - M_a(1) in tau, as loglogistic_tau_integral() in Stan.
+ *
+ * @param a Power, non-negative.
+ * @param tau Point, at most 1 / 2.
+ * @param tol Relative tolerance of the series.
+ * @return M_a(A) - M_a(1).
+ */
+template <typename T, typename U>
+inline T loglogistic_tau_integral(const T& a, const U& tau, double tol) {
+  using stan::math::value_of;
+  const T shift = 2 * a * tau;
+  const U tau_sq = tau * tau;
+  T previous = 0;
+  T current = 1;
+  T total = 1;
+  for (int j = 0; j <= 5000; ++j) {
+    const T following = (shift * current + (j - 1) * tau_sq * previous)
+                        / (j + 1);
+    previous = current;
+    current = following;
+    total += current / (j + 2);
+    if (value_of(current) <= tol * value_of(total)) {
+      break;
+    }
+  }
+  return 0.5 * tau * total;
+}
+
+/**
+ * Term of the tail series, as loglogistic_tail_term() in Stan.
+ *
+ * @param a Power, non-negative.
+ * @param m Term of the series in 1 / y.
+ * @param log_A Log of the upper limit, above log(3).
+ * @param shrink (3 / A)^a.
+ * @return The term.
+ */
+template <typename T>
+inline T loglogistic_tail_term(const T& a, int m, const T& log_A,
+                               const T& shrink) {
+  const T ell = log_A - std::log(3.0);
+  const T x = a - m - 1;
+  const T z = x * ell;
+  const double abs_z = std::fabs(stan::math::value_of(z));
+  if (abs_z < 1) {
+    const T z2 = z * z;
+    const T exprel
+        = abs_z < 1e-2 ? T(1 - z / 2 + z2 / 6 - z * z2 / 24 + z2 * z2 / 120
+                           - z * z2 * z2 / 720)
+                       : T(-stan::math::expm1(-z) / z);
+    return stan::math::exp(-(m + 1) * log_A) * ell * exprel;
+  }
+  return (stan::math::exp(-(m + 1) * log_A)
+          - shrink * std::pow(3.0, static_cast<double>(-(m + 1))))
+         / x;
+}
+
+/**
+ * Moment ratio r_a(A) for A above 3, as loglogistic_ratio_large() in Stan.
+ *
+ * @param a Power, non-negative.
+ * @param log_A Log of A, above log(3).
+ * @param tol Relative tolerance of the series.
+ * @return r_a(A).
+ */
+template <typename T>
+inline T loglogistic_ratio_large(const T& a, const T& log_A, double tol) {
+  using stan::math::value_of;
+  const T at_start = (loglogistic_partial_at_one(a)
+                      + loglogistic_tau_integral(a, 0.5, tol))
+                     * stan::math::exp(-a * std::log(3.0));
+  const T shrink = stan::math::exp(-a * (log_A - std::log(3.0)));
+  T total = shrink * at_start;
+  const double stop = tol * std::fmin(value_of(log_A) - std::log(3.0), 1.0);
+  for (int m = 0; m <= 200; ++m) {
+    const T term = (m + 1) * loglogistic_tail_term(a, m, log_A, shrink);
+    total += m % 2 == 0 ? term : T(-term);
+    if (std::fabs(value_of(term)) <= stop * std::fabs(value_of(total))) {
+      break;
+    }
+  }
+  return (1 + stan::math::exp(-log_A)) * total;
+}
+
+/**
+ * Moment ratio r_a(A), as loglogistic_moment_ratio() in Stan.
+ *
+ * @param a Power, non-negative.
+ * @param log_A Log of A.
+ * @param tol Relative tolerance of the series.
+ * @return r_a(A).
+ */
+template <typename T>
+inline T loglogistic_moment_ratio(const T& a, const T& log_A, double tol) {
+  const double log_A_val = stan::math::value_of(log_A);
+  if (log_A_val <= 0) {
+    return loglogistic_ratio_small(a, log_A, tol);
+  }
+  if (log_A_val > std::log(3.0)) {
+    return loglogistic_ratio_large(a, log_A, tol);
+  }
+  const T A = stan::math::exp(log_A);
+  const T tau = (A - 1) / (A + 1);
+  return (loglogistic_partial_at_one(a) + loglogistic_tau_integral(a, tau, tol))
+         * (1 + A) / A * stan::math::exp(-a * log_A);
+}
+
+/**
+ * Log-logistic terms at t, as primarycensored_loglogistic_uniform_terms().
+ *
+ * The moment ratio series is evaluated once with the shape as an fvar of
+ * unit tangent, which gives d log_tF / dk and d log_M / dk. Its values are
+ * the same doubles as without the tangent, so this differentiates the same
+ * series as Stan's autodiff does.
+ *
+ * @param t Delay, an integer.
+ * @param scale Scale.
+ * @param shape Shape.
+ * @param grad Whether to compute dG.
+ * @return The node at t.
+ */
+inline Node loglogistic_node(double t, double scale, double shape,
+                             bool grad) {
+  Node nd;
+  if (t <= 0) {
+    return nd;
+  }
+  using fvar = stan::math::fvar<double>;
+  const double log_t = std::log(t);
+  const double log_scale = std::log(scale);
+  const fvar k(shape, grad ? 1.0 : 0.0);
+  const fvar log_ratio = k * (log_t - log_scale);
+  const fvar log_tF = log_t - stan::math::log1p_exp(-log_ratio);
+  const fvar log_M = log_tF
+                     + stan::math::log(
+                         loglogistic_moment_ratio(1 / k, log_ratio, 1e-16));
+  nd.log_tF = log_tF.val_;
+  nd.log_M = log_M.val_;
+  if (grad) {
+    // dG/dscale = -M / scale and dG/dk = t F_T d log_tF / dk
+    // - M d log_M / dk, each divided by t F_T
+    const double r = std::exp(nd.log_M - nd.log_tF);
+    nd.dG[0] = -r / scale;
+    // Where M underflows, as with a subnormal scale, its log has no finite
+    // tangent and adds nothing
+    nd.dG[1] = log_tF.d_ - (r > 0 ? r * log_M.d_ : 0.0);
+  }
+  return nd;
+}
+
+/**
  * Number of delay parameters, or 0 for a delay without a C++ version.
  *
  * @param dist_id Delay distribution.
@@ -617,6 +825,7 @@ inline std::size_t n_params(int dist_id) {
     case 18:
     case 21:
     case 22:
+    case 29:
       return 2;
     case 5:
       return 3;
@@ -667,6 +876,8 @@ inline Node node(int dist_id, double t, const Grad& p,
       return inv_chi_square_node(t, p[0], grad);
     case 21:
       return pareto_node(t, p[0], p[1], grad);
+    case 29:
+      return loglogistic_node(t, p[0], p[1], grad);
     default:
       return scaled_inv_chi_square_node(t, p[0], p[1], grad);
   }

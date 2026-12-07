@@ -417,6 +417,9 @@ parameters {
 }
 model {
   target += primarycensored_lpmf(2 | 1, {mu, 0.5}, 1, 3, 0, 10, 1, {0.0});
+  target += primarycensored_lpmf(
+    2 | 29, {exp(mu), 2.0}, 1, 3, 0, 10, 1, {0.0}
+  );
   target += sum(
     primarycensored_uniform_lcdf_vectorized(1, 3, 1, {mu, 0.5}, 1)
   );
@@ -427,4 +430,32 @@ model {
     stan_model, c(list(model_code = code), args$stan_model_args)
   )))
   expect_s4_class(model, "stanmodel")
+})
+
+test_that("pcd_stan_function_deps finds the log-logistic ODE system", {
+  # The ODE function is only passed to the solver by name
+  expect_true(
+    "loglogistic_numeric_ode" %in%
+      pcd_stan_function_deps("loglogistic_numeric_lcdf")
+  )
+})
+
+test_that("functions loaded with their dependencies pass the Stan syntax
+  check", {
+  skip_if_not_installed("cmdstanr")
+  skip_if(is.null(cmdstanr::cmdstan_version(error_on_NA = FALSE)))
+  for (fn in c("primarycensored_lpmf", "loglogistic_numeric_lcdf")) {
+    code <- pcd_load_stan_functions(
+      functions = fn, wrap_in_block = TRUE, dependencies = TRUE, cpp = FALSE
+    )
+    path <- tempfile(fileext = ".stan")
+    writeLines(
+      c(code, "parameters { real x; } model { x ~ std_normal(); }"), path
+    )
+    model <- cmdstanr::cmdstan_model(path, compile = FALSE)
+    expect_true(
+      suppressMessages(model$check_syntax(quiet = TRUE)),
+      info = fn
+    )
+  }
 })
