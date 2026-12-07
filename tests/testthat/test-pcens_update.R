@@ -212,3 +212,34 @@ test_that(".fit_pcens_state updates the cached object without checks", {
   )
   expect_true("shap" %in% names(state$obj$args))
 })
+
+test_that("gamma rate and scale together error on every path", {
+  # As pgamma(), which the numerical path calls
+  o <- new_pcens(pgamma, dunif, primary_args = list(), shape = 2, rate = 1)
+  u <- update(o, scale = 2)
+  expect_error(pcens_cdf(u, 5, 1), "specify 'rate' or 'scale' but not both")
+  expect_error(
+    pcens_cdf(u, 5, 1, use_numeric = TRUE),
+    "specify 'rate' or 'scale' but not both"
+  )
+  both <- new_pcens(pgamma, dunif, list(), shape = 2, rate = 1, scale = 2)
+  expect_error(
+    pcens_cdf(both, 5, 1), "specify 'rate' or 'scale' but not both"
+  )
+  tilted <- new_pcens(
+    pgamma, dexpgrowth, list(r = 0.2),
+    shape = 2, rate = 1, scale = 2
+  )
+  expect_error(
+    pcens_cdf(tilted, 5, 1), "specify 'rate' or 'scale' but not both"
+  )
+  # A consistent pair warns, as pgamma() does
+  same <- new_pcens(pgamma, dunif, list(), shape = 2, rate = 2, scale = 0.5)
+  expect_warning(
+    expect_equal(
+      pcens_cdf(same, 5, 1),
+      pcens_cdf(new_pcens(pgamma, dunif, list(), shape = 2, rate = 2), 5, 1)
+    ),
+    "specify 'rate' or 'scale' but not both"
+  )
+})
