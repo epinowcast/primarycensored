@@ -99,11 +99,21 @@ new_pcens <- function(
   obj
 }
 
+# The last pcens object built by .build_pcens() and the inputs it was built
+# from
+.pcens_last <- new.env(parent = emptyenv())
+
 #' Resolve, validate and build the pcens object for one call
 #'
 #' Shared by [dprimarycensored()], [pprimarycensored()] and
 #' [qprimarycensored()]. Distribution names are looked up once here and
 #' reused for the primary CDF and the class.
+#'
+#' The last object built is kept. A call with the same `pdist`,
+#' `dprimary`, `pprimary` and `primary_args` reuses it with the new `args`,
+#' as [update()][update.pcens()] does, rather than looking up the names and
+#' class again. Repeated calls that change only the delay parameters, as in
+#' [fitdistdoublecens()], then build the object once.
 #'
 #' @inheritParams pprimarycensored
 #'
@@ -118,21 +128,28 @@ new_pcens <- function(
 #' @keywords internal
 .build_pcens <- function(pdist, dprimary, primary_args, pprimary, args,
                          pwindow, D, check, n) {
-  pdist <- .resolve_pdist(pdist, type = "p")
-  dprim_name <- .dist_name(dprimary)
-  # Resolve `pprimary` before the checks so name-mismatch errors surface
-  # before the delay/primary checks, which may otherwise fail first with a
-  # less specific message.
-  pprimary <- .resolve_pprimary(dprimary, pprimary, dprim_name)
-
-  obj <- .new_pcens(
-    pdist, dprimary, primary_args, pprimary, args,
-    dprim_name = dprim_name
-  )
+  key <- list(pdist, dprimary, pprimary, primary_args)
+  if (identical(.pcens_last$key, key)) {
+    obj <- .pcens_last$obj
+    obj$args <- args
+  } else {
+    pdist <- .resolve_pdist(pdist, type = "p")
+    dprim_name <- .dist_name(dprimary)
+    # Resolve `pprimary` before the checks so name-mismatch errors surface
+    # before the delay/primary checks, which may otherwise fail first with
+    # a less specific message.
+    pprimary <- .resolve_pprimary(dprimary, pprimary, dprim_name)
+    obj <- .new_pcens(
+      pdist, dprimary, primary_args, pprimary, args,
+      dprim_name = dprim_name
+    )
+    .pcens_last$key <- key
+    .pcens_last$obj <- obj
+  }
   if (isTRUE(check)) {
     # Parameters given per row are checked at their values in the first row
     first <- .row_object(obj, .row_args(obj, n), 1L)
-    do.call(check_pdist, c(list(pdist, D = max(D)), first$args))
+    do.call(check_pdist, c(list(obj$pdist, D = max(D)), first$args))
     for (pw in unique(pwindow)) {
       check_dprimary(dprimary, pw, first$primary_args)
     }

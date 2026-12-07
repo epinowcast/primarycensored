@@ -72,4 +72,11 @@ Shared by \code{\link[=dprimarycensored]{dprimarycensored()}}, \code{\link[=ppri
 \code{\link[=qprimarycensored]{qprimarycensored()}}. Distribution names are looked up once here and
 reused for the primary CDF and the class.
 }
+\details{
+The last object built is kept. A call with the same \code{pdist},
+\code{dprimary}, \code{pprimary} and \code{primary_args} reuses it with the new \code{args},
+as \link[=update.pcens]{update()} does, rather than looking up the names and
+class again. Repeated calls that change only the delay parameters, as in
+\code{\link[=fitdistdoublecens]{fitdistdoublecens()}}, then build the object once.
+}
 \keyword{internal}

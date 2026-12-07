@@ -233,10 +233,6 @@
     setNames(list(full_vec), vector_param)
   }
 
-  # The pcens object is built on the first evaluation and then only has its
-  # parameters updated, as `pdist`, `dprimary` and `params` are fixed.
-  pcens_cache <- new.env(parent = emptyenv())
-
   # Each closure takes the evaluation point (`x` or `q`) and the free
   # parameters as formals, and calls `wrapper` (.dpcens or .ppcens).
   make_closure <- function(wrapper, point, penalise) {
@@ -252,8 +248,7 @@
             dprimary = dprimary,
             primary_args = primary_args,
             pprimary = pprimary,
-            check = check_once(),
-            pcens_cache = pcens_cache
+            check = check_once()
           ),
           pdist_extras,
           build_call_args(env_args)

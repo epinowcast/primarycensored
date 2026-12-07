@@ -54,3 +54,20 @@ test_that("new_pcens identifies functions exported by other packages", {
   obj <- new_pcens(function(q, ...) q, dunif, list())
   expect_s3_class(obj, "pcens_unknown_dunif")
 })
+
+test_that("a reused pcens object gives the values of a fresh one", {
+  .pcens_last$key <- NULL
+  first <- dprimarycensored(1:5, pgamma, shape = 2, rate = 0.5)
+  # Same functions, new parameters: the kept object is reused
+  reused <- dprimarycensored(1:5, pgamma, shape = 3, rate = 0.7)
+  .pcens_last$key <- NULL
+  fresh <- dprimarycensored(1:5, pgamma, shape = 3, rate = 0.7)
+  expect_identical(reused, fresh)
+  # Switching the delay distribution builds a new object
+  lnorm <- dprimarycensored(1:5, plnorm, meanlog = 1, sdlog = 0.5)
+  .pcens_last$key <- NULL
+  expect_identical(
+    lnorm, dprimarycensored(1:5, plnorm, meanlog = 1, sdlog = 0.5)
+  )
+  expect_false(identical(first, reused))
+})

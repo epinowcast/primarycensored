@@ -523,34 +523,27 @@ fitdistdoublecens <- function(
 #' @param params A data frame with columns 'swindow', 'pwindow', 'L', and 'D'
 #' corresponding to the secondary window sizes, primary window sizes, upper
 #' truncation times, and lower truncation times for each element in x.
-#'
-#' @param pcens_cache Optional environment shared across calls with the same
-#'   `params`, `pdist` and `dprimary`, as made by [.build_pcens_closures()].
-#'   The `pcens` object is built on the first call and kept in it, and later
-#'   calls only [update()][update.pcens()] the parameters. `NULL` (the
-#'   default) builds it on every call.
 #' @keywords internal
 .dpcens <- function(
     x,
     params,
     pdist,
     dprimary,
-    primary_args,
+    primary_args = NULL,
     pprimary = NULL,
     check = TRUE,
-    pcens_cache = NULL,
     ...) {
+  params <- .recycle_params(params, length(x))
   # Wrap in `suppressMessages` so the per-call upper-clip notice from
   # pcens_pmf() is not emitted on every fitdistrplus iteration.
-  suppressMessages(.pcens_eval(
-    function(obj, settings) {
-      pcens_pmf(
-        obj, x, settings$pwindow,
-        swindow = settings$swindow, L = settings$L, D = settings$D
-      )
-    },
-    length(x), params, pdist, dprimary, primary_args, pprimary, check,
-    pcens_cache, ...
+  suppressMessages(tryCatch(
+    dprimarycensored(
+      x, pdist,
+      pwindow = params$pwindow, swindow = params$swindow,
+      L = params$L, D = params$D, dprimary = dprimary,
+      primary_args = primary_args, pprimary = pprimary, ..., check = check
+    ),
+    error = function(e) rep(NaN, length(x))
   ))
 }
 
@@ -558,127 +551,39 @@ fitdistdoublecens <- function(
 #' @inheritParams pprimarycensored
 #' @inheritParams .dpcens
 #' @keywords internal
-.ppcens <- function(q, params, pdist, dprimary, primary_args, pprimary = NULL,
-                    check = TRUE, pcens_cache = NULL, ...) {
-  .pcens_eval(
-    function(obj, settings) {
-      .normalise_cdf(obj, q, settings$pwindow, settings$L, settings$D)
-    },
-    length(q), params, pdist, dprimary, primary_args, pprimary, check,
-    pcens_cache, ...
-  )
-}
-
-#' Evaluate a likelihood term for .dpcens() and .ppcens()
-#'
-#' Validates `pdist` and `dprimary` if asked, gets the `pcens` object with
-#' [.fit_pcens_state()], matches the settings to `n` points and calls `fn`.
-#' Any error gives `NaN` at every point, which fitdistrplus treats as an
-#' infeasible parameter set.
-#'
-#' @inheritParams .dpcens
-#'
-#' @param fn Function of the `pcens` object and a list of settings
-#'   (`swindow`, `pwindow`, `L` and `D`) returning the values.
-#'
-#' @param n Number of points.
-#'
-#' @return The values of `fn`, or `NaN` at every point on error.
-#'
-#' @keywords internal
-.pcens_eval <- function(fn, n, params, pdist, dprimary, primary_args,
-                        pprimary, check, pcens_cache, ...) {
+.ppcens <- function(q, params, pdist, dprimary, primary_args = NULL,
+                    pprimary = NULL, check = TRUE, ...) {
+  params <- .recycle_params(params, length(q))
   tryCatch(
-    {
-      # Validate once for the whole vector. `pdist` and `dprimary` are the
-      # same for every observation.
-      if (isTRUE(check)) {
-        check_pdist(pdist, D = max(params$D), ...)
-        for (pw in unique(params$pwindow)) {
-          check_dprimary(dprimary, pw, primary_args)
-        }
-      }
-      state <- .fit_pcens_state(
-        pcens_cache, pdist, dprimary, primary_args, pprimary, list(...)
-      )
-      if (n != nrow(params)) {
-        # fitdistrplus checks the functions on short test vectors
-        params <- .recycle_params(params, n)
-      }
-      # Constant columns take the faster path for a single value
-      fn(state$obj, lapply(params, .shared_value))
-    },
-    error = function(e) {
-      rep(NaN, n)
-    }
+    pprimarycensored(
+      q, pdist,
+      pwindow = params$pwindow, L = params$L, D = params$D,
+      dprimary = dprimary, primary_args = primary_args, pprimary = pprimary,
+      ..., check = check
+    ),
+    error = function(e) rep(NaN, length(q))
   )
 }
 
-#' Get the pcens object for a likelihood evaluation
+#' Match observation settings to the evaluation points
 #'
-#' Builds a `pcens` object with [.build_pcens()], or, when `cache` already
-#' holds one, updates its delay parameters with [update()][update.pcens()]
-#' and `check = FALSE`.
-#'
-#' @inheritParams .dpcens
-#'
-#' @param cache Environment to keep the object in, or `NULL`.
-#'
-#' @param args Named list of delay distribution parameters.
-#'
-#' @return An environment with the `pcens` object in `obj`. This is `cache`
-#'   when it is not `NULL`.
-#'
-#' @keywords internal
-.fit_pcens_state <- function(cache, pdist, dprimary, primary_args, pprimary,
-                             args) {
-  if (!is.null(cache) && !is.null(cache$obj)) {
-    # Parameter names are fixed across a fit.
-    cache$obj <- do.call(
-      update, c(list(cache$obj), args, list(check = FALSE))
-    )
-    return(cache)
-  }
-  state <- cache
-  if (is.null(state)) {
-    state <- new.env(parent = emptyenv())
-  }
-  if (is.null(primary_args)) {
-    primary_args <- list()
-  }
-  state$obj <- .build_pcens(
-    pdist, dprimary, primary_args, pprimary, args,
-    pwindow = NULL, D = NULL, check = FALSE, n = 1L
-  )
-  state
-}
-
-#' Recycle observation settings to a given length
+#' fitdistrplus checks the density and CDF on short test vectors, so the
+#' settings are recycled to their length. A setting shared by every row is
+#' reduced to one value, which takes the faster path for a single value in
+#' [pcens_pmf()] and [pprimarycensored()].
 #'
 #' @param params A data frame of per-observation settings.
 #'
-#' @param n Number of rows to return.
+#' @param n Number of evaluation points.
 #'
-#' @return `params` with its rows recycled or cut to `n` rows.
+#' @return `params` as a list of settings, each of length 1 or `n`.
 #'
 #' @keywords internal
 .recycle_params <- function(params, n) {
-  params[rep_len(seq_len(nrow(params)), n), , drop = FALSE]
-}
-
-#' Reduce a setting shared by all rows to a single value
-#'
-#' Lets constant columns take the faster path for a single value in
-#' [pcens_pmf()] and [pprimarycensored()].
-#'
-#' @param setting A setting, of length 1 or one per row.
-#'
-#' @return `setting`, or its first value when all values are equal.
-#'
-#' @keywords internal
-.shared_value <- function(setting) {
-  if (length(setting) > 1L && all(setting == setting[[1L]])) {
-    return(setting[[1L]])
-  }
-  setting
+  lapply(params, function(setting) {
+    if (all(setting == setting[[1L]])) {
+      return(setting[[1L]])
+    }
+    rep_len(setting, n)
+  })
 }
