@@ -245,61 +245,9 @@ fitdistdoublecens <- function(
     primary_args, dprimary_args, "fitdistdoublecens"
   )
 
-  # Handle L column: if not present, default to -Inf (no left truncation).
-  if (!L %in% names(censdata)) {
-    censdata[[L]] <- -Inf
-  }
-
-  .check_truncation_bounds_df(censdata, L, D)
-  invalid_obs <- which(censdata[[left]] < censdata[[L]])
-  if (length(invalid_obs) > 0) {
-    stop(
-      "Observations must be >= L. Found ", length(invalid_obs),
-      " observation(s) where ", left, " < L. First invalid row: ",
-      invalid_obs[1], " (", left, " = ", censdata[[left]][invalid_obs[1]],
-      ", L = ", censdata[[L]][invalid_obs[1]], ")",
-      call. = FALSE
-    )
-  }
-  invalid_upper <- which(
-    is.finite(censdata[[D]]) & censdata[[left]] >= censdata[[D]]
+  censdata <- .check_fit_data(
+    censdata, left, right, pwindow, L, D, truncation_check_multiplier
   )
-  if (length(invalid_upper) > 0) {
-    bad_left <- censdata[[left]][invalid_upper[1]]
-    bad_D <- censdata[[D]][invalid_upper[1]]
-    stop(
-      "Upper truncation point is greater than D. Maximum ", left, " is ",
-      max(censdata[[left]][invalid_upper]),
-      " and D is ", bad_D,
-      ". Under truncation at D no event with latent value >= D is ",
-      "observable; resolve this by filtering ", left,
-      " to values strictly less than D. Found ", length(invalid_upper),
-      " observation(s) where ", left, " >= D; first invalid row: ",
-      invalid_upper[1], " (", left, " = ", bad_left,
-      ", D = ", bad_D, ").",
-      call. = FALSE
-    )
-  }
-  required_cols <- c(left, right, pwindow, D)
-  missing_cols <- setdiff(required_cols, names(censdata))
-  if (length(missing_cols) > 0) {
-    stop(
-      "Missing required columns: ",
-      toString(missing_cols),
-      call. = FALSE
-    )
-  }
-  if (!is.null(truncation_check_multiplier)) {
-    unique_D <- unique(censdata[[D]])
-    for (d in unique_D) {
-      delays_subset <- censdata[[left]][censdata[[D]] == d]
-      check_truncation(
-        delays = delays_subset,
-        D = d,
-        multiplier = truncation_check_multiplier
-      )
-    }
-  }
 
   pdist_name <- paste0("p", distr)
   ddist_name <- paste0("d", distr)
@@ -412,6 +360,78 @@ fitdistdoublecens <- function(
   )
 }
 
+#' Check and prepare the data for fitdistdoublecens()
+#'
+#' Checks that the required columns are present, adds `L = -Inf` when the
+#' `L` column is missing, and checks the truncation bounds and, unless
+#' `truncation_check_multiplier` is `NULL`, how `D` compares with the
+#' observed delays.
+#'
+#' @inheritParams fitdistdoublecens
+#'
+#' @return `censdata`, with an `L` column.
+#'
+#' @keywords internal
+.check_fit_data <- function(censdata, left, right, pwindow, L, D,
+                            truncation_check_multiplier) {
+  required_cols <- c(left, right, pwindow, D)
+  missing_cols <- setdiff(required_cols, names(censdata))
+  if (length(missing_cols) > 0) {
+    stop(
+      "Missing required columns: ",
+      toString(missing_cols),
+      call. = FALSE
+    )
+  }
+  # Handle L column: if not present, default to -Inf (no left truncation).
+  if (!L %in% names(censdata)) {
+    censdata[[L]] <- -Inf
+  }
+
+  .check_truncation_bounds_df(censdata, L, D)
+  invalid_obs <- which(censdata[[left]] < censdata[[L]])
+  if (length(invalid_obs) > 0) {
+    stop(
+      "Observations must be >= L. Found ", length(invalid_obs),
+      " observation(s) where ", left, " < L. First invalid row: ",
+      invalid_obs[1], " (", left, " = ", censdata[[left]][invalid_obs[1]],
+      ", L = ", censdata[[L]][invalid_obs[1]], ")",
+      call. = FALSE
+    )
+  }
+  invalid_upper <- which(
+    is.finite(censdata[[D]]) & censdata[[left]] >= censdata[[D]]
+  )
+  if (length(invalid_upper) > 0) {
+    bad_left <- censdata[[left]][invalid_upper[1]]
+    bad_D <- censdata[[D]][invalid_upper[1]]
+    stop(
+      "Upper truncation point is greater than D. Maximum ", left, " is ",
+      max(censdata[[left]][invalid_upper]),
+      " and D is ", bad_D,
+      ". Under truncation at D no event with latent value >= D is ",
+      "observable; resolve this by filtering ", left,
+      " to values strictly less than D. Found ", length(invalid_upper),
+      " observation(s) where ", left, " >= D; first invalid row: ",
+      invalid_upper[1], " (", left, " = ", bad_left,
+      ", D = ", bad_D, ").",
+      call. = FALSE
+    )
+  }
+  if (!is.null(truncation_check_multiplier)) {
+    unique_D <- unique(censdata[[D]])
+    for (d in unique_D) {
+      delays_subset <- censdata[[left]][censdata[[D]] == d]
+      check_truncation(
+        delays = delays_subset,
+        D = d,
+        multiplier = truncation_check_multiplier
+      )
+    }
+  }
+  censdata
+}
+
 #' Default starting values for a parametric fit
 #'
 #' Moment matching on the naive delays where it has a closed form (gamma,
@@ -522,34 +542,15 @@ fitdistdoublecens <- function(
     ...) {
   # Wrap in `suppressMessages` so the per-call upper-clip notice from
   # pcens_pmf() is not emitted on every fitdistrplus iteration.
-  suppressMessages(tryCatch(
-    {
-      # Validate once for the whole vector. `pdist` and `dprimary` are the
-      # same for every observation.
-      if (isTRUE(check)) {
-        check_pdist(pdist, D = max(params$D), ...)
-        for (pw in unique(params$pwindow)) {
-          check_dprimary(dprimary, pw, primary_args)
-        }
-      }
-
-      state <- .fit_pcens_state(
-        pcens_cache, pdist, dprimary, primary_args, pprimary, list(...)
-      )
-      if (length(x) != nrow(params)) {
-        # fitdistrplus checks the density on short test vectors
-        params <- .recycle_params(params, length(x))
-      }
-      # Constant columns take the faster path for a single value
-      params <- lapply(params, .shared_value)
+  suppressMessages(.pcens_eval(
+    function(obj, settings) {
       pcens_pmf(
-        state$obj, x, params$pwindow,
-        swindow = params$swindow, L = params$L, D = params$D
+        obj, x, settings$pwindow,
+        swindow = settings$swindow, L = settings$L, D = settings$D
       )
     },
-    error = function(e) {
-      rep(NaN, length(x))
-    }
+    length(x), params, pdist, dprimary, primary_args, pprimary, check,
+    pcens_cache, ...
   ))
 }
 
@@ -559,6 +560,34 @@ fitdistdoublecens <- function(
 #' @keywords internal
 .ppcens <- function(q, params, pdist, dprimary, primary_args, pprimary = NULL,
                     check = TRUE, pcens_cache = NULL, ...) {
+  .pcens_eval(
+    function(obj, settings) {
+      .normalise_cdf(obj, q, settings$pwindow, settings$L, settings$D)
+    },
+    length(q), params, pdist, dprimary, primary_args, pprimary, check,
+    pcens_cache, ...
+  )
+}
+
+#' Evaluate a likelihood term for .dpcens() and .ppcens()
+#'
+#' Validates `pdist` and `dprimary` if asked, gets the `pcens` object with
+#' [.fit_pcens_state()], matches the settings to `n` points and calls `fn`.
+#' Any error gives `NaN` at every point, which fitdistrplus treats as an
+#' infeasible parameter set.
+#'
+#' @inheritParams .dpcens
+#'
+#' @param fn Function of the `pcens` object and a list of settings
+#'   (`swindow`, `pwindow`, `L` and `D`) returning the values.
+#'
+#' @param n Number of points.
+#'
+#' @return The values of `fn`, or `NaN` at every point on error.
+#'
+#' @keywords internal
+.pcens_eval <- function(fn, n, params, pdist, dprimary, primary_args,
+                        pprimary, check, pcens_cache, ...) {
   tryCatch(
     {
       # Validate once for the whole vector. `pdist` and `dprimary` are the
@@ -569,19 +598,18 @@ fitdistdoublecens <- function(
           check_dprimary(dprimary, pw, primary_args)
         }
       }
-
       state <- .fit_pcens_state(
         pcens_cache, pdist, dprimary, primary_args, pprimary, list(...)
       )
-      if (length(q) != nrow(params)) {
-        # fitdistrplus checks the CDF on short test vectors
-        params <- .recycle_params(params, length(q))
+      if (n != nrow(params)) {
+        # fitdistrplus checks the functions on short test vectors
+        params <- .recycle_params(params, n)
       }
-      params <- lapply(params, .shared_value)
-      .normalise_cdf(state$obj, q, params$pwindow, params$L, params$D)
+      # Constant columns take the faster path for a single value
+      fn(state$obj, lapply(params, .shared_value))
     },
     error = function(e) {
-      rep(NaN, length(q))
+      rep(NaN, n)
     }
   )
 }

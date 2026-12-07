@@ -237,67 +237,45 @@
   # parameters updated, as `pdist`, `dprimary` and `params` are fixed.
   pcens_cache <- new.env(parent = emptyenv())
 
-  dpcens_dist <- function() {
-    env_args <- as.list(environment())
-    extra <- build_call_args(env_args)
-    base_dens <- do.call(
-      .dpcens,
-      c(
-        list(
-          x = env_args$x,
-          params = params,
-          pdist = pdist,
-          dprimary = dprimary,
-          primary_args = primary_args,
-          pprimary = pprimary,
-          check = check_once(),
-          pcens_cache = pcens_cache
-        ),
-        pdist_extras,
-        extra
+  # Each closure takes the evaluation point (`x` or `q`) and the free
+  # parameters as formals, and calls `wrapper` (.dpcens or .ppcens).
+  make_closure <- function(wrapper, point, penalise) {
+    closure <- function() {
+      env_args <- as.list(environment())
+      out <- do.call(
+        wrapper,
+        c(
+          setNames(list(env_args[[point]]), point),
+          list(
+            params = params,
+            pdist = pdist,
+            dprimary = dprimary,
+            primary_args = primary_args,
+            pprimary = pprimary,
+            check = check_once(),
+            pcens_cache = pcens_cache
+          ),
+          pdist_extras,
+          build_call_args(env_args)
+        )
       )
-    )
-    if (!is.null(fit_penalty)) {
-      par_named <- env_args[par_names]
-      penalty_per_obs <- fit_penalty(par_named, N = N, prior_settings = prior)
-      base_dens <- pmax(
-        base_dens * exp(-penalty_per_obs),
-        .Machine$double.eps
-      )
+      if (penalise && !is.null(fit_penalty)) {
+        penalty_per_obs <- fit_penalty(
+          env_args[par_names], N = N, prior_settings = prior
+        )
+        out <- pmax(out * exp(-penalty_per_obs), .Machine$double.eps)
+      }
+      out
     }
-    base_dens
+    free_formals <- vector("list", length(par_names))
+    names(free_formals) <- par_names
+    formals(closure) <- c(setNames(alist(. = ), point), free_formals)
+    closure
   }
-
-  ppcens_dist <- function() {
-    env_args <- as.list(environment())
-    extra <- build_call_args(env_args)
-    do.call(
-      .ppcens,
-      c(
-        list(
-          q = env_args$q,
-          params = params,
-          pdist = pdist,
-          dprimary = dprimary,
-          primary_args = primary_args,
-          pprimary = pprimary,
-          check = check_once(),
-          pcens_cache = pcens_cache
-        ),
-        pdist_extras,
-        extra
-      )
-    )
-  }
-
-  free_formals <- vector("list", length(par_names))
-  names(free_formals) <- par_names
-  formals(dpcens_dist) <- c(alist(x = ), free_formals)
-  formals(ppcens_dist) <- c(alist(q = ), free_formals)
 
   list(
-    dpcens_dist = dpcens_dist,
-    ppcens_dist = ppcens_dist,
+    dpcens_dist = make_closure(.dpcens, "x", penalise = TRUE),
+    ppcens_dist = make_closure(.ppcens, "q", penalise = FALSE),
     par_names = par_names
   )
 }
