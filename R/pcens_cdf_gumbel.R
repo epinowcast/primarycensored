@@ -292,7 +292,9 @@ pcens_cdf.pcens_pnorm_dtgumbel <- function(
   n_end <- length(pos$endpoints)
   ends <- rep(pos$endpoints, n_terms + 1L)
   xi <- rep(seq.int(0L, n_terms) / beta, each = n_end)
-  lower_terms <- matrix(.pcens_tilt_transform(object, ends, xi), n_end)
+  lower_terms <- matrix(
+    .pcens_tilt_transform(object, ends, xi, upper = FALSE), n_end
+  )
   upper_terms <- matrix(
     .pcens_tilt_transform(object, ends, xi, upper = TRUE), n_end
   )

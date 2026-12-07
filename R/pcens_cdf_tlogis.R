@@ -424,7 +424,7 @@ pcens_cdf.pcens_pnorm_dtlogis <- function(
   list(
     t = t,
     lower = matrix(
-      .pcens_tilt_transform(object, grid_t, grid_xi),
+      .pcens_tilt_transform(object, grid_t, grid_xi, upper = FALSE),
       nrow = length(t)
     ),
     upper = matrix(

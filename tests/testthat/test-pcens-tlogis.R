@@ -1,4 +1,9 @@
-families <- exptilt_families()
+# The delays with a truncated logistic solution
+families <- Filter(
+  function(f) any(vapply(list(pexp, pgamma, pnorm), identical, logical(1),
+                         f$pdist)),
+  exptilt_families()
+)
 normals <- families[vapply(families, function(f) !f$positive, logical(1))]
 positives <- families[vapply(families, function(f) f$positive, logical(1))]
 
