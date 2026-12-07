@@ -129,8 +129,9 @@ expect_cpp_gradient_matches <- function(models, data, theta, info,
   }
   stan <- stan_log_prob(models$stan, data, upars)
   cpp <- stan_log_prob(models[[model]], data, upars)
-  # As for the values, with the tilt the C++ and Stan sums differ in order
-  lp_tol <- if (data$primary_id == 2L) 1e-10 else 1e-12
+  # As for the values, with the tilt the C++ and Stan sums differ in order.
+  # A weighted sum of log CDFs near 0 is small, so it is looser again.
+  lp_tol <- if (data$primary_id == 2L) 1e-9 else 1e-12
   testthat::expect_equal(cpp$lp, stan$lp, tolerance = lp_tol, info = info)
   testthat::expect_equal(
     cpp$grad, stan$grad,
