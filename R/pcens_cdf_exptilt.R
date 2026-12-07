@@ -2,8 +2,7 @@
 #'
 #' Analytical primary event censored CDFs for exponential, gamma, normal,
 #' lognormal, Weibull, generalised gamma and log-logistic delay distributions
-#' with an
-#' exponentially tilted primary event window, the [dexpgrowth()] primary
+#' with an exponentially tilted primary event window, the [dexpgrowth()] primary
 #' distribution with `r` equal to the tilt \eqn{\rho}.
 #' They honour `use_numeric`, and use the numerical method of
 #' [pcens_cdf.default()] when no closed form applies.
@@ -50,7 +49,9 @@
 #' \eqn{J(x) = F(x) \sum_n (-\rho x)^n / n!\, r_{n / k}((x / \lambda)^k)},
 #' with the partial moment ratio \eqn{r} of [pcens_cdf_loglogistic], for a
 #' shape of at least 0.01.
-#' Its terms are summed and checked as those of the Weibull.
+#' As for the Weibull, the numerical method is used where the sum of the
+#' absolute terms exceeds the result by a factor of more than \eqn{10^5}, or
+#' \eqn{|\rho| q \ge 400}.
 #'
 #' The direct form cancels as \eqn{\rho \to 0}.
 #' With \eqn{G_k(t) = \int (t - u)^k f(u) du} up to \eqn{t}, two series in

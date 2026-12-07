@@ -9,6 +9,11 @@
 # series is, see `.stacy_series()`. The total diverges for xi > 0, so the
 # upper transform is `Inf` there, and it has no closed form for xi < 0, so it
 # is `NaN` there.
+#
+# `.loglogistic_series()` keeps its own copy of the summation loop of
+# `.stacy_series()`. The Stacy loop sums a first term that is the log CDF and
+# can underflow, while here the CDF is factored out so the first term is 1.
+# The Stan and C++ series mirror each loop in the same way.
 
 #' Log-logistic shape and scale for the tilt transform
 #'
@@ -171,17 +176,9 @@
 #' @exportS3Method
 .pcens_tilt_transform.pcens_pllogis <- function(object, t, xi, upper) {
   p <- .loglogistic_tilt_params(object)
-  if (length(xi) == 1L) {
-    return(.loglogistic_log_transform(t, xi, p$shape, p$scale, upper))
-  }
-  out <- log_loss <- rep(NaN, length(t))
-  for (x in unique(xi)) {
-    at <- which(xi == x)
-    part <- .loglogistic_log_transform(t[at], x, p$shape, p$scale, upper)
-    out[at] <- part
-    log_loss[at] <- attr(part, "log_loss")
-  }
-  structure(out, log_loss = log_loss)
+  .tilt_transform_by_xi(t, xi, function(t, x) {
+    .loglogistic_log_transform(t, x, p$shape, p$scale, upper)
+  })
 }
 
 #' @exportS3Method
