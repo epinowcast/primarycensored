@@ -1,7 +1,7 @@
 skip_on_cran()
 
 # Shape gradients of the uniform primary log CDF for small Weibull and
-# generalised gamma shapes (#393). The partial expectation term needs
+# generalised gamma shapes. The partial expectation term needs
 # log P(a, x) with a = k + 1 / shape, so a is large when the shape is small,
 # and Stan's gamma_lcdf() shape gradient is then inaccurate where x is small
 # against a.

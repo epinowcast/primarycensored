@@ -56,8 +56,7 @@
 
 ## Bug fixes
 
-- The Stan gradient of the uniform primary log CDF with respect to the Weibull shape is now right for small shapes, for example 0.05, where it was off by up to 12%.
-  See #393.
+- The Stan gradient of the uniform primary log CDF with respect to the Weibull shape is now accurate for small shapes such as 0.05. The C++ path was already accurate (#393).
 - `pcd_as_stan_data()` now gives the discrete hazard models the same default prior on `log_sigma` as `fitdistdoublecens()`, normal with mean `log(0.5)`, in place of mean 0.
 - `dprimarycensored()` and `pprimarycensored()` again take delay and primary distribution parameters given per row, with one value for each element of `x` or `q`. Since the vector settings were added they reused the first value for every row (#439).
 - The numerical paths of `pcens_cdf()` and the Stan functions no longer return 0 or an error for delays that are small relative to the primary window.
