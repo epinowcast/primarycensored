@@ -1170,3 +1170,42 @@ test_that("the normal log CDF has an exact gradient in the deep lower tail", {
     )
   }
 })
+
+test_that("the lognormal tilt leaves costly and non-finite parameters to the
+  ODE", {
+  # The quadrature costs a panel per 1.8 of sdlog and the series needs
+  # finite parameters, so both stop at sdlog 18 and at non-finite values
+  expect_identical(check_for_tilt_transform(1L, -0.5, c(0, 18)), 1L)
+  expect_identical(check_for_tilt_transform(1L, 0.5, c(0, 18)), 1L)
+  for (xi in c(-0.5, 0.5, 535)) {
+    expect_identical(check_for_tilt_transform(1L, xi, c(0, 18.5)), 0L)
+    expect_identical(check_for_tilt_transform(1L, xi, c(0, Inf)), 0L)
+    expect_identical(check_for_tilt_transform(1L, xi, c(Inf, 1)), 0L)
+    expect_identical(check_for_tilt_transform(1L, xi, c(-Inf, 1)), 0L)
+  }
+  expect_identical(check_for_tilt_transform(1L, -0.5, c(-600, 1e7)), 0L)
+  # A series that does not settle is `nan`, so the caller uses the ODE
+  expect_true(is.nan(primarycensored_lognormal_tilt_series(1, 0, Inf, 535)))
+  # Such parameters take the ODE path, without a long quadrature
+  far <- list(dist_id = 1L, params = c(-600, 1e7), positive = TRUE)
+  start <- Sys.time()
+  expect_true(all(uses_ode(c(1, 5), far, 1, 0.5)))
+  expect_lt(as.numeric(difftime(Sys.time(), start, units = "secs")), 1)
+  # The log CDF and its slope in sdlog are continuous across the cut-off
+  lcdf_at <- function(sdlog, rho) {
+    primarycensored_lcdf(
+      5, 1L, c(1.6, sdlog), 2, 0, Inf, 2L, rho
+    )
+  }
+  for (rho in c(-0.2, 0.2)) {
+    below <- lcdf_at(18 - 1e-6, rho)
+    above <- lcdf_at(18 + 1e-6, rho)
+    expect_equal(above, below, tolerance = 1e-6, info = paste("rho", rho))
+    h <- 1e-3
+    slope_below <- (lcdf_at(18 - 1e-6, rho) - lcdf_at(18 - h, rho)) / h
+    slope_above <- (lcdf_at(18 + h, rho) - lcdf_at(18 + 1e-6, rho)) / h
+    expect_equal(
+      slope_above, slope_below, tolerance = 1e-3, info = paste("rho", rho)
+    )
+  }
+})
