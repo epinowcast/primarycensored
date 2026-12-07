@@ -1,7 +1,0 @@
-<map id="check_for_analytical_vectorized" name="check_for_analytical_vectorized">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,23,145,64"/>
-<area shape="rect" id="Node000002" href="$group__exponential__tilt__solutions.html#ga44126871eb041af96622c1338605cef8" title=" " alt="" coords="217,5,336,31"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="145,32,202,25,202,30,145,37"/>
-<area shape="rect" id="Node000003" href="$group__analytical__solution__helpers.html#ga63328e760e16acbc3020f24fd5bc50de" title=" " alt="" coords="193,55,361,80"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="145,49,177,53,177,58,145,54"/>
-</map>

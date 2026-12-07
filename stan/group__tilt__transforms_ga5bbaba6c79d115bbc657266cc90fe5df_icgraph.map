@@ -1,5 +1,7 @@
 <map id="primarycensored_log_diff_exp" name="primarycensored_log_diff_exp">
-<area shape="rect" id="Node000001" title=" " alt="" coords="191,5,331,46"/>
-<area shape="rect" id="Node000002" href="$group__tilt__transforms.html#ga693972bbc2a4855ed3d7b3e19d6b462d" title=" " alt="" coords="5,5,143,46"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="175,28,143,28,143,23,175,23"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="191,39,331,79"/>
+<area shape="rect" id="Node000002" href="$group__analytical__solution__helpers.html#gabe110b1ba65ffbc4e7202dfee93ca439" title=" " alt="" coords="9,5,139,46"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="175,46,139,40,140,35,176,41"/>
+<area shape="rect" id="Node000003" href="$group__tilt__transforms.html#ga693972bbc2a4855ed3d7b3e19d6b462d" title=" " alt="" coords="5,71,143,111"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="176,76,143,82,143,77,175,71"/>
 </map>

@@ -137,6 +137,8 @@ Functions</h2></td></tr>
 <tr class="separator:ga435887da77ef71daacacddbaf3f1113f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gac32e3bd0460d97e0eac5d948425540d7" id="r_gac32e3bd0460d97e0eac5d948425540d7"><td class="memItemLeft" align="right" valign="top">real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gac32e3bd0460d97e0eac5d948425540d7">primarycensored_gengamma_uniform_lcdf</a> (data real d, real q, array[] real params, data real pwindow)</td></tr>
 <tr class="separator:gac32e3bd0460d97e0eac5d948425540d7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga195c8b93bab1c5299e6ebfadd32c8dc2" id="r_ga195c8b93bab1c5299e6ebfadd32c8dc2"><td class="memItemLeft" align="right" valign="top">real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga195c8b93bab1c5299e6ebfadd32c8dc2">primarycensored_loglogistic_uniform_lcdf</a> (data real d, real q, array[] real params, data real pwindow)</td></tr>
+<tr class="separator:ga195c8b93bab1c5299e6ebfadd32c8dc2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga9a23e4c237b331bc4de24caf05aa160c" id="r_ga9a23e4c237b331bc4de24caf05aa160c"><td class="memItemLeft" align="right" valign="top">real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga9a23e4c237b331bc4de24caf05aa160c">primarycensored_analytical_lcdf_raw</a> (data real d, int dist_id, array[] real params, data real pwindow, int primary_id, array[] real primary_params)</td></tr>
 <tr class="separator:ga9a23e4c237b331bc4de24caf05aa160c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gab34e087915f10297d0afc22245f7fee1" id="r_gab34e087915f10297d0afc22245f7fee1"><td class="memItemLeft" align="right" valign="top">real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gab34e087915f10297d0afc22245f7fee1">primarycensored_analytical_lcdf</a> (data real d, int dist_id, array[] real params, data real pwindow, data real L, data real D, int primary_id, array[] real primary_params)</td></tr>
@@ -147,6 +149,8 @@ Functions</h2></td></tr>
 <tr class="separator:ga6b14facbbd148a0571075e4ff51be274"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga788920271cf58aa39c8862704a7dad3c" id="r_ga788920271cf58aa39c8862704a7dad3c"><td class="memItemLeft" align="right" valign="top">vector&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga788920271cf58aa39c8862704a7dad3c">primarycensored_uniform_terms_lcdf_vectorized</a> (data int start, data int n, data int dist_id, array[] real params, data real pwindow)</td></tr>
 <tr class="separator:ga788920271cf58aa39c8862704a7dad3c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga25fc62e1e0d4fd08c40727d72d0c82cc" id="r_ga25fc62e1e0d4fd08c40727d72d0c82cc"><td class="memItemLeft" align="right" valign="top">vector&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga25fc62e1e0d4fd08c40727d72d0c82cc">primarycensored_loglogistic_uniform_lcdf_vectorized</a> (data int start, data int n, array[] real params, data real pwindow)</td></tr>
+<tr class="separator:ga25fc62e1e0d4fd08c40727d72d0c82cc"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gaf3549df611c158eaccee850975a1e260" id="r_gaf3549df611c158eaccee850975a1e260"><td class="memItemLeft" align="right" valign="top">real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gaf3549df611c158eaccee850975a1e260">primarycensored_uniform_lcdf</a> (data real d, data int dist_id, array[] real params, data real pwindow)</td></tr>
 <tr class="separator:gaf3549df611c158eaccee850975a1e260"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga4946ab57836f3150e1e4dd69ed0f9d99" id="r_ga4946ab57836f3150e1e4dd69ed0f9d99"><td class="memItemLeft" align="right" valign="top">vector&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga4946ab57836f3150e1e4dd69ed0f9d99">primarycensored_uniform_lcdf_vectorized</a> (data int start, data int n, data int dist_id, array[] real params, data real pwindow)</td></tr>
@@ -219,170 +223,35 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Primary event censored CDF, normalized over [L, D] if truncation is applied </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00795">795</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
-<div class="dynheader">
-Here is the call graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="group__primary__event__analytical__distributions_gaedf79a16588b8a36e0304a01e7c060a7_cgraph.png" border="0" usemap="#agroup__primary__event__analytical__distributions_gaedf79a16588b8a36e0304a01e7c060a7_cgraph" alt=""/></div>
-<map name="agroup__primary__event__analytical__distributions_gaedf79a16588b8a36e0304a01e7c060a7_cgraph" id="agroup__primary__event__analytical__distributions_gaedf79a16588b8a36e0304a01e7c060a7_cgraph">
-<area shape="rect" title=" " alt="" coords="5,872,208,898"/>
-<area shape="rect" href="group__primary__event__analytical__distributions.html#gab34e087915f10297d0afc22245f7fee1" title=" " alt="" coords="256,929,461,955"/>
-<area shape="poly" title=" " alt="" coords="167,896,285,923,283,928,166,901"/>
-<area shape="rect" href="group__delay__log__cdfs.html#gac677200fa47a95f644537be481450960" title=" " alt="" coords="1828,835,2000,860"/>
-<area shape="poly" title=" " alt="" coords="384,953,442,983,528,1024,636,1068,761,1108,897,1139,968,1148,1038,1152,1109,1150,1179,1142,1247,1126,1312,1101,1328,1090,1336,1076,1344,1061,1360,1047,1417,1014,1467,992,1515,978,1560,969,1656,951,1710,936,1771,913,1819,886,1866,865,1868,869,1821,891,1773,918,1711,941,1657,956,1561,974,1516,983,1469,997,1419,1018,1363,1051,1349,1065,1341,1079,1331,1094,1315,1106,1248,1131,1180,1147,1109,1156,1038,1157,967,1153,896,1144,760,1113,634,1073,525,1029,439,988,382,958"/>
-<area shape="rect" href="group__primary__event__analytical__distributions.html#ga9a23e4c237b331bc4de24caf05aa160c" title=" " alt="" coords="1128,359,1305,400"/>
-<area shape="poly" title=" " alt="" coords="375,927,521,814,626,737,736,661,854,586,973,514,1162,405,1165,410,975,519,857,590,739,666,629,742,524,819,378,931"/>
-<area shape="rect" href="primarycensored_8stan.html#a1bd5e1e0fb7c8162729c535d4e1175d1" title=" " alt="" coords="1140,986,1293,1026"/>
-<area shape="poly" title=" " alt="" coords="462,947,1124,997,1124,1002,461,952"/>
-<area shape="rect" href="primarycensored_8stan.html#a265a7a4cb9d9f28774aa815d74570f47" title=" " alt="" coords="1146,1051,1286,1092"/>
-<area shape="poly" title=" " alt="" coords="425,953,509,969,854,1022,1131,1058,1130,1064,853,1027,509,974,424,958"/>
-<area shape="rect" href="primarycensored_8stan.html#ae87aca017577bc03680c5f0bca4637e6" title=" " alt="" coords="509,864,689,905"/>
-<area shape="poly" title=" " alt="" coords="415,926,495,907,497,912,416,931"/>
-<area shape="poly" title=" " alt="" coords="1283,398,1362,424,1427,440,1485,448,1588,457,1635,465,1681,482,1727,510,1774,555,1796,589,1804,624,1803,657,1798,691,1793,723,1792,756,1800,788,1822,820,1825,823,1821,827,1818,824,1796,790,1787,756,1787,723,1793,690,1798,657,1799,624,1791,592,1770,559,1724,514,1679,486,1634,470,1587,462,1484,454,1426,445,1361,429,1281,403"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga48fce287e3b6df4c7bd8b75c5f3fd708" title=" " alt="" coords="1380,268,1537,294"/>
-<area shape="poly" title=" " alt="" coords="1251,356,1302,329,1360,302,1380,296,1381,301,1362,307,1304,334,1253,361"/>
-<area shape="rect" href="group__exponential__tilt__solutions.html#ga44126871eb041af96622c1338605cef8" title=" " alt="" coords="1399,569,1518,595"/>
-<area shape="poly" title=" " alt="" coords="1232,398,1283,471,1320,512,1363,548,1387,561,1385,566,1360,552,1316,516,1279,475,1227,402"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga63328e760e16acbc3020f24fd5bc50de" title=" " alt="" coords="1604,569,1772,595"/>
-<area shape="poly" title=" " alt="" coords="1238,398,1291,448,1326,475,1363,497,1406,514,1469,532,1605,563,1604,568,1467,537,1405,519,1360,502,1323,479,1288,452,1235,402"/>
-<area shape="rect" href="nonparametric_8stan.html#aaa4a0e181293de9c80c3af8f03b852db" title=" " alt="" coords="1392,167,1525,192"/>
-<area shape="poly" title=" " alt="" coords="1228,357,1279,285,1317,245,1360,209,1385,196,1388,201,1363,214,1320,248,1283,289,1232,360"/>
-<area shape="rect" href="nonparametric_8stan.html#a7478bc2ddbf41081e9b519e720d06bc7" title=" " alt="" coords="1628,73,1748,99"/>
-<area shape="poly" title=" " alt="" coords="1222,358,1240,314,1268,258,1308,200,1332,174,1360,152,1389,134,1421,120,1488,99,1553,88,1612,83,1612,88,1554,93,1489,104,1423,125,1392,139,1363,156,1336,178,1312,204,1273,261,1244,316,1227,360"/>
-<area shape="rect" href="group__exponential__tilt__solutions.html#gac780d640b15b75c8bd8ff4c711648177" title=" " alt="" coords="1366,367,1551,392"/>
-<area shape="poly" title=" " alt="" coords="1305,377,1350,377,1350,382,1305,382"/>
-<area shape="rect" href="group__primary__event__analytical__distributions.html#gaf3549df611c158eaccee850975a1e260" title=" " alt="" coords="1361,317,1556,343"/>
-<area shape="poly" title=" " alt="" coords="1305,359,1377,344,1378,349,1306,364"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gaccd010f51a29cc10b7f603b8fe9fd6ee" title=" " alt="" coords="1605,407,1771,448"/>
-<area shape="poly" title=" " alt="" coords="1306,394,1362,402,1480,414,1589,421,1589,426,1479,419,1361,407,1305,399"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gac9d640b5a0f8a90df6442a87ccb7270c" title=" " alt="" coords="1605,292,1771,333"/>
-<area shape="poly" title=" " alt="" coords="1231,357,1284,302,1320,274,1360,253,1414,238,1457,235,1501,241,1556,253,1599,266,1638,283,1635,288,1597,271,1555,258,1501,246,1457,240,1414,243,1362,258,1323,278,1287,306,1235,361"/>
-<area shape="poly" title=" " alt="" coords="1491,164,1639,103,1641,108,1493,169"/>
-<area shape="rect" href="nonparametric_8stan.html#a7628f4b4425594d8d59df014ea39ffd9" title=" " alt="" coords="2070,556,2183,582"/>
-<area shape="poly" title=" " alt="" coords="1525,171,1645,165,1788,164,1857,168,1920,176,1973,188,2010,207,2030,230,2049,266,2082,361,2107,462,2123,540,2118,541,2102,463,2077,362,2044,269,2026,233,2007,211,1971,193,1919,181,1857,173,1787,169,1645,170,1526,177"/>
-<area shape="rect" href="primarycensored__ode_8stan.html#a4623abe9b28713988e501b18fb8893a3" title=" " alt="" coords="2081,31,2172,56"/>
-<area shape="poly" title=" " alt="" coords="1748,78,2065,47,2066,52,1749,83"/>
-<area shape="rect" href="nonparametric_8stan.html#a6e4925c65d836aea42b407c1e5629cda" title=" " alt="" coords="1854,5,1974,31"/>
-<area shape="poly" title=" " alt="" coords="1733,70,1854,33,1855,39,1734,75"/>
-<area shape="rect" href="group__exponential__growth__distributions.html#ga47c04b4df4d6d49e95e53f0151c0ead8" title=" " alt="" coords="2245,31,2353,56"/>
-<area shape="poly" title=" " alt="" coords="2172,41,2229,41,2229,46,2172,46"/>
-<area shape="rect" href="group__exponential__growth__distributions.html#gae41dce9f9c561a88a820b5a23c1dca9b" title=" " alt="" coords="2401,31,2506,56"/>
-<area shape="poly" title=" " alt="" coords="2353,41,2385,41,2385,46,2353,46"/>
-<area shape="poly" title=" " alt="" coords="1975,23,2065,34,2065,39,1974,28"/>
-<area shape="poly" title=" " alt="" coords="1551,341,1689,366,1744,380,1774,393,1795,421,1808,447,1816,474,1819,501,1814,555,1800,608,1787,661,1781,714,1783,741,1790,767,1803,794,1822,820,1824,823,1820,827,1818,824,1798,796,1785,769,1778,742,1776,714,1782,660,1795,607,1808,554,1814,501,1811,475,1803,449,1790,423,1770,398,1742,385,1687,371,1550,346"/>
-<area shape="poly" title=" " alt="" coords="1528,341,1557,352,1582,369,1605,387,1625,398,1623,402,1602,391,1579,373,1554,357,1527,346"/>
-<area shape="poly" title=" " alt="" coords="1556,320,1589,318,1589,323,1556,325"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga93d03e9b6f2bce85f3dfadf4035d7d5a" title=" " alt="" coords="1840,416,1988,457"/>
-<area shape="poly" title=" " alt="" coords="1744,332,1774,349,1789,363,1798,376,1807,389,1822,401,1831,407,1828,411,1818,406,1803,392,1794,380,1785,367,1770,354,1741,336"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gaa2a39949a53c5dcbca93e4f7e14adcc6" title=" " alt="" coords="1820,482,2008,522"/>
-<area shape="poly" title=" " alt="" coords="1750,332,1774,350,1786,365,1793,381,1798,410,1803,439,1810,453,1822,467,1826,471,1823,475,1818,471,1806,456,1798,441,1793,411,1788,382,1781,368,1770,353,1747,336"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga8385a71cb687fe480144a513d9ae992d" title=" " alt="" coords="1831,770,1997,810"/>
-<area shape="poly" title=" " alt="" coords="1754,332,1774,350,1799,391,1810,429,1813,466,1810,502,1804,577,1808,618,1822,664,1851,715,1885,757,1881,760,1847,718,1818,666,1803,619,1799,577,1805,501,1807,466,1805,430,1794,393,1770,353,1750,336"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga5af8ccbc8febfee0c0b354f7689361db" title=" " alt="" coords="1820,547,2008,588"/>
-<area shape="poly" title=" " alt="" coords="1752,332,1774,350,1790,374,1797,398,1798,444,1799,488,1806,510,1822,532,1825,535,1821,539,1818,536,1801,512,1794,489,1792,444,1792,399,1785,376,1770,353,1749,336"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gaf8ac8ed557d090b87d8deab4fc402350" title=" " alt="" coords="1822,220,2006,261"/>
-<area shape="poly" title=" " alt="" coords="1753,289,1833,264,1834,269,1755,295"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga5310126254a7c012537676bfe2bbe6c5" title=" " alt="" coords="1824,612,2004,653"/>
-<area shape="poly" title=" " alt="" coords="1753,332,1774,350,1793,383,1801,415,1801,447,1797,477,1794,507,1794,537,1802,567,1822,598,1825,601,1821,604,1818,601,1797,569,1789,538,1788,507,1792,476,1796,446,1796,416,1788,385,1770,353,1750,336"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gabc82b8750f81d620eabd36de209254d2" title=" " alt="" coords="1833,286,1995,326"/>
-<area shape="poly" title=" " alt="" coords="1771,308,1817,306,1818,312,1771,313"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga0c44e4d173824de06c7f4f08735e2a90" title=" " alt="" coords="1834,351,1994,392"/>
-<area shape="poly" title=" " alt="" coords="1769,331,1820,344,1819,350,1768,336"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga520238790007ce2d3c5dc5e658144bbe" title=" " alt="" coords="1832,106,1996,146"/>
-<area shape="poly" title=" " alt="" coords="1712,290,1875,154,1878,159,1716,294"/>
-<area shape="rect" href="group__delay__log__cdfs.html#gab7c377752c0162278bf6de74a13ea644" title=" " alt="" coords="2065,936,2188,962"/>
-<area shape="poly" title=" " alt="" coords="1989,809,2010,820,2051,861,2106,923,2102,926,2047,865,2007,824,1986,813"/>
-<area shape="rect" href="group__delay__log__cdfs.html#gaf8192f7d9cb79b67e62f2a433c945437" title=" " alt="" coords="2068,832,2185,858"/>
-<area shape="poly" title=" " alt="" coords="1997,809,2060,825,2058,830,1995,814"/>
-<area shape="rect" href="group__delay__log__cdfs.html#ga1a5d569acd7e560410c1d2653d162a28" title=" " alt="" coords="2056,220,2197,261"/>
-<area shape="poly" title=" " alt="" coords="2006,238,2041,238,2041,244,2006,244"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga2cc78a10c9ffbc81af20655c206acfc4" title=" " alt="" coords="2077,113,2176,139"/>
-<area shape="poly" title=" " alt="" coords="1996,124,2062,124,2062,129,1996,129"/>
-<area shape="poly" title=" " alt="" coords="636,862,836,751,937,701,975,685,999,680,1460,680,1500,685,1547,698,1652,741,1751,788,1821,820,1845,827,1843,832,1819,825,1748,793,1650,746,1546,703,1499,690,1460,685,999,685,977,690,939,706,838,756,638,866"/>
-<area shape="rect" href="group__primary__censored__single.html#ga9e88f6f30a8f32d8e4771826bf72e463" title=" " alt="" coords="737,907,882,932"/>
-<area shape="poly" title=" " alt="" coords="675,903,722,911,721,917,674,908"/>
-<area shape="poly" title=" " alt="" coords="737,926,477,939,476,934,737,920"/>
-<area shape="poly" title=" " alt="" coords="882,918,1119,921,1303,923,1447,921,1590,909,1771,882,1855,863,1856,868,1773,887,1590,915,1447,926,1303,928,1119,926,882,923"/>
-<area shape="poly" title=" " alt="" coords="874,930,1125,984,1124,989,873,936"/>
-<area shape="poly" title=" " alt="" coords="837,931,931,976,1035,1014,1132,1045,1131,1050,1033,1019,929,981,834,935"/>
-<area shape="poly" title=" " alt="" coords="770,909,704,896,705,891,771,903"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga4314f21c1eec021d9d505b4ce56bb110" title=" " alt="" coords="1146,744,1286,785"/>
-<area shape="poly" title=" " alt="" coords="822,904,866,863,896,841,929,822,979,802,1032,787,1131,769,1132,775,1033,793,981,807,931,827,899,846,869,868,825,908"/>
-<area shape="rect" href="group__primary__censored__single.html#ga1c048ace7a520e3d45670e4e4c14f585" title=" " alt="" coords="930,837,1071,863"/>
-<area shape="poly" title=" " alt="" coords="846,904,948,866,950,871,848,909"/>
-<area shape="poly" title=" " alt="" coords="1228,743,1280,674,1317,636,1360,604,1383,593,1385,598,1363,608,1321,640,1284,678,1232,746"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gafbcb39f95f9afcd6128039ece98c070a" title=" " alt="" coords="1389,619,1528,644"/>
-<area shape="poly" title=" " alt="" coords="1254,742,1419,650,1421,654,1256,746"/>
-<area shape="rect" href="group__tilt__transforms.html#ga29759e590fe46011b7e05c91dac623cb" title=" " alt="" coords="1378,720,1539,746"/>
-<area shape="poly" title=" " alt="" coords="1286,753,1362,743,1363,748,1287,758"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga33ffd426f455e48192a00c25d4ff6fe2" title=" " alt="" coords="1385,770,1532,810"/>
-<area shape="poly" title=" " alt="" coords="1286,769,1370,778,1369,784,1286,775"/>
-<area shape="poly" title=" " alt="" coords="1521,615,1609,596,1611,601,1522,621"/>
-<area shape="poly" title=" " alt="" coords="929,851,882,850,737,850,623,851,509,855,224,877,223,871,509,850,623,846,737,845,882,845,930,846"/>
-<area shape="poly" title=" " alt="" coords="1072,847,1812,845,1812,850,1072,853"/>
-<area shape="poly" title=" " alt="" coords="1021,861,1176,974,1173,978,1018,866"/>
-<area shape="poly" title=" " alt="" coords="1009,862,1023,897,1046,944,1079,993,1121,1036,1134,1045,1131,1049,1117,1040,1075,996,1042,946,1018,899,1004,864"/>
-<area shape="poly" title=" " alt="" coords="929,859,705,878,705,873,929,854"/>
-<area shape="poly" title=" " alt="" coords="1034,834,1148,789,1150,794,1036,839"/>
-<area shape="rect" href="group__primary__censored__single.html#ga1ef7de8476ade76bb38d9a20da765d1b" title=" " alt="" coords="1119,885,1313,911"/>
-<area shape="poly" title=" " alt="" coords="1062,861,1141,879,1140,884,1061,866"/>
-<area shape="poly" title=" " alt="" coords="1314,892,1524,882,1772,864,1812,859,1813,864,1772,869,1524,887,1314,897"/>
-<area shape="rect" href="group__ode.html#ga36bcf9457dc8dca5bb617405733b2d0f" title=" " alt="" coords="1386,1061,1531,1087"/>
-<area shape="poly" title=" " alt="" coords="1237,909,1428,1050,1425,1054,1234,914"/>
-<area shape="rect" href="group__delay__log__cdfs.html#ga0761ffd0ab06dc8b52d0ef30090941ce" title=" " alt="" coords="1653,1061,1723,1087"/>
-<area shape="poly" title=" " alt="" coords="1531,1072,1637,1072,1637,1077,1531,1077"/>
-<area shape="rect" href="group__primary__distribution__log__pdfs.html#gacfee86fff92c3be55fc4bfe7e5ea8fd3" title=" " alt="" coords="1642,1161,1734,1187"/>
-<area shape="poly" title=" " alt="" coords="1491,1085,1643,1152,1641,1157,1489,1090"/>
-<area shape="poly" title=" " alt="" coords="1723,1066,1748,1056,1770,1040,1784,1020,1791,1001,1793,960,1795,920,1803,899,1818,878,1833,866,1836,870,1822,881,1807,901,1800,921,1798,961,1796,1002,1789,1023,1774,1044,1751,1061,1724,1071"/>
-<area shape="poly" title=" " alt="" coords="1722,1063,1747,1054,1770,1040,1785,1023,1792,1005,1801,988,1819,972,1876,948,1937,936,1997,933,2050,935,2050,941,1997,938,1937,942,1877,953,1821,976,1805,991,1797,1008,1790,1026,1774,1044,1749,1059,1724,1068"/>
-<area shape="poly" title=" " alt="" coords="1723,1065,1748,1055,1770,1040,1781,1027,1787,1015,1793,988,1799,962,1806,948,1818,935,1852,919,1913,899,2057,859,2058,865,1915,904,1854,924,1822,939,1811,951,1804,964,1798,990,1792,1016,1785,1030,1774,1044,1750,1060,1724,1070"/>
-<area shape="rect" href="group__delay__log__cdfs.html#gade2c3354d41076d674ee0d0f601020a3" title=" " alt="" coords="1858,1036,1971,1062"/>
-<area shape="poly" title=" " alt="" coords="1723,1068,1841,1054,1842,1060,1724,1073"/>
-<area shape="rect" href="group__delay__log__cdfs.html#ga73fe2c7117cb1128e5a863ab21317683" title=" " alt="" coords="1827,1085,2001,1111"/>
-<area shape="poly" title=" " alt="" coords="1724,1075,1812,1085,1811,1090,1723,1081"/>
-<area shape="rect" href="nonparametric_8stan.html#a03e3aad866bd81f69bc72da66bc5a184" title=" " alt="" coords="1867,987,1961,1012"/>
-<area shape="poly" title=" " alt="" coords="1722,1058,1771,1040,1819,1021,1851,1012,1853,1017,1821,1026,1773,1045,1724,1063"/>
-<area shape="rect" href="nonparametric_8stan.html#a2b6a89a9f545005b8ab818cfa32dd086" title=" " alt="" coords="2086,1061,2167,1087"/>
-<area shape="poly" title=" " alt="" coords="1717,1085,1764,1105,1821,1121,1873,1130,1914,1133,1956,1130,2008,1121,2049,1108,2087,1092,2089,1097,2051,1113,2009,1126,1956,1135,1914,1138,1872,1135,1819,1126,1763,1110,1715,1090"/>
-<area shape="poly" title=" " alt="" coords="1971,1035,2007,1022,2054,997,2095,969,2098,974,2057,1001,2009,1027,1972,1040"/>
-<area shape="poly" title=" " alt="" coords="1925,985,1964,936,2006,872,2043,796,2074,718,2115,596,2120,598,2079,720,2048,798,2011,874,1968,939,1929,988"/>
-<area shape="poly" title=" " alt="" coords="1962,1007,2009,1021,2085,1052,2083,1057,2007,1026,1961,1012"/>
-<area shape="rect" href="group__exponential__growth__distributions.html#ga5aa3a650437bfdb837185cb79c829662" title=" " alt="" coords="1860,1187,1968,1212"/>
-<area shape="poly" title=" " alt="" coords="1734,1177,1845,1189,1844,1194,1734,1182"/>
-</map>
-</div>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01201">1201</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="group__primary__event__analytical__distributions_gaedf79a16588b8a36e0304a01e7c060a7_icgraph.png" border="0" usemap="#agroup__primary__event__analytical__distributions_gaedf79a16588b8a36e0304a01e7c060a7_icgraph" alt=""/></div>
 <map name="agroup__primary__event__analytical__distributions_gaedf79a16588b8a36e0304a01e7c060a7_icgraph" id="agroup__primary__event__analytical__distributions_gaedf79a16588b8a36e0304a01e7c060a7_icgraph">
-<area shape="rect" title=" " alt="" coords="1068,11,1270,36"/>
-<area shape="rect" href="group__primary__censored__single.html#ga1c048ace7a520e3d45670e4e4c14f585" title=" " alt="" coords="879,39,1020,64"/>
-<area shape="poly" title=" " alt="" coords="1053,41,1021,45,1020,40,1052,36"/>
-<area shape="rect" href="group__primary__censored__single.html#ga9e88f6f30a8f32d8e4771826bf72e463" title=" " alt="" coords="686,121,831,147"/>
-<area shape="poly" title=" " alt="" coords="905,73,792,123,789,118,903,68"/>
-<area shape="rect" href="group__primary__censored__vectorized.html#ga35f0d2b3f2330f648be4242118669cd9" title=" " alt="" coords="476,247,620,288"/>
-<area shape="poly" title=" " alt="" coords="736,160,693,199,640,238,617,249,615,244,637,233,690,195,733,156"/>
-<area shape="rect" href="group__primary__censored__vectorized.html#ga11d79d0886e7c1828c78e68aa74e67dc" title=" " alt="" coords="232,275,383,316"/>
-<area shape="poly" title=" " alt="" coords="749,163,733,197,710,236,679,273,640,302,608,315,575,324,507,331,441,327,383,318,384,313,442,322,507,325,574,319,607,310,637,297,675,269,706,233,729,194,745,160"/>
-<area shape="rect" href="group__primary__censored__vectorized.html#ga32896c0db5b991b56e15c8d204f0763d" title=" " alt="" coords="233,117,382,143"/>
-<area shape="poly" title=" " alt="" coords="671,136,382,133,382,128,671,131"/>
-<area shape="rect" href="group__primary__censored__single.html#ga9dd889406826dfe58ea658440784c9a7" title=" " alt="" coords="474,197,622,223"/>
-<area shape="poly" title=" " alt="" coords="708,155,639,181,588,199,586,194,637,176,706,150"/>
-<area shape="rect" href="primarycensored_8stan.html#ae87aca017577bc03680c5f0bca4637e6" title=" " alt="" coords="458,31,638,72"/>
-<area shape="poly" title=" " alt="" coords="688,118,583,75,585,70,690,113"/>
-<area shape="poly" title=" " alt="" coords="461,280,384,289,383,284,460,275"/>
-<area shape="rect" href="group__primary__censored__vectorized.html#ga7bf306228dadd0b06abc4a583439cdc9" title=" " alt="" coords="5,275,157,316"/>
-<area shape="poly" title=" " alt="" coords="217,298,157,298,157,293,217,293"/>
-<area shape="rect" href="group__primary__censored__single.html#ga2a1155a9ec8b2007be790fafd45bf0c9" title=" " alt="" coords="235,197,380,223"/>
-<area shape="poly" title=" " alt="" coords="458,213,381,213,381,207,458,207"/>
-<area shape="poly" title=" " alt="" coords="654,49,878,49,878,54,654,54"/>
-<area shape="poly" title=" " alt="" coords="639,75,738,118,736,123,637,80"/>
-<area shape="poly" title=" " alt="" coords="470,80,350,119,348,114,468,75"/>
-<area shape="rect" href="group__primary__event__analytical__distributions.html#gab34e087915f10297d0afc22245f7fee1" title=" " alt="" coords="205,39,410,64"/>
-<area shape="poly" title=" " alt="" coords="442,54,411,54,411,49,442,49"/>
-<area shape="poly" title=" " alt="" coords="373,32,458,17,625,5,792,3,945,7,1068,13,1067,19,944,12,792,8,625,11,458,22,374,37"/>
-<area shape="poly" title=" " alt="" coords="384,65,458,81,686,120,685,126,458,86,383,71"/>
+<area shape="rect" title=" " alt="" coords="1014,199,1216,224"/>
+<area shape="rect" href="group__primary__censored__single.html#ga1c048ace7a520e3d45670e4e4c14f585" title=" " alt="" coords="825,199,966,224"/>
+<area shape="poly" title=" " alt="" coords="998,214,966,214,966,209,998,209"/>
+<area shape="rect" href="group__primary__censored__single.html#ga9e88f6f30a8f32d8e4771826bf72e463" title=" " alt="" coords="632,171,777,196"/>
+<area shape="poly" title=" " alt="" coords="809,202,777,197,777,191,810,196"/>
+<area shape="rect" href="group__primary__censored__vectorized.html#ga35f0d2b3f2330f648be4242118669cd9" title=" " alt="" coords="422,55,566,96"/>
+<area shape="poly" title=" " alt="" coords="668,165,583,117,545,99,547,94,586,112,671,160"/>
+<area shape="rect" href="group__primary__censored__vectorized.html#ga11d79d0886e7c1828c78e68aa74e67dc" title=" " alt="" coords="205,96,356,137"/>
+<area shape="poly" title=" " alt="" coords="617,173,356,131,357,126,618,167"/>
+<area shape="rect" href="group__primary__censored__vectorized.html#ga32896c0db5b991b56e15c8d204f0763d" title=" " alt="" coords="206,187,354,212"/>
+<area shape="poly" title=" " alt="" coords="617,189,355,199,355,194,617,184"/>
+<area shape="rect" href="group__primary__censored__single.html#ga9dd889406826dfe58ea658440784c9a7" title=" " alt="" coords="420,5,568,31"/>
+<area shape="poly" title=" " alt="" coords="686,159,644,101,615,71,583,46,559,34,561,29,586,41,619,67,648,98,690,156"/>
+<area shape="rect" href="primarycensored_8stan.html#ae87aca017577bc03680c5f0bca4637e6" title=" " alt="" coords="404,220,584,261"/>
+<area shape="poly" title=" " alt="" coords="663,205,585,228,584,223,662,199"/>
+<area shape="poly" title=" " alt="" coords="407,95,357,105,356,100,406,90"/>
+<area shape="rect" href="group__primary__censored__vectorized.html#ga7bf306228dadd0b06abc4a583439cdc9" title=" " alt="" coords="5,96,157,137"/>
+<area shape="poly" title=" " alt="" coords="189,120,157,120,157,114,189,114"/>
+<area shape="rect" href="group__primary__censored__single.html#ga2a1155a9ec8b2007be790fafd45bf0c9" title=" " alt="" coords="208,5,353,31"/>
+<area shape="poly" title=" " alt="" coords="404,21,353,21,353,16,404,16"/>
+<area shape="poly" title=" " alt="" coords="600,230,824,214,824,219,600,236"/>
+<area shape="poly" title=" " alt="" coords="556,213,631,192,632,197,558,218"/>
+<area shape="poly" title=" " alt="" coords="389,223,350,216,351,210,390,218"/>
 </map>
 </div>
 
@@ -452,170 +321,35 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Primary event censored log CDF, normalized over [L, D] if truncation is applied </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00750">750</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
-<div class="dynheader">
-Here is the call graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="group__primary__event__analytical__distributions_gab34e087915f10297d0afc22245f7fee1_cgraph.png" border="0" usemap="#agroup__primary__event__analytical__distributions_gab34e087915f10297d0afc22245f7fee1_cgraph" alt=""/></div>
-<map name="agroup__primary__event__analytical__distributions_gab34e087915f10297d0afc22245f7fee1_cgraph" id="agroup__primary__event__analytical__distributions_gab34e087915f10297d0afc22245f7fee1_cgraph">
-<area shape="rect" title=" " alt="" coords="5,800,211,826"/>
-<area shape="rect" href="group__delay__log__cdfs.html#gac677200fa47a95f644537be481450960" title=" " alt="" coords="1586,848,1758,874"/>
-<area shape="poly" title=" " alt="" coords="121,824,176,889,216,927,260,961,337,1012,401,1047,433,1059,468,1067,509,1072,558,1074,751,1074,926,1070,1151,1054,1265,1040,1370,1020,1461,995,1498,979,1528,963,1544,947,1552,929,1560,911,1576,892,1601,878,1603,882,1579,896,1564,914,1557,931,1549,950,1531,967,1500,984,1462,1000,1372,1025,1266,1045,1151,1059,926,1075,751,1079,558,1079,509,1078,467,1073,431,1064,399,1052,334,1016,257,966,212,931,172,892,117,828"/>
-<area shape="rect" href="group__primary__event__analytical__distributions.html#ga9a23e4c237b331bc4de24caf05aa160c" title=" " alt="" coords="881,372,1058,413"/>
-<area shape="poly" title=" " alt="" coords="123,797,181,752,257,701,432,610,610,529,770,463,894,416,896,421,772,468,612,534,434,614,260,706,184,757,127,802"/>
-<area shape="rect" href="primarycensored_8stan.html#a1bd5e1e0fb7c8162729c535d4e1175d1" title=" " alt="" coords="893,618,1046,658"/>
-<area shape="poly" title=" " alt="" coords="138,797,258,750,465,682,558,659,679,640,782,631,877,631,877,636,782,637,680,645,559,665,467,687,260,755,140,802"/>
-<area shape="rect" href="primarycensored_8stan.html#a265a7a4cb9d9f28774aa815d74570f47" title=" " alt="" coords="900,948,1040,989"/>
-<area shape="poly" title=" " alt="" coords="156,824,380,883,528,917,680,945,786,957,884,963,884,969,786,962,679,950,527,922,378,888,154,829"/>
-<area shape="rect" href="primarycensored_8stan.html#ae87aca017577bc03680c5f0bca4637e6" title=" " alt="" coords="259,792,439,833"/>
-<area shape="poly" title=" " alt="" coords="211,810,243,810,243,816,211,816"/>
-<area shape="poly" title=" " alt="" coords="1007,411,1060,440,1120,466,1182,484,1239,490,1342,489,1390,492,1437,502,1484,526,1532,567,1555,601,1563,635,1562,669,1557,702,1551,735,1550,768,1558,801,1580,834,1583,837,1579,840,1576,837,1553,803,1545,769,1546,735,1551,701,1557,668,1558,635,1550,603,1528,571,1481,530,1435,507,1389,497,1342,495,1239,496,1181,489,1118,471,1057,444,1005,416"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga48fce287e3b6df4c7bd8b75c5f3fd708" title=" " alt="" coords="1138,329,1294,355"/>
-<area shape="poly" title=" " alt="" coords="1059,372,1135,356,1136,361,1060,377"/>
-<area shape="rect" href="group__exponential__tilt__solutions.html#ga44126871eb041af96622c1338605cef8" title=" " alt="" coords="1156,583,1276,608"/>
-<area shape="poly" title=" " alt="" coords="986,412,1039,485,1077,526,1120,561,1146,574,1143,579,1118,566,1073,530,1035,488,981,415"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga63328e760e16acbc3020f24fd5bc50de" title=" " alt="" coords="1361,581,1530,607"/>
-<area shape="poly" title=" " alt="" coords="992,412,1047,462,1082,488,1120,510,1164,527,1226,544,1362,575,1360,580,1225,549,1162,532,1118,515,1079,492,1044,466,989,415"/>
-<area shape="rect" href="nonparametric_8stan.html#aaa4a0e181293de9c80c3af8f03b852db" title=" " alt="" coords="1150,107,1283,132"/>
-<area shape="poly" title=" " alt="" coords="987,371,1117,222,1190,142,1194,146,1121,225,991,374"/>
-<area shape="rect" href="nonparametric_8stan.html#a7478bc2ddbf41081e9b519e720d06bc7" title=" " alt="" coords="1385,56,1506,82"/>
-<area shape="poly" title=" " alt="" coords="972,371,985,314,1011,236,1030,196,1054,157,1083,121,1117,92,1147,75,1179,63,1246,50,1312,48,1370,52,1370,58,1311,53,1246,55,1180,68,1149,80,1121,96,1087,125,1058,160,1034,198,1016,238,990,315,977,373"/>
-<area shape="rect" href="group__exponential__tilt__solutions.html#gac780d640b15b75c8bd8ff4c711648177" title=" " alt="" coords="1124,431,1309,456"/>
-<area shape="poly" title=" " alt="" coords="1060,409,1136,424,1135,430,1059,414"/>
-<area shape="rect" href="group__primary__event__analytical__distributions.html#gaf3549df611c158eaccee850975a1e260" title=" " alt="" coords="1119,280,1313,306"/>
-<area shape="poly" title=" " alt="" coords="1005,370,1057,341,1118,314,1137,308,1139,313,1120,319,1060,346,1007,374"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gaccd010f51a29cc10b7f603b8fe9fd6ee" title=" " alt="" coords="1362,402,1529,442"/>
-<area shape="poly" title=" " alt="" coords="1059,396,1347,413,1347,419,1059,401"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gac9d640b5a0f8a90df6442a87ccb7270c" title=" " alt="" coords="1362,287,1529,328"/>
-<area shape="poly" title=" " alt="" coords="985,370,1039,315,1076,286,1118,265,1151,256,1186,251,1255,252,1321,263,1378,279,1377,284,1320,268,1255,257,1186,256,1152,261,1120,270,1079,291,1043,319,989,374"/>
-<area shape="poly" title=" " alt="" coords="1277,103,1370,83,1371,88,1278,109"/>
-<area shape="rect" href="nonparametric_8stan.html#a7628f4b4425594d8d59df014ea39ffd9" title=" " alt="" coords="1828,1025,1941,1051"/>
-<area shape="poly" title=" " alt="" coords="1283,109,1404,100,1549,96,1619,100,1682,108,1733,122,1752,131,1768,143,1780,163,1788,196,1798,293,1801,419,1801,560,1800,830,1804,930,1809,965,1816,986,1828,1002,1843,1015,1840,1019,1824,1005,1812,989,1804,966,1799,931,1794,830,1796,560,1796,419,1793,293,1783,197,1775,165,1764,147,1750,136,1731,127,1680,113,1618,105,1549,102,1405,105,1284,115"/>
-<area shape="rect" href="primarycensored__ode_8stan.html#a4623abe9b28713988e501b18fb8893a3" title=" " alt="" coords="1838,31,1930,56"/>
-<area shape="poly" title=" " alt="" coords="1506,63,1823,44,1823,50,1506,68"/>
-<area shape="rect" href="nonparametric_8stan.html#a6e4925c65d836aea42b407c1e5629cda" title=" " alt="" coords="1612,5,1732,31"/>
-<area shape="poly" title=" " alt="" coords="1506,53,1596,32,1597,37,1507,58"/>
-<area shape="rect" href="group__exponential__growth__distributions.html#ga47c04b4df4d6d49e95e53f0151c0ead8" title=" " alt="" coords="2002,31,2111,56"/>
-<area shape="poly" title=" " alt="" coords="1930,41,1987,41,1987,46,1930,46"/>
-<area shape="rect" href="group__exponential__growth__distributions.html#gae41dce9f9c561a88a820b5a23c1dca9b" title=" " alt="" coords="2159,31,2264,56"/>
-<area shape="poly" title=" " alt="" coords="2111,41,2143,41,2143,46,2111,46"/>
-<area shape="poly" title=" " alt="" coords="1732,23,1823,34,1822,39,1732,28"/>
-<area shape="poly" title=" " alt="" coords="1280,304,1314,314,1362,337,1388,345,1412,348,1454,350,1474,352,1494,358,1513,370,1532,388,1552,417,1565,446,1573,475,1575,503,1569,559,1556,614,1542,669,1536,724,1539,751,1546,778,1560,806,1580,834,1582,836,1578,840,1576,837,1555,809,1541,780,1534,752,1531,724,1537,668,1550,613,1564,558,1570,503,1568,476,1560,448,1547,420,1528,392,1509,374,1491,363,1473,358,1454,355,1411,353,1387,350,1360,342,1312,319,1278,309"/>
-<area shape="poly" title=" " alt="" coords="1294,304,1315,315,1332,331,1341,348,1348,365,1363,382,1378,392,1374,396,1360,385,1344,368,1336,350,1327,334,1312,319,1292,309"/>
-<area shape="poly" title=" " alt="" coords="1314,296,1347,299,1346,304,1313,302"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga93d03e9b6f2bce85f3dfadf4035d7d5a" title=" " alt="" coords="1598,418,1746,458"/>
-<area shape="poly" title=" " alt="" coords="1502,326,1531,344,1547,360,1556,375,1564,389,1579,403,1588,408,1585,413,1576,407,1560,392,1551,377,1542,363,1528,348,1500,331"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gaa2a39949a53c5dcbca93e4f7e14adcc6" title=" " alt="" coords="1578,483,1766,524"/>
-<area shape="poly" title=" " alt="" coords="1508,326,1532,344,1544,361,1551,377,1556,408,1561,439,1567,453,1580,468,1584,472,1580,476,1576,472,1563,456,1555,440,1550,409,1546,379,1539,364,1528,348,1505,330"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga8385a71cb687fe480144a513d9ae992d" title=" " alt="" coords="1589,783,1755,824"/>
-<area shape="poly" title=" " alt="" coords="1512,326,1532,344,1557,386,1569,425,1572,463,1569,499,1563,576,1567,618,1580,665,1610,722,1645,770,1640,773,1606,725,1575,667,1562,619,1558,576,1564,499,1566,463,1564,426,1552,389,1528,348,1508,330"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga5af8ccbc8febfee0c0b354f7689361db" title=" " alt="" coords="1578,548,1766,589"/>
-<area shape="poly" title=" " alt="" coords="1510,326,1532,344,1548,370,1555,395,1555,442,1556,488,1564,510,1580,534,1583,537,1579,540,1576,537,1559,513,1551,489,1550,442,1550,395,1543,372,1528,348,1507,330"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gaf8ac8ed557d090b87d8deab4fc402350" title=" " alt="" coords="1580,287,1764,328"/>
-<area shape="poly" title=" " alt="" coords="1529,305,1565,305,1565,310,1529,310"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga5310126254a7c012537676bfe2bbe6c5" title=" " alt="" coords="1582,614,1762,654"/>
-<area shape="poly" title=" " alt="" coords="1511,326,1532,344,1551,379,1559,412,1559,444,1555,475,1551,506,1551,537,1559,567,1580,599,1582,602,1579,606,1576,602,1555,570,1546,537,1546,506,1549,474,1554,443,1554,412,1546,381,1528,348,1507,330"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gabc82b8750f81d620eabd36de209254d2" title=" " alt="" coords="1591,222,1753,262"/>
-<area shape="poly" title=" " alt="" coords="1517,284,1584,265,1585,270,1519,289"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga0c44e4d173824de06c7f4f08735e2a90" title=" " alt="" coords="1592,352,1752,393"/>
-<area shape="poly" title=" " alt="" coords="1519,326,1585,345,1584,350,1517,331"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga520238790007ce2d3c5dc5e658144bbe" title=" " alt="" coords="1590,156,1754,197"/>
-<area shape="poly" title=" " alt="" coords="1469,284,1517,246,1576,208,1590,201,1592,206,1579,212,1520,251,1472,289"/>
-<area shape="rect" href="group__delay__log__cdfs.html#gab7c377752c0162278bf6de74a13ea644" title=" " alt="" coords="1823,949,1945,975"/>
-<area shape="poly" title=" " alt="" coords="1747,822,1768,833,1808,875,1863,936,1859,939,1805,878,1764,838,1744,827"/>
-<area shape="rect" href="group__delay__log__cdfs.html#gaf8192f7d9cb79b67e62f2a433c945437" title=" " alt="" coords="1826,844,1943,870"/>
-<area shape="poly" title=" " alt="" coords="1756,822,1816,837,1814,842,1755,827"/>
-<area shape="rect" href="group__delay__log__cdfs.html#ga1a5d569acd7e560410c1d2653d162a28" title=" " alt="" coords="1814,287,1954,328"/>
-<area shape="poly" title=" " alt="" coords="1764,305,1798,305,1798,310,1764,310"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga2cc78a10c9ffbc81af20655c206acfc4" title=" " alt="" coords="1834,164,1934,190"/>
-<area shape="poly" title=" " alt="" coords="1754,174,1819,174,1819,180,1754,180"/>
-<area shape="poly" title=" " alt="" coords="439,813,1570,855,1570,860,439,819"/>
-<area shape="rect" href="group__primary__censored__single.html#ga9e88f6f30a8f32d8e4771826bf72e463" title=" " alt="" coords="487,744,631,770"/>
-<area shape="poly" title=" " alt="" coords="439,795,516,773,518,778,440,800"/>
-<area shape="poly" title=" " alt="" coords="487,763,379,770,259,783,179,799,178,793,258,778,379,765,487,757"/>
-<area shape="poly" title=" " alt="" coords="614,741,773,710,870,698,968,693,1218,693,1258,698,1305,712,1409,754,1508,802,1579,833,1602,841,1601,846,1577,838,1506,806,1407,759,1303,717,1257,703,1217,698,969,698,870,703,773,715,615,746"/>
-<area shape="poly" title=" " alt="" coords="574,741,618,707,647,689,678,674,728,659,780,648,877,637,878,642,781,653,730,664,680,679,650,694,621,711,577,746"/>
-<area shape="poly" title=" " alt="" coords="571,768,614,824,645,857,681,884,730,910,784,930,885,955,884,960,782,935,728,915,678,888,641,861,610,828,567,772"/>
-<area shape="poly" title=" " alt="" coords="487,770,414,790,412,785,486,765"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga4314f21c1eec021d9d505b4ce56bb110" title=" " alt="" coords="900,732,1040,773"/>
-<area shape="poly" title=" " alt="" coords="632,753,885,751,885,756,632,759"/>
-<area shape="rect" href="group__primary__censored__single.html#ga1c048ace7a520e3d45670e4e4c14f585" title=" " alt="" coords="679,848,821,874"/>
-<area shape="poly" title=" " alt="" coords="586,768,712,838,710,842,583,773"/>
-<area shape="poly" title=" " alt="" coords="996,730,1069,668,1091,641,1102,629,1118,617,1141,607,1143,612,1120,622,1105,633,1096,644,1073,672,1000,734"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gafbcb39f95f9afcd6128039ece98c070a" title=" " alt="" coords="1146,632,1286,658"/>
-<area shape="poly" title=" " alt="" coords="1017,730,1170,662,1172,667,1019,734"/>
-<area shape="rect" href="group__tilt__transforms.html#ga29759e590fe46011b7e05c91dac623cb" title=" " alt="" coords="1136,797,1297,823"/>
-<area shape="poly" title=" " alt="" coords="1040,766,1144,791,1142,796,1039,772"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga33ffd426f455e48192a00c25d4ff6fe2" title=" " alt="" coords="1143,732,1289,773"/>
-<area shape="poly" title=" " alt="" coords="1040,750,1127,750,1127,756,1040,756"/>
-<area shape="poly" title=" " alt="" coords="1277,629,1369,608,1370,613,1278,634"/>
-<area shape="poly" title=" " alt="" coords="821,864,953,873,1129,881,1328,884,1530,877,1570,873,1570,878,1530,882,1328,889,1129,886,953,878,821,869"/>
-<area shape="poly" title=" " alt="" coords="759,846,804,789,867,719,927,666,931,670,871,723,808,792,763,849"/>
-<area shape="poly" title=" " alt="" coords="785,872,822,892,846,914,870,935,887,943,884,948,867,939,843,918,819,896,783,877"/>
-<area shape="poly" title=" " alt="" coords="678,855,454,828,455,823,679,850"/>
-<area shape="poly" title=" " alt="" coords="777,845,912,778,914,783,780,850"/>
-<area shape="rect" href="group__primary__event__analytical__distributions.html#gaedf79a16588b8a36e0304a01e7c060a7" title=" " alt="" coords="869,1013,1071,1039"/>
-<area shape="poly" title=" " alt="" coords="761,873,802,934,833,969,870,999,881,1005,879,1009,867,1003,829,973,797,937,756,875"/>
-<area shape="rect" href="group__primary__censored__single.html#ga1ef7de8476ade76bb38d9a20da765d1b" title=" " alt="" coords="873,899,1067,924"/>
-<area shape="poly" title=" " alt="" coords="810,872,897,892,896,897,808,877"/>
-<area shape="poly" title=" " alt="" coords="868,1024,743,1013,588,992,421,958,338,935,258,907,191,874,137,837,140,833,194,869,260,902,340,930,422,952,589,986,743,1007,869,1019"/>
-<area shape="poly" title=" " alt="" coords="1023,922,1120,941,1247,956,1318,958,1389,955,1460,945,1529,928,1543,921,1552,912,1562,902,1576,892,1609,877,1611,882,1579,896,1566,906,1556,916,1546,925,1531,933,1461,951,1390,960,1318,963,1247,961,1119,947,1022,928"/>
-<area shape="rect" href="group__ode.html#ga36bcf9457dc8dca5bb617405733b2d0f" title=" " alt="" coords="1144,1075,1288,1100"/>
-<area shape="poly" title=" " alt="" coords="1045,922,1072,935,1126,986,1195,1061,1191,1065,1122,990,1070,939,1043,927"/>
-<area shape="rect" href="group__delay__log__cdfs.html#ga0761ffd0ab06dc8b52d0ef30090941ce" title=" " alt="" coords="1410,1075,1481,1100"/>
-<area shape="poly" title=" " alt="" coords="1289,1085,1395,1085,1395,1090,1289,1090"/>
-<area shape="rect" href="group__primary__distribution__log__pdfs.html#gacfee86fff92c3be55fc4bfe7e5ea8fd3" title=" " alt="" coords="1400,1175,1491,1200"/>
-<area shape="poly" title=" " alt="" coords="1249,1099,1401,1166,1399,1170,1247,1103"/>
-<area shape="poly" title=" " alt="" coords="1480,1079,1506,1070,1528,1054,1542,1034,1549,1014,1551,974,1553,933,1560,912,1576,891,1590,879,1594,883,1580,895,1565,914,1558,934,1556,974,1554,1015,1547,1036,1532,1057,1508,1074,1482,1084"/>
-<area shape="poly" title=" " alt="" coords="1480,1072,1577,1036,1698,1002,1807,976,1808,981,1699,1007,1578,1041,1482,1077"/>
-<area shape="poly" title=" " alt="" coords="1480,1078,1505,1069,1528,1054,1539,1039,1546,1025,1550,995,1555,965,1563,950,1576,935,1664,910,1814,871,1815,877,1665,915,1579,939,1567,953,1560,966,1555,996,1551,1026,1544,1042,1531,1057,1508,1074,1482,1083"/>
-<area shape="rect" href="group__delay__log__cdfs.html#gade2c3354d41076d674ee0d0f601020a3" title=" " alt="" coords="1615,949,1728,975"/>
-<area shape="poly" title=" " alt="" coords="1480,1076,1505,1067,1528,1053,1543,1038,1551,1023,1560,1008,1576,992,1600,979,1602,983,1579,996,1564,1011,1556,1026,1547,1042,1531,1058,1507,1072,1482,1081"/>
-<area shape="rect" href="group__delay__log__cdfs.html#ga73fe2c7117cb1128e5a863ab21317683" title=" " alt="" coords="1585,1100,1759,1126"/>
-<area shape="poly" title=" " alt="" coords="1482,1089,1570,1099,1569,1104,1481,1094"/>
-<area shape="rect" href="nonparametric_8stan.html#a03e3aad866bd81f69bc72da66bc5a184" title=" " alt="" coords="1625,1051,1719,1076"/>
-<area shape="poly" title=" " alt="" coords="1481,1081,1609,1067,1609,1073,1482,1086"/>
-<area shape="rect" href="nonparametric_8stan.html#a2b6a89a9f545005b8ab818cfa32dd086" title=" " alt="" coords="1844,1100,1925,1126"/>
-<area shape="poly" title=" " alt="" coords="1474,1099,1522,1119,1578,1136,1630,1143,1671,1145,1766,1136,1828,1124,1829,1130,1766,1141,1672,1150,1630,1149,1577,1141,1520,1124,1472,1103"/>
-<area shape="poly" title=" " alt="" coords="1729,960,1807,960,1807,965,1729,965"/>
-<area shape="poly" title=" " alt="" coords="1719,1055,1811,1044,1812,1049,1719,1061"/>
-<area shape="poly" title=" " alt="" coords="1720,1072,1829,1097,1827,1103,1719,1077"/>
-<area shape="rect" href="group__exponential__growth__distributions.html#ga5aa3a650437bfdb837185cb79c829662" title=" " alt="" coords="1618,1201,1726,1227"/>
-<area shape="poly" title=" " alt="" coords="1492,1190,1603,1203,1602,1209,1491,1195"/>
-</map>
-</div>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01156">1156</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="group__primary__event__analytical__distributions_gab34e087915f10297d0afc22245f7fee1_icgraph.png" border="0" usemap="#agroup__primary__event__analytical__distributions_gab34e087915f10297d0afc22245f7fee1_icgraph" alt=""/></div>
 <map name="agroup__primary__event__analytical__distributions_gab34e087915f10297d0afc22245f7fee1_icgraph" id="agroup__primary__event__analytical__distributions_gab34e087915f10297d0afc22245f7fee1_icgraph">
-<area shape="rect" title=" " alt="" coords="1264,183,1470,208"/>
-<area shape="rect" href="group__primary__event__analytical__distributions.html#gaedf79a16588b8a36e0304a01e7c060a7" title=" " alt="" coords="1014,183,1216,208"/>
-<area shape="poly" title=" " alt="" coords="1249,198,1217,198,1217,193,1249,193"/>
-<area shape="rect" href="group__primary__censored__single.html#ga9e88f6f30a8f32d8e4771826bf72e463" title=" " alt="" coords="632,132,777,158"/>
-<area shape="poly" title=" " alt="" coords="1282,182,1216,173,1096,162,975,155,777,148,777,143,975,149,1096,157,1217,167,1283,177"/>
-<area shape="rect" href="group__primary__censored__single.html#ga1c048ace7a520e3d45670e4e4c14f585" title=" " alt="" coords="825,183,966,208"/>
-<area shape="poly" title=" " alt="" coords="998,198,966,198,966,193,998,193"/>
-<area shape="poly" title=" " alt="" coords="829,181,755,161,756,155,830,175"/>
-<area shape="rect" href="group__primary__censored__vectorized.html#ga35f0d2b3f2330f648be4242118669cd9" title=" " alt="" coords="422,39,566,80"/>
-<area shape="poly" title=" " alt="" coords="660,127,583,94,555,83,556,78,585,89,662,122"/>
-<area shape="rect" href="group__primary__censored__vectorized.html#ga11d79d0886e7c1828c78e68aa74e67dc" title=" " alt="" coords="205,11,356,52"/>
-<area shape="poly" title=" " alt="" coords="684,121,643,71,615,48,583,30,526,14,466,8,408,11,357,17,356,12,408,5,467,3,527,9,585,25,618,43,647,67,689,117"/>
-<area shape="rect" href="group__primary__censored__vectorized.html#ga32896c0db5b991b56e15c8d204f0763d" title=" " alt="" coords="206,183,354,208"/>
-<area shape="poly" title=" " alt="" coords="618,158,355,189,355,184,617,152"/>
-<area shape="rect" href="group__primary__censored__single.html#ga9dd889406826dfe58ea658440784c9a7" title=" " alt="" coords="420,104,568,130"/>
-<area shape="poly" title=" " alt="" coords="616,136,569,129,569,124,617,130"/>
-<area shape="rect" href="primarycensored_8stan.html#ae87aca017577bc03680c5f0bca4637e6" title=" " alt="" coords="404,204,584,245"/>
-<area shape="poly" title=" " alt="" coords="670,167,573,206,571,201,668,162"/>
-<area shape="poly" title=" " alt="" coords="406,51,356,44,357,39,407,45"/>
-<area shape="rect" href="group__primary__censored__vectorized.html#ga7bf306228dadd0b06abc4a583439cdc9" title=" " alt="" coords="5,11,157,52"/>
-<area shape="poly" title=" " alt="" coords="189,34,157,34,157,29,189,29"/>
-<area shape="rect" href="group__primary__censored__single.html#ga2a1155a9ec8b2007be790fafd45bf0c9" title=" " alt="" coords="208,104,353,130"/>
-<area shape="poly" title=" " alt="" coords="404,119,353,119,353,114,404,114"/>
-<area shape="poly" title=" " alt="" coords="600,227,879,231,1047,228,1216,218,1300,206,1301,211,1217,223,1048,233,879,237,600,232"/>
-<area shape="poly" title=" " alt="" coords="600,214,824,198,824,203,600,220"/>
-<area shape="poly" title=" " alt="" coords="545,195,647,156,648,161,547,200"/>
-<area shape="poly" title=" " alt="" coords="388,213,354,208,355,203,389,208"/>
+<area shape="rect" title=" " alt="" coords="825,178,1030,204"/>
+<area shape="rect" href="group__primary__censored__single.html#ga9e88f6f30a8f32d8e4771826bf72e463" title=" " alt="" coords="632,178,777,204"/>
+<area shape="poly" title=" " alt="" coords="809,194,777,194,777,188,809,188"/>
+<area shape="rect" href="group__primary__censored__vectorized.html#ga35f0d2b3f2330f648be4242118669cd9" title=" " alt="" coords="422,5,566,46"/>
+<area shape="poly" title=" " alt="" coords="683,167,640,117,612,90,583,67,551,49,554,44,586,62,616,86,644,114,687,164"/>
+<area shape="rect" href="group__primary__censored__vectorized.html#ga11d79d0886e7c1828c78e68aa74e67dc" title=" " alt="" coords="205,35,356,75"/>
+<area shape="poly" title=" " alt="" coords="662,174,583,140,464,103,355,74,357,69,465,98,585,135,665,169"/>
+<area shape="rect" href="group__primary__censored__vectorized.html#ga32896c0db5b991b56e15c8d204f0763d" title=" " alt="" coords="206,153,354,178"/>
+<area shape="poly" title=" " alt="" coords="648,176,584,162,524,156,463,155,355,160,355,155,463,150,524,151,585,156,649,171"/>
+<area shape="rect" href="group__primary__censored__single.html#ga9dd889406826dfe58ea658440784c9a7" title=" " alt="" coords="420,286,568,312"/>
+<area shape="poly" title=" " alt="" coords="674,216,633,243,585,269,540,288,538,283,583,265,630,238,671,211"/>
+<area shape="rect" href="primarycensored_8stan.html#ae87aca017577bc03680c5f0bca4637e6" title=" " alt="" coords="404,171,584,211"/>
+<area shape="poly" title=" " alt="" coords="617,203,585,203,585,197,617,197"/>
+<area shape="poly" title=" " alt="" coords="407,40,357,47,356,42,406,35"/>
+<area shape="rect" href="group__primary__censored__vectorized.html#ga7bf306228dadd0b06abc4a583439cdc9" title=" " alt="" coords="5,35,157,75"/>
+<area shape="poly" title=" " alt="" coords="189,58,157,58,157,52,189,52"/>
+<area shape="rect" href="group__primary__censored__single.html#ga2a1155a9ec8b2007be790fafd45bf0c9" title=" " alt="" coords="208,286,353,312"/>
+<area shape="poly" title=" " alt="" coords="404,302,353,302,353,296,404,296"/>
+<area shape="poly" title=" " alt="" coords="600,179,632,180,632,185,600,185"/>
+<area shape="poly" title=" " alt="" coords="388,181,354,177,355,172,389,176"/>
+<area shape="rect" href="group__primary__censored__single.html#ga1c048ace7a520e3d45670e4e4c14f585" title=" " alt="" coords="210,232,351,257"/>
+<area shape="poly" title=" " alt="" coords="396,218,336,233,334,228,395,213"/>
+<area shape="poly" title=" " alt="" coords="366,240,471,234,584,220,661,202,662,207,585,226,471,239,366,245"/>
 </map>
 </div>
 
@@ -661,112 +395,7 @@ Here is the caller graph for this function:</div>
 </div><div class="memdoc">
 <p>Compute the primary event censored log CDF analytically for a single delay (internal version without truncation) </p>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00689">689</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
-<div class="dynheader">
-Here is the call graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="group__primary__event__analytical__distributions_ga9a23e4c237b331bc4de24caf05aa160c_cgraph.png" border="0" usemap="#agroup__primary__event__analytical__distributions_ga9a23e4c237b331bc4de24caf05aa160c_cgraph" alt=""/></div>
-<map name="agroup__primary__event__analytical__distributions_ga9a23e4c237b331bc4de24caf05aa160c_cgraph" id="agroup__primary__event__analytical__distributions_ga9a23e4c237b331bc4de24caf05aa160c_cgraph">
-<area shape="rect" title=" " alt="" coords="5,223,183,264"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga48fce287e3b6df4c7bd8b75c5f3fd708" title=" " alt="" coords="250,5,406,31"/>
-<area shape="poly" title=" " alt="" coords="101,222,118,183,146,133,183,83,205,60,229,40,236,36,239,40,232,44,208,64,187,86,150,136,123,185,106,224"/>
-<area shape="rect" href="group__exponential__tilt__solutions.html#ga44126871eb041af96622c1338605cef8" title=" " alt="" coords="268,55,388,80"/>
-<area shape="poly" title=" " alt="" coords="106,221,154,156,189,120,229,89,252,79,254,83,232,94,193,124,158,159,110,224"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga63328e760e16acbc3020f24fd5bc50de" title=" " alt="" coords="244,104,412,130"/>
-<area shape="poly" title=" " alt="" coords="119,221,168,183,229,146,262,133,264,138,232,151,171,188,122,225"/>
-<area shape="rect" href="nonparametric_8stan.html#aaa4a0e181293de9c80c3af8f03b852db" title=" " alt="" coords="261,205,394,231"/>
-<area shape="poly" title=" " alt="" coords="182,231,245,224,246,230,183,237"/>
-<area shape="rect" href="nonparametric_8stan.html#a7478bc2ddbf41081e9b519e720d06bc7" title=" " alt="" coords="499,155,619,180"/>
-<area shape="poly" title=" " alt="" coords="140,220,183,204,230,190,296,178,364,171,483,165,484,170,364,176,297,184,231,195,185,209,142,225"/>
-<area shape="rect" href="group__delay__log__cdfs.html#gac677200fa47a95f644537be481450960" title=" " alt="" coords="473,263,645,288"/>
-<area shape="poly" title=" " alt="" coords="183,247,458,266,458,271,183,252"/>
-<area shape="rect" href="group__exponential__tilt__solutions.html#gac780d640b15b75c8bd8ff4c711648177" title=" " alt="" coords="235,459,420,484"/>
-<area shape="poly" title=" " alt="" coords="106,263,125,300,152,347,188,396,232,437,254,450,251,455,229,442,184,399,148,350,120,303,102,265"/>
-<area shape="rect" href="group__primary__event__analytical__distributions.html#gaf3549df611c158eaccee850975a1e260" title=" " alt="" coords="231,307,425,332"/>
-<area shape="poly" title=" " alt="" coords="160,262,272,299,270,304,158,267"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gaccd010f51a29cc10b7f603b8fe9fd6ee" title=" " alt="" coords="476,320,642,361"/>
-<area shape="poly" title=" " alt="" coords="116,262,165,306,197,327,232,342,289,356,349,361,407,361,460,356,461,361,407,366,348,367,288,361,230,347,195,331,162,310,113,266"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gac9d640b5a0f8a90df6442a87ccb7270c" title=" " alt="" coords="476,400,642,441"/>
-<area shape="poly" title=" " alt="" coords="113,262,162,317,195,345,232,368,288,390,348,405,407,414,461,418,460,423,406,419,347,410,287,395,229,373,192,349,158,320,109,266"/>
-<area shape="poly" title=" " alt="" coords="389,202,483,181,484,187,390,207"/>
-<area shape="rect" href="nonparametric_8stan.html#a7628f4b4425594d8d59df014ea39ffd9" title=" " alt="" coords="502,205,616,231"/>
-<area shape="poly" title=" " alt="" coords="395,216,487,216,487,221,395,221"/>
-<area shape="rect" href="primarycensored__ode_8stan.html#a4623abe9b28713988e501b18fb8893a3" title=" " alt="" coords="954,129,1046,155"/>
-<area shape="poly" title=" " alt="" coords="618,151,693,140,825,134,939,136,939,142,825,139,694,145,619,157"/>
-<area shape="rect" href="nonparametric_8stan.html#a6e4925c65d836aea42b407c1e5629cda" title=" " alt="" coords="728,155,847,180"/>
-<area shape="poly" title=" " alt="" coords="620,165,712,165,712,170,620,170"/>
-<area shape="rect" href="group__exponential__growth__distributions.html#ga47c04b4df4d6d49e95e53f0151c0ead8" title=" " alt="" coords="1118,129,1226,155"/>
-<area shape="poly" title=" " alt="" coords="1046,140,1102,140,1102,145,1046,145"/>
-<area shape="rect" href="group__exponential__growth__distributions.html#gae41dce9f9c561a88a820b5a23c1dca9b" title=" " alt="" coords="1274,129,1380,155"/>
-<area shape="poly" title=" " alt="" coords="1227,140,1258,140,1258,145,1227,145"/>
-<area shape="poly" title=" " alt="" coords="847,158,938,147,939,152,848,163"/>
-<area shape="poly" title=" " alt="" coords="399,303,473,289,474,294,400,309"/>
-<area shape="poly" title=" " alt="" coords="426,326,461,329,460,334,425,331"/>
-<area shape="poly" title=" " alt="" coords="361,331,498,391,496,396,358,335"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga93d03e9b6f2bce85f3dfadf4035d7d5a" title=" " alt="" coords="713,596,862,637"/>
-<area shape="poly" title=" " alt="" coords="574,440,622,509,656,548,695,581,703,587,700,591,692,586,652,551,617,512,570,443"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gaa2a39949a53c5dcbca93e4f7e14adcc6" title=" " alt="" coords="693,662,882,702"/>
-<area shape="poly" title=" " alt="" coords="570,441,586,484,612,539,648,597,670,623,695,647,701,651,698,656,692,651,667,627,644,600,607,541,581,486,565,443"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga8385a71cb687fe480144a513d9ae992d" title=" " alt="" coords="704,727,871,768"/>
-<area shape="poly" title=" " alt="" coords="567,441,579,495,603,568,620,606,641,645,666,681,695,712,700,716,697,720,691,716,662,684,637,648,616,609,598,569,574,496,562,442"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga5af8ccbc8febfee0c0b354f7689361db" title=" " alt="" coords="694,204,881,245"/>
-<area shape="poly" title=" " alt="" coords="609,398,627,386,643,371,654,356,660,342,665,314,672,285,679,271,691,256,696,252,700,256,695,260,683,274,677,287,671,315,665,344,659,359,647,375,631,390,612,402"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gaf8ac8ed557d090b87d8deab4fc402350" title=" " alt="" coords="696,270,879,310"/>
-<area shape="poly" title=" " alt="" coords="602,398,644,371,667,346,677,334,692,321,702,315,705,320,695,326,680,337,671,349,647,375,604,402"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga5310126254a7c012537676bfe2bbe6c5" title=" " alt="" coords="698,335,877,376"/>
-<area shape="poly" title=" " alt="" coords="632,397,699,378,700,383,633,403"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gabc82b8750f81d620eabd36de209254d2" title=" " alt="" coords="706,400,869,441"/>
-<area shape="poly" title=" " alt="" coords="643,418,691,418,691,424,643,424"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga0c44e4d173824de06c7f4f08735e2a90" title=" " alt="" coords="708,466,867,506"/>
-<area shape="poly" title=" " alt="" coords="633,439,700,458,699,464,632,444"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga520238790007ce2d3c5dc5e658144bbe" title=" " alt="" coords="706,531,869,572"/>
-<area shape="poly" title=" " alt="" coords="586,440,635,478,695,516,708,522,706,527,692,520,632,482,583,444"/>
-<area shape="rect" href="group__delay__log__cdfs.html#gab7c377752c0162278bf6de74a13ea644" title=" " alt="" coords="939,759,1061,784"/>
-<area shape="poly" title=" " alt="" coords="871,754,924,760,923,766,871,760"/>
-<area shape="rect" href="group__delay__log__cdfs.html#gaf8192f7d9cb79b67e62f2a433c945437" title=" " alt="" coords="941,709,1058,735"/>
-<area shape="poly" title=" " alt="" coords="871,735,926,728,926,734,871,740"/>
-<area shape="rect" href="group__delay__log__cdfs.html#ga1a5d569acd7e560410c1d2653d162a28" title=" " alt="" coords="930,270,1070,310"/>
-<area shape="poly" title=" " alt="" coords="880,288,914,288,914,293,880,293"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga2cc78a10c9ffbc81af20655c206acfc4" title=" " alt="" coords="950,539,1050,564"/>
-<area shape="poly" title=" " alt="" coords="869,549,935,549,935,554,869,554"/>
-</map>
-</div>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="group__primary__event__analytical__distributions_ga9a23e4c237b331bc4de24caf05aa160c_icgraph.png" border="0" usemap="#agroup__primary__event__analytical__distributions_ga9a23e4c237b331bc4de24caf05aa160c_icgraph" alt=""/></div>
-<map name="agroup__primary__event__analytical__distributions_ga9a23e4c237b331bc4de24caf05aa160c_icgraph" id="agroup__primary__event__analytical__distributions_ga9a23e4c237b331bc4de24caf05aa160c_icgraph">
-<area shape="rect" title=" " alt="" coords="1518,175,1695,216"/>
-<area shape="rect" href="group__primary__event__analytical__distributions.html#gab34e087915f10297d0afc22245f7fee1" title=" " alt="" coords="1264,183,1470,208"/>
-<area shape="poly" title=" " alt="" coords="1502,198,1470,198,1470,193,1502,193"/>
-<area shape="rect" href="group__primary__event__analytical__distributions.html#gaedf79a16588b8a36e0304a01e7c060a7" title=" " alt="" coords="1014,183,1216,208"/>
-<area shape="poly" title=" " alt="" coords="1249,198,1217,198,1217,193,1249,193"/>
-<area shape="rect" href="group__primary__censored__single.html#ga9e88f6f30a8f32d8e4771826bf72e463" title=" " alt="" coords="632,132,777,158"/>
-<area shape="poly" title=" " alt="" coords="1282,182,1216,173,1096,162,975,155,777,148,777,143,975,149,1096,157,1217,167,1283,177"/>
-<area shape="rect" href="group__primary__censored__single.html#ga1c048ace7a520e3d45670e4e4c14f585" title=" " alt="" coords="825,183,966,208"/>
-<area shape="poly" title=" " alt="" coords="998,198,966,198,966,193,998,193"/>
-<area shape="poly" title=" " alt="" coords="829,181,755,161,756,155,830,175"/>
-<area shape="rect" href="group__primary__censored__vectorized.html#ga35f0d2b3f2330f648be4242118669cd9" title=" " alt="" coords="422,39,566,80"/>
-<area shape="poly" title=" " alt="" coords="660,127,583,94,555,83,556,78,585,89,662,122"/>
-<area shape="rect" href="group__primary__censored__vectorized.html#ga11d79d0886e7c1828c78e68aa74e67dc" title=" " alt="" coords="205,11,356,52"/>
-<area shape="poly" title=" " alt="" coords="684,121,643,71,615,48,583,30,526,14,466,8,408,11,357,17,356,12,408,5,467,3,527,9,585,25,618,43,647,67,689,117"/>
-<area shape="rect" href="group__primary__censored__vectorized.html#ga32896c0db5b991b56e15c8d204f0763d" title=" " alt="" coords="206,183,354,208"/>
-<area shape="poly" title=" " alt="" coords="618,158,355,189,355,184,617,152"/>
-<area shape="rect" href="group__primary__censored__single.html#ga9dd889406826dfe58ea658440784c9a7" title=" " alt="" coords="420,104,568,130"/>
-<area shape="poly" title=" " alt="" coords="616,136,569,129,569,124,617,130"/>
-<area shape="rect" href="primarycensored_8stan.html#ae87aca017577bc03680c5f0bca4637e6" title=" " alt="" coords="404,204,584,245"/>
-<area shape="poly" title=" " alt="" coords="670,167,573,206,571,201,668,162"/>
-<area shape="poly" title=" " alt="" coords="406,51,356,44,357,39,407,45"/>
-<area shape="rect" href="group__primary__censored__vectorized.html#ga7bf306228dadd0b06abc4a583439cdc9" title=" " alt="" coords="5,11,157,52"/>
-<area shape="poly" title=" " alt="" coords="189,34,157,34,157,29,189,29"/>
-<area shape="rect" href="group__primary__censored__single.html#ga2a1155a9ec8b2007be790fafd45bf0c9" title=" " alt="" coords="208,104,353,130"/>
-<area shape="poly" title=" " alt="" coords="404,119,353,119,353,114,404,114"/>
-<area shape="poly" title=" " alt="" coords="600,227,879,231,1047,228,1216,218,1300,206,1301,211,1217,223,1048,233,879,237,600,232"/>
-<area shape="poly" title=" " alt="" coords="600,214,824,198,824,203,600,220"/>
-<area shape="poly" title=" " alt="" coords="545,195,647,156,648,161,547,200"/>
-<area shape="poly" title=" " alt="" coords="388,213,354,208,355,203,389,208"/>
-</map>
-</div>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01092">1092</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 
 </div>
 </div>
@@ -814,7 +443,7 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 <p>Compute the primary event censored log CDF analytically at integer delays</p>
-<p>Exponentially tilted primaries go through <a class="el" href="group__exponential__tilt__solutions.html#ga50673259425534b03d257374a35c6e90">primarycensored_exptilt_lcdf_vectorized()</a>. With a uniform primary, delays where <a class="el" href="group__analytical__solution__helpers.html#ga48fce287e3b6df4c7bd8b75c5f3fd708">check_for_cpp_uniform()</a> is 1 go through <a class="el" href="#ga4946ab57836f3150e1e4dd69ed0f9d99">primarycensored_uniform_lcdf_vectorized()</a>, which has a C++ version. Other delays use <a class="el" href="#ga788920271cf58aa39c8862704a7dad3c">primarycensored_uniform_terms_lcdf_vectorized()</a>. Only for cases where <a class="el" href="group__analytical__solution__helpers.html#ga8849f96b10a4044e1e2dfbc40d2e5174">check_for_analytical_vectorized()</a> and <a class="el" href="group__analytical__solution__helpers.html#ga4314f21c1eec021d9d505b4ce56bb110">check_for_analytical_params()</a> are 1.</p>
+<p>Exponentially tilted primaries go through <a class="el" href="group__exponential__tilt__solutions.html#ga50673259425534b03d257374a35c6e90">primarycensored_exptilt_lcdf_vectorized()</a>. With a uniform primary, delays where <a class="el" href="group__analytical__solution__helpers.html#ga48fce287e3b6df4c7bd8b75c5f3fd708">check_for_cpp_uniform()</a> is 1 go through <a class="el" href="#ga4946ab57836f3150e1e4dd69ed0f9d99">primarycensored_uniform_lcdf_vectorized()</a>, which has a C++ version. The log-logistic goes through <a class="el" href="#ga25fc62e1e0d4fd08c40727d72d0c82cc">primarycensored_loglogistic_uniform_lcdf_vectorized()</a>, which also calls it. Other delays use <a class="el" href="#ga788920271cf58aa39c8862704a7dad3c">primarycensored_uniform_terms_lcdf_vectorized()</a>. Only for cases where <a class="el" href="group__analytical__solution__helpers.html#ga8849f96b10a4044e1e2dfbc40d2e5174">check_for_analytical_vectorized()</a> and <a class="el" href="group__analytical__solution__helpers.html#ga4314f21c1eec021d9d505b4ce56bb110">check_for_analytical_params()</a> are 1.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">start</td><td>First delay to compute </td></tr>
@@ -829,109 +458,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Vector whose element d is the log CDF at d, for d in start:n. Elements before start are not computed. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00852">852</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
-<div class="dynheader">
-Here is the call graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="group__primary__event__analytical__distributions_ga6b14facbbd148a0571075e4ff51be274_cgraph.png" border="0" usemap="#agroup__primary__event__analytical__distributions_ga6b14facbbd148a0571075e4ff51be274_cgraph" alt=""/></div>
-<map name="agroup__primary__event__analytical__distributions_ga6b14facbbd148a0571075e4ff51be274_cgraph" id="agroup__primary__event__analytical__distributions_ga6b14facbbd148a0571075e4ff51be274_cgraph">
-<area shape="rect" title=" " alt="" coords="5,467,183,508"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga48fce287e3b6df4c7bd8b75c5f3fd708" title=" " alt="" coords="236,368,392,394"/>
-<area shape="poly" title=" " alt="" coords="123,465,172,433,230,402,244,397,246,402,232,407,174,438,126,469"/>
-<area shape="rect" href="group__exponential__tilt__solutions.html#ga44126871eb041af96622c1338605cef8" title=" " alt="" coords="254,417,374,443"/>
-<area shape="poly" title=" " alt="" coords="174,464,246,445,248,450,175,469"/>
-<area shape="rect" href="group__exponential__tilt__solutions.html#ga50673259425534b03d257374a35c6e90" title=" " alt="" coords="235,467,392,508"/>
-<area shape="poly" title=" " alt="" coords="183,485,219,485,219,490,183,490"/>
-<area shape="rect" href="group__primary__event__analytical__distributions.html#ga4946ab57836f3150e1e4dd69ed0f9d99" title=" " alt="" coords="231,548,397,589"/>
-<area shape="poly" title=" " alt="" coords="152,506,244,540,242,545,150,511"/>
-<area shape="rect" href="group__primary__event__analytical__distributions.html#ga788920271cf58aa39c8862704a7dad3c" title=" " alt="" coords="459,655,625,696"/>
-<area shape="poly" title=" " alt="" coords="116,506,166,553,198,578,232,598,284,621,339,639,445,661,444,667,338,644,282,626,229,603,195,582,162,557,112,510"/>
-<area shape="rect" href="group__tilt__transforms.html#ga511dd24a604810e87f3546caaba62f8f" title=" " alt="" coords="452,311,632,336"/>
-<area shape="poly" title=" " alt="" coords="381,464,395,454,406,441,412,428,418,401,424,374,431,360,443,347,449,342,453,346,447,351,435,363,429,376,423,402,417,429,410,443,399,457,384,469"/>
-<area shape="rect" href="group__tilt__transforms.html#ga83690e6290c7f1c3b489ef2ee9d47abc" title=" " alt="" coords="482,360,603,401"/>
-<area shape="poly" title=" " alt="" coords="375,464,395,453,419,432,429,421,444,411,466,400,468,404,446,415,432,425,423,436,399,458,377,469"/>
-<area shape="rect" href="group__exponential__tilt__solutions.html#ga80658007aebd1ccf7a9ba1b907c6529f" title=" " alt="" coords="447,425,637,451"/>
-<area shape="poly" title=" " alt="" coords="392,468,464,452,465,457,393,473"/>
-<area shape="rect" href="group__exponential__tilt__solutions.html#gac780d640b15b75c8bd8ff4c711648177" title=" " alt="" coords="450,475,635,500"/>
-<area shape="poly" title=" " alt="" coords="393,485,434,485,434,490,393,490"/>
-<area shape="rect" href="group__exponential__tilt__solutions.html#gaa1dad3b09581cd5cb7c82d08e9eb0da4" title=" " alt="" coords="464,524,621,565"/>
-<area shape="poly" title=" " alt="" coords="393,505,449,519,448,524,392,510"/>
-<area shape="rect" href="group__exponential__tilt__solutions.html#ga72edbfaa93ec5d4b73bbd6693d580879" title=" " alt="" coords="464,590,621,630"/>
-<area shape="poly" title=" " alt="" coords="354,506,399,535,422,556,446,575,458,581,456,586,444,579,419,560,395,539,351,511"/>
-<area shape="rect" href="group__primary__censored__single.html#ga1ef7de8476ade76bb38d9a20da765d1b" title=" " alt="" coords="445,260,639,286"/>
-<area shape="poly" title=" " alt="" coords="382,465,395,454,409,434,415,415,417,376,420,336,428,316,443,296,448,292,451,296,447,300,432,319,425,337,423,376,421,416,414,437,399,457,385,469"/>
-<area shape="rect" href="group__tilt__transforms.html#ga29759e590fe46011b7e05c91dac623cb" title=" " alt="" coords="696,311,858,336"/>
-<area shape="poly" title=" " alt="" coords="632,321,681,321,681,326,632,326"/>
-<area shape="poly" title=" " alt="" coords="603,363,706,338,707,343,604,369"/>
-<area shape="rect" href="group__tilt__transforms.html#gaef930e5c2a865e8f186806511c59fd46" title=" " alt="" coords="687,360,867,401"/>
-<area shape="poly" title=" " alt="" coords="603,378,672,378,672,384,603,384"/>
-<area shape="rect" href="group__tilt__transforms.html#ga95dca6747e246d77837f9d6ecfdbab33" title=" " alt="" coords="919,462,1098,502"/>
-<area shape="poly" title=" " alt="" coords="818,399,916,446,933,454,931,458,914,451,816,404"/>
-<area shape="rect" href="group__tilt__transforms.html#ga065e67901f7de4c574df7aaf8f6acc1a" title=" " alt="" coords="1151,462,1330,502"/>
-<area shape="poly" title=" " alt="" coords="1099,480,1135,480,1135,485,1099,485"/>
-<area shape="rect" href="group__tilt__transforms.html#ga4ebe1a9b5c48c2d9363f23142e69eb9a" title=" " alt="" coords="1378,430,1537,470"/>
-<area shape="poly" title=" " alt="" coords="1331,466,1363,461,1363,467,1331,472"/>
-<area shape="rect" href="group__tilt__transforms.html#ga811dec50f083887bd4a2c4ad66801aaa" title=" " alt="" coords="1378,495,1537,536"/>
-<area shape="poly" title=" " alt="" coords="1331,493,1363,498,1362,504,1331,499"/>
-<area shape="rect" href="group__delay__log__cdfs.html#gac677200fa47a95f644537be481450960" title=" " alt="" coords="1154,305,1327,331"/>
-<area shape="poly" title=" " alt="" coords="640,276,1139,309,1139,314,640,282"/>
-<area shape="rect" href="group__ode.html#ga36bcf9457dc8dca5bb617405733b2d0f" title=" " alt="" coords="705,209,849,235"/>
-<area shape="poly" title=" " alt="" coords="605,257,699,236,700,241,606,262"/>
-<area shape="rect" href="group__delay__log__cdfs.html#ga0761ffd0ab06dc8b52d0ef30090941ce" title=" " alt="" coords="974,159,1044,184"/>
-<area shape="poly" title=" " alt="" coords="839,206,958,180,959,185,840,211"/>
-<area shape="rect" href="group__primary__distribution__log__pdfs.html#gacfee86fff92c3be55fc4bfe7e5ea8fd3" title=" " alt="" coords="963,209,1054,235"/>
-<area shape="poly" title=" " alt="" coords="850,220,948,220,948,225,850,225"/>
-<area shape="poly" title=" " alt="" coords="1045,171,1076,179,1105,195,1116,207,1123,220,1130,245,1136,269,1142,281,1153,292,1157,295,1153,299,1149,296,1138,284,1131,271,1124,246,1118,222,1112,210,1101,199,1074,184,1044,177"/>
-<area shape="rect" href="group__delay__log__cdfs.html#gab7c377752c0162278bf6de74a13ea644" title=" " alt="" coords="1396,157,1519,183"/>
-<area shape="poly" title=" " alt="" coords="1044,160,1094,150,1151,142,1241,136,1331,142,1387,151,1386,156,1330,147,1241,142,1151,147,1095,155,1045,166"/>
-<area shape="rect" href="group__delay__log__cdfs.html#gaf8192f7d9cb79b67e62f2a433c945437" title=" " alt="" coords="1182,355,1299,380"/>
-<area shape="poly" title=" " alt="" coords="1045,170,1076,178,1105,195,1120,213,1127,232,1130,270,1132,307,1139,324,1153,342,1169,353,1166,357,1149,345,1134,327,1127,308,1124,270,1122,234,1115,216,1101,199,1074,183,1044,176"/>
-<area shape="rect" href="group__delay__log__cdfs.html#gade2c3354d41076d674ee0d0f601020a3" title=" " alt="" coords="1184,157,1297,183"/>
-<area shape="poly" title=" " alt="" coords="1044,169,1168,168,1168,173,1044,174"/>
-<area shape="rect" href="group__delay__log__cdfs.html#ga73fe2c7117cb1128e5a863ab21317683" title=" " alt="" coords="1154,207,1328,232"/>
-<area shape="poly" title=" " alt="" coords="1045,176,1161,200,1160,206,1044,181"/>
-<area shape="rect" href="nonparametric_8stan.html#a03e3aad866bd81f69bc72da66bc5a184" title=" " alt="" coords="1194,5,1288,31"/>
-<area shape="poly" title=" " alt="" coords="1021,156,1074,105,1110,75,1150,48,1177,34,1180,39,1152,52,1113,79,1077,109,1024,160"/>
-<area shape="rect" href="nonparametric_8stan.html#a2b6a89a9f545005b8ab818cfa32dd086" title=" " alt="" coords="1417,56,1498,82"/>
-<area shape="poly" title=" " alt="" coords="1044,156,1150,121,1285,92,1401,73,1402,79,1286,97,1152,126,1045,161"/>
-<area shape="poly" title=" " alt="" coords="1298,168,1381,168,1381,173,1298,173"/>
-<area shape="rect" href="nonparametric_8stan.html#a7628f4b4425594d8d59df014ea39ffd9" title=" " alt="" coords="1401,5,1514,31"/>
-<area shape="poly" title=" " alt="" coords="1288,16,1385,16,1385,21,1288,21"/>
-<area shape="poly" title=" " alt="" coords="1289,27,1402,53,1401,58,1288,32"/>
-<area shape="rect" href="group__exponential__growth__distributions.html#ga5aa3a650437bfdb837185cb79c829662" title=" " alt="" coords="1186,256,1295,282"/>
-<area shape="poly" title=" " alt="" coords="1055,229,1171,252,1170,258,1054,234"/>
-<area shape="poly" title=" " alt="" coords="349,587,395,614,446,640,463,647,461,652,444,645,392,618,347,592"/>
-<area shape="poly" title=" " alt="" coords="613,652,638,640,685,607,720,574,773,508,798,476,827,443,864,412,913,382,969,359,1027,341,1085,330,1139,322,1139,327,1086,335,1029,347,971,364,916,387,868,417,831,447,802,479,777,512,724,578,688,611,641,644,616,657"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gaccd010f51a29cc10b7f603b8fe9fd6ee" title=" " alt="" coords="694,723,860,764"/>
-<area shape="poly" title=" " alt="" coords="616,694,690,716,689,721,614,699"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gac9d640b5a0f8a90df6442a87ccb7270c" title=" " alt="" coords="694,658,860,698"/>
-<area shape="poly" title=" " alt="" coords="625,674,678,674,678,680,625,679"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga93d03e9b6f2bce85f3dfadf4035d7d5a" title=" " alt="" coords="935,788,1083,829"/>
-<area shape="poly" title=" " alt="" coords="847,697,868,709,884,726,893,742,901,758,916,773,924,779,921,783,913,778,897,761,888,745,880,729,865,714,845,701"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gaa2a39949a53c5dcbca93e4f7e14adcc6" title=" " alt="" coords="915,854,1103,894"/>
-<area shape="poly" title=" " alt="" coords="852,697,869,710,882,726,889,743,893,776,897,808,904,823,917,839,921,843,917,847,913,843,900,826,892,809,888,777,884,745,877,729,865,713,849,701"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga8385a71cb687fe480144a513d9ae992d" title=" " alt="" coords="926,396,1092,437"/>
-<area shape="poly" title=" " alt="" coords="783,656,800,613,827,558,865,499,888,472,913,448,919,443,923,448,916,452,891,476,869,502,832,560,805,615,788,658"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga5af8ccbc8febfee0c0b354f7689361db" title=" " alt="" coords="915,919,1102,960"/>
-<area shape="poly" title=" " alt="" coords="854,697,869,710,886,735,893,760,895,785,893,809,892,833,893,857,900,880,917,904,920,907,916,911,913,908,895,883,888,858,886,833,888,809,889,785,888,761,881,737,865,713,850,701"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gaf8ac8ed557d090b87d8deab4fc402350" title=" " alt="" coords="917,984,1100,1025"/>
-<area shape="poly" title=" " alt="" coords="854,697,869,710,890,744,898,777,898,810,893,842,889,874,888,905,896,937,917,970,919,973,915,976,913,973,891,939,883,906,883,873,888,841,892,810,893,778,885,746,865,713,851,701"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga5310126254a7c012537676bfe2bbe6c5" title=" " alt="" coords="919,527,1098,568"/>
-<area shape="poly" title=" " alt="" coords="801,655,852,617,913,578,927,572,929,577,916,583,855,621,805,659"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gabc82b8750f81d620eabd36de209254d2" title=" " alt="" coords="928,592,1090,633"/>
-<area shape="poly" title=" " alt="" coords="851,655,919,635,920,641,852,660"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga0c44e4d173824de06c7f4f08735e2a90" title=" " alt="" coords="929,658,1088,698"/>
-<area shape="poly" title=" " alt="" coords="860,676,913,676,913,681,860,681"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga520238790007ce2d3c5dc5e658144bbe" title=" " alt="" coords="927,723,1090,764"/>
-<area shape="poly" title=" " alt="" coords="852,696,920,716,919,721,851,702"/>
-<area shape="poly" title=" " alt="" coords="1093,428,1149,432,1210,429,1272,416,1302,405,1329,391,1354,371,1375,348,1410,295,1433,241,1447,197,1452,198,1438,243,1414,298,1379,352,1357,375,1332,395,1304,410,1274,421,1211,434,1149,437,1092,434"/>
-<area shape="poly" title=" " alt="" coords="1092,397,1166,381,1167,386,1093,402"/>
-<area shape="rect" href="group__delay__log__cdfs.html#ga1a5d569acd7e560410c1d2653d162a28" title=" " alt="" coords="1170,984,1311,1025"/>
-<area shape="poly" title=" " alt="" coords="1101,1002,1155,1002,1155,1008,1101,1008"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga2cc78a10c9ffbc81af20655c206acfc4" title=" " alt="" coords="1191,731,1290,756"/>
-<area shape="poly" title=" " alt="" coords="1091,741,1175,741,1175,746,1091,746"/>
-</map>
-</div>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01260">1260</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -989,23 +516,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Log of the primary event censored CDF for Gamma delay with Uniform primary </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00611">611</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
-<div class="dynheader">
-Here is the call graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="group__primary__event__analytical__distributions_gacaf23c49145360658543b617ef155560_cgraph.png" border="0" usemap="#agroup__primary__event__analytical__distributions_gacaf23c49145360658543b617ef155560_cgraph" alt=""/></div>
-<map name="agroup__primary__event__analytical__distributions_gacaf23c49145360658543b617ef155560_cgraph" id="agroup__primary__event__analytical__distributions_gacaf23c49145360658543b617ef155560_cgraph">
-<area shape="rect" title=" " alt="" coords="5,55,172,96"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga8385a71cb687fe480144a513d9ae992d" title=" " alt="" coords="220,22,386,62"/>
-<area shape="poly" title=" " alt="" coords="172,60,204,55,205,60,173,65"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gaccd010f51a29cc10b7f603b8fe9fd6ee" title=" " alt="" coords="220,87,386,128"/>
-<area shape="poly" title=" " alt="" coords="173,85,205,90,204,95,172,91"/>
-<area shape="rect" href="group__delay__log__cdfs.html#gab7c377752c0162278bf6de74a13ea644" title=" " alt="" coords="434,5,556,31"/>
-<area shape="poly" title=" " alt="" coords="386,29,418,25,419,30,387,34"/>
-<area shape="rect" href="group__delay__log__cdfs.html#gaf8192f7d9cb79b67e62f2a433c945437" title=" " alt="" coords="436,55,554,80"/>
-<area shape="poly" title=" " alt="" coords="387,50,421,55,421,60,386,56"/>
-</map>
-</div>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00986">986</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 
 </div>
 </div>
@@ -1049,19 +560,96 @@ Here is the call graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Log of the primary event censored CDF for generalised gamma delay with Uniform primary </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00675">675</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
-<div class="dynheader">
-Here is the call graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="group__primary__event__analytical__distributions_gac32e3bd0460d97e0eac5d948425540d7_cgraph.png" border="0" usemap="#agroup__primary__event__analytical__distributions_gac32e3bd0460d97e0eac5d948425540d7_cgraph" alt=""/></div>
-<map name="agroup__primary__event__analytical__distributions_gac32e3bd0460d97e0eac5d948425540d7_cgraph" id="agroup__primary__event__analytical__distributions_gac32e3bd0460d97e0eac5d948425540d7_cgraph">
-<area shape="rect" title=" " alt="" coords="5,39,193,79"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga5af8ccbc8febfee0c0b354f7689361db" title=" " alt="" coords="241,5,428,46"/>
-<area shape="poly" title=" " alt="" coords="193,43,225,38,226,44,194,48"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gaccd010f51a29cc10b7f603b8fe9fd6ee" title=" " alt="" coords="251,71,418,111"/>
-<area shape="poly" title=" " alt="" coords="194,69,236,75,235,80,193,74"/>
-</map>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01050">1050</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+
 </div>
+</div>
+<a id="ga195c8b93bab1c5299e6ebfadd32c8dc2" name="ga195c8b93bab1c5299e6ebfadd32c8dc2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga195c8b93bab1c5299e6ebfadd32c8dc2">&#9670;&#160;</a></span>primarycensored_loglogistic_uniform_lcdf()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">real primarycensored_loglogistic_uniform_lcdf </td>
+          <td>(</td>
+          <td class="paramtype">data real</td>          <td class="paramname"><span class="paramname"><em>d</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">real</td>          <td class="paramname"><span class="paramname"><em>q</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">array[]real</td>          <td class="paramname"><span class="paramname"><em>params</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">data real</td>          <td class="paramname"><span class="paramname"><em>pwindow</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Compute the primary event censored log CDF analytically for log-logistic delay with Uniform primary</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">d</td><td>Delay time </td></tr>
+    <tr><td class="paramname">q</td><td>Lower bound of integration (max(d - pwindow, 0)) </td></tr>
+    <tr><td class="paramname">params</td><td>Array of log-logistic distribution parameters [scale, shape] </td></tr>
+    <tr><td class="paramname">pwindow</td><td>Primary event window</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Log of the primary event censored CDF for log-logistic delay with Uniform primary, from <a class="el" href="group__analytical__solution__helpers.html#gaa600f81c50dd3b1977bf29b9ce2ae52f">loglogistic_numeric_lcdf()</a> where the solution is ill conditioned. The solution is <a class="el" href="#gaf3549df611c158eaccee850975a1e260">primarycensored_uniform_lcdf()</a>, which has a C++ version. </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01075">1075</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+
+</div>
+</div>
+<a id="ga25fc62e1e0d4fd08c40727d72d0c82cc" name="ga25fc62e1e0d4fd08c40727d72d0c82cc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga25fc62e1e0d4fd08c40727d72d0c82cc">&#9670;&#160;</a></span>primarycensored_loglogistic_uniform_lcdf_vectorized()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">vector primarycensored_loglogistic_uniform_lcdf_vectorized </td>
+          <td>(</td>
+          <td class="paramtype">data int</td>          <td class="paramname"><span class="paramname"><em>start</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">data int</td>          <td class="paramname"><span class="paramname"><em>n</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">array[]real</td>          <td class="paramname"><span class="paramname"><em>params</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">data real</td>          <td class="paramname"><span class="paramname"><em>pwindow</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Compute the log-logistic uniform primary censored log CDF at integer delays</p>
+<p>The solution is <a class="el" href="#ga4946ab57836f3150e1e4dd69ed0f9d99">primarycensored_uniform_lcdf_vectorized()</a>, which has a C++ version. Where it is ill conditioned (see <a class="el" href="group__analytical__solution__helpers.html#gabe110b1ba65ffbc4e7202dfee93ca439">loglogistic_window_ill_conditioned()</a>) the numerical CDF is used, as <a class="el" href="#ga195c8b93bab1c5299e6ebfadd32c8dc2">primarycensored_loglogistic_uniform_lcdf()</a> does. Only for cases where <a class="el" href="group__analytical__solution__helpers.html#ga8849f96b10a4044e1e2dfbc40d2e5174">check_for_analytical_vectorized()</a> and <a class="el" href="group__analytical__solution__helpers.html#ga33ffd426f455e48192a00c25d4ff6fe2">check_uniform_terms_params()</a> are 1.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">start</td><td>First delay to compute </td></tr>
+    <tr><td class="paramname">n</td><td>Last delay to compute, and the length of the result </td></tr>
+    <tr><td class="paramname">params</td><td>Array of log-logistic distribution parameters [scale, shape] </td></tr>
+    <tr><td class="paramname">pwindow</td><td>Primary event window, a positive integer</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Vector whose element d is the log CDF at d, for d in start:n. Elements before start are not computed. </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01349">1349</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 
 </div>
 </div>
@@ -1105,19 +693,7 @@ Here is the call graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Log of the primary event censored CDF for Lognormal delay with Uniform primary </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00632">632</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
-<div class="dynheader">
-Here is the call graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="group__primary__event__analytical__distributions_gaa144386bb3c2a04524e4fe2e216c368d_cgraph.png" border="0" usemap="#agroup__primary__event__analytical__distributions_gaa144386bb3c2a04524e4fe2e216c368d_cgraph" alt=""/></div>
-<map name="agroup__primary__event__analytical__distributions_gaa144386bb3c2a04524e4fe2e216c368d_cgraph" id="agroup__primary__event__analytical__distributions_gaa144386bb3c2a04524e4fe2e216c368d_cgraph">
-<area shape="rect" title=" " alt="" coords="5,39,185,79"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga5310126254a7c012537676bfe2bbe6c5" title=" " alt="" coords="233,5,412,46"/>
-<area shape="poly" title=" " alt="" coords="185,43,217,38,218,44,186,48"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gaccd010f51a29cc10b7f603b8fe9fd6ee" title=" " alt="" coords="239,71,406,111"/>
-<area shape="poly" title=" " alt="" coords="186,69,224,75,223,80,185,74"/>
-</map>
-</div>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01007">1007</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 
 </div>
 </div>
@@ -1150,7 +726,7 @@ Here is the call graph for this function:</div>
       </table>
 </div><div class="memdoc">
 <p>Compute the uniform primary censored log CDF at a delay</p>
-<p>For delays where <a class="el" href="group__analytical__solution__helpers.html#ga48fce287e3b6df4c7bd8b75c5f3fd708">check_for_cpp_uniform()</a> is 1. Has a C++ version, see <code>pcd_stan_header()</code> in R.</p>
+<p>For delays where <a class="el" href="group__analytical__solution__helpers.html#ga48fce287e3b6df4c7bd8b75c5f3fd708">check_for_cpp_uniform()</a> is 1. Has a C++ version, see <code>pcd_stan_header()</code> in R. For the log-logistic this is the analytical solution only, without the switch to the numerical CDF of <a class="el" href="#ga195c8b93bab1c5299e6ebfadd32c8dc2">primarycensored_loglogistic_uniform_lcdf()</a>.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">d</td><td>Delay </td></tr>
@@ -1162,85 +738,7 @@ Here is the call graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Log of the primary event censored CDF at d, without truncation </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00930">930</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
-<div class="dynheader">
-Here is the call graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="group__primary__event__analytical__distributions_gaf3549df611c158eaccee850975a1e260_cgraph.png" border="0" usemap="#agroup__primary__event__analytical__distributions_gaf3549df611c158eaccee850975a1e260_cgraph" alt=""/></div>
-<map name="agroup__primary__event__analytical__distributions_gaf3549df611c158eaccee850975a1e260_cgraph" id="agroup__primary__event__analytical__distributions_gaf3549df611c158eaccee850975a1e260_cgraph">
-<area shape="rect" title=" " alt="" coords="5,209,200,234"/>
-<area shape="rect" href="group__delay__log__cdfs.html#gac677200fa47a95f644537be481450960" title=" " alt="" coords="248,152,420,177"/>
-<area shape="poly" title=" " alt="" coords="157,206,264,179,265,184,158,211"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gaccd010f51a29cc10b7f603b8fe9fd6ee" title=" " alt="" coords="251,201,417,242"/>
-<area shape="poly" title=" " alt="" coords="200,219,235,219,235,224,200,224"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gac9d640b5a0f8a90df6442a87ccb7270c" title=" " alt="" coords="251,267,417,307"/>
-<area shape="poly" title=" " alt="" coords="151,232,245,259,244,264,150,238"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga93d03e9b6f2bce85f3dfadf4035d7d5a" title=" " alt="" coords="488,5,636,46"/>
-<area shape="poly" title=" " alt="" coords="404,264,418,252,434,228,441,204,443,180,441,156,439,132,441,107,449,82,466,57,473,50,477,54,470,61,454,85,446,108,445,132,446,156,448,180,446,205,439,230,422,255,407,268"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gaa2a39949a53c5dcbca93e4f7e14adcc6" title=" " alt="" coords="468,71,656,111"/>
-<area shape="poly" title=" " alt="" coords="403,264,418,252,430,236,437,220,441,188,446,156,453,139,466,123,470,118,474,122,470,126,457,142,451,157,446,189,442,222,435,239,422,256,406,268"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga8385a71cb687fe480144a513d9ae992d" title=" " alt="" coords="479,136,645,177"/>
-<area shape="poly" title=" " alt="" coords="398,264,418,252,433,236,442,220,450,204,466,188,475,182,478,186,470,192,455,207,446,223,438,239,422,256,401,268"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga5af8ccbc8febfee0c0b354f7689361db" title=" " alt="" coords="468,201,656,242"/>
-<area shape="poly" title=" " alt="" coords="406,264,473,244,475,249,408,269"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gaf8ac8ed557d090b87d8deab4fc402350" title=" " alt="" coords="470,267,654,307"/>
-<area shape="poly" title=" " alt="" coords="417,284,455,284,455,290,417,290"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga5310126254a7c012537676bfe2bbe6c5" title=" " alt="" coords="472,332,652,373"/>
-<area shape="poly" title=" " alt="" coords="408,305,475,325,473,330,406,310"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gabc82b8750f81d620eabd36de209254d2" title=" " alt="" coords="481,397,643,438"/>
-<area shape="poly" title=" " alt="" coords="361,306,409,344,469,382,483,389,480,393,467,387,406,348,358,310"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga0c44e4d173824de06c7f4f08735e2a90" title=" " alt="" coords="482,463,642,503"/>
-<area shape="poly" title=" " alt="" coords="349,306,396,375,430,414,470,448,478,453,475,457,466,452,427,418,392,378,345,309"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga520238790007ce2d3c5dc5e658144bbe" title=" " alt="" coords="480,528,644,569"/>
-<area shape="poly" title=" " alt="" coords="344,307,361,350,387,405,423,463,445,489,470,513,476,518,473,522,466,517,441,493,419,466,382,408,356,352,339,309"/>
-<area shape="rect" href="group__delay__log__cdfs.html#gab7c377752c0162278bf6de74a13ea644" title=" " alt="" coords="713,120,836,145"/>
-<area shape="poly" title=" " alt="" coords="645,144,698,138,698,144,646,150"/>
-<area shape="rect" href="group__delay__log__cdfs.html#gaf8192f7d9cb79b67e62f2a433c945437" title=" " alt="" coords="716,169,833,194"/>
-<area shape="poly" title=" " alt="" coords="646,164,701,170,700,176,645,169"/>
-<area shape="rect" href="group__delay__log__cdfs.html#ga1a5d569acd7e560410c1d2653d162a28" title=" " alt="" coords="704,267,845,307"/>
-<area shape="poly" title=" " alt="" coords="654,284,689,284,689,290,654,290"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga2cc78a10c9ffbc81af20655c206acfc4" title=" " alt="" coords="725,536,824,561"/>
-<area shape="poly" title=" " alt="" coords="644,546,710,546,710,551,644,551"/>
-</map>
-</div>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="group__primary__event__analytical__distributions_gaf3549df611c158eaccee850975a1e260_icgraph.png" border="0" usemap="#agroup__primary__event__analytical__distributions_gaf3549df611c158eaccee850975a1e260_icgraph" alt=""/></div>
-<map name="agroup__primary__event__analytical__distributions_gaf3549df611c158eaccee850975a1e260_icgraph" id="agroup__primary__event__analytical__distributions_gaf3549df611c158eaccee850975a1e260_icgraph">
-<area shape="rect" title=" " alt="" coords="1743,183,1937,208"/>
-<area shape="rect" href="group__primary__event__analytical__distributions.html#ga9a23e4c237b331bc4de24caf05aa160c" title=" " alt="" coords="1518,175,1695,216"/>
-<area shape="poly" title=" " alt="" coords="1727,198,1695,198,1695,193,1727,193"/>
-<area shape="rect" href="group__primary__event__analytical__distributions.html#gab34e087915f10297d0afc22245f7fee1" title=" " alt="" coords="1264,183,1470,208"/>
-<area shape="poly" title=" " alt="" coords="1502,198,1470,198,1470,193,1502,193"/>
-<area shape="rect" href="group__primary__event__analytical__distributions.html#gaedf79a16588b8a36e0304a01e7c060a7" title=" " alt="" coords="1014,183,1216,208"/>
-<area shape="poly" title=" " alt="" coords="1249,198,1217,198,1217,193,1249,193"/>
-<area shape="rect" href="group__primary__censored__single.html#ga9e88f6f30a8f32d8e4771826bf72e463" title=" " alt="" coords="632,132,777,158"/>
-<area shape="poly" title=" " alt="" coords="1282,182,1216,173,1096,162,975,155,777,148,777,143,975,149,1096,157,1217,167,1283,177"/>
-<area shape="rect" href="group__primary__censored__single.html#ga1c048ace7a520e3d45670e4e4c14f585" title=" " alt="" coords="825,183,966,208"/>
-<area shape="poly" title=" " alt="" coords="998,198,966,198,966,193,998,193"/>
-<area shape="poly" title=" " alt="" coords="829,181,755,161,756,155,830,175"/>
-<area shape="rect" href="group__primary__censored__vectorized.html#ga35f0d2b3f2330f648be4242118669cd9" title=" " alt="" coords="422,39,566,80"/>
-<area shape="poly" title=" " alt="" coords="660,127,583,94,555,83,556,78,585,89,662,122"/>
-<area shape="rect" href="group__primary__censored__vectorized.html#ga11d79d0886e7c1828c78e68aa74e67dc" title=" " alt="" coords="205,11,356,52"/>
-<area shape="poly" title=" " alt="" coords="684,121,643,71,615,48,583,30,526,14,466,8,408,11,357,17,356,12,408,5,467,3,527,9,585,25,618,43,647,67,689,117"/>
-<area shape="rect" href="group__primary__censored__vectorized.html#ga32896c0db5b991b56e15c8d204f0763d" title=" " alt="" coords="206,183,354,208"/>
-<area shape="poly" title=" " alt="" coords="618,158,355,189,355,184,617,152"/>
-<area shape="rect" href="group__primary__censored__single.html#ga9dd889406826dfe58ea658440784c9a7" title=" " alt="" coords="420,104,568,130"/>
-<area shape="poly" title=" " alt="" coords="616,136,569,129,569,124,617,130"/>
-<area shape="rect" href="primarycensored_8stan.html#ae87aca017577bc03680c5f0bca4637e6" title=" " alt="" coords="404,204,584,245"/>
-<area shape="poly" title=" " alt="" coords="670,167,573,206,571,201,668,162"/>
-<area shape="poly" title=" " alt="" coords="406,51,356,44,357,39,407,45"/>
-<area shape="rect" href="group__primary__censored__vectorized.html#ga7bf306228dadd0b06abc4a583439cdc9" title=" " alt="" coords="5,11,157,52"/>
-<area shape="poly" title=" " alt="" coords="189,34,157,34,157,29,189,29"/>
-<area shape="rect" href="group__primary__censored__single.html#ga2a1155a9ec8b2007be790fafd45bf0c9" title=" " alt="" coords="208,104,353,130"/>
-<area shape="poly" title=" " alt="" coords="404,119,353,119,353,114,404,114"/>
-<area shape="poly" title=" " alt="" coords="600,227,879,231,1047,228,1216,218,1300,206,1301,211,1217,223,1048,233,879,237,600,232"/>
-<area shape="poly" title=" " alt="" coords="600,214,824,198,824,203,600,220"/>
-<area shape="poly" title=" " alt="" coords="545,195,647,156,648,161,547,200"/>
-<area shape="poly" title=" " alt="" coords="388,213,354,208,355,203,389,208"/>
-</map>
-</div>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01398">1398</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 
 </div>
 </div>
@@ -1278,7 +776,7 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 <p>Compute the uniform primary censored log CDF at integer delays</p>
-<p>For delays where <a class="el" href="group__analytical__solution__helpers.html#ga48fce287e3b6df4c7bd8b75c5f3fd708">check_for_cpp_uniform()</a> is 1. Has a C++ version, see <code>pcd_stan_header()</code> in R. The Stan body calls <a class="el" href="#ga788920271cf58aa39c8862704a7dad3c">primarycensored_uniform_terms_lcdf_vectorized()</a>.</p>
+<p>For delays where <a class="el" href="group__analytical__solution__helpers.html#ga48fce287e3b6df4c7bd8b75c5f3fd708">check_for_cpp_uniform()</a> is 1. Has a C++ version, see <code>pcd_stan_header()</code> in R. The Stan body calls <a class="el" href="#ga788920271cf58aa39c8862704a7dad3c">primarycensored_uniform_terms_lcdf_vectorized()</a>. For the log-logistic this is the analytical solution only, see <a class="el" href="#ga25fc62e1e0d4fd08c40727d72d0c82cc">primarycensored_loglogistic_uniform_lcdf_vectorized()</a>.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">start</td><td>First delay to compute, at least 1 </td></tr>
@@ -1291,65 +789,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Vector whose element d is the log CDF at d, for d in start:n. Elements before start are not computed. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00958">958</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
-<div class="dynheader">
-Here is the call graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="group__primary__event__analytical__distributions_ga4946ab57836f3150e1e4dd69ed0f9d99_cgraph.png" border="0" usemap="#agroup__primary__event__analytical__distributions_ga4946ab57836f3150e1e4dd69ed0f9d99_cgraph" alt=""/></div>
-<map name="agroup__primary__event__analytical__distributions_ga4946ab57836f3150e1e4dd69ed0f9d99_cgraph" id="agroup__primary__event__analytical__distributions_ga4946ab57836f3150e1e4dd69ed0f9d99_cgraph">
-<area shape="rect" title=" " alt="" coords="5,201,172,242"/>
-<area shape="rect" href="group__primary__event__analytical__distributions.html#ga788920271cf58aa39c8862704a7dad3c" title=" " alt="" coords="220,201,386,242"/>
-<area shape="poly" title=" " alt="" coords="172,219,204,219,204,224,172,224"/>
-<area shape="rect" href="group__delay__log__cdfs.html#gac677200fa47a95f644537be481450960" title=" " alt="" coords="434,152,606,177"/>
-<area shape="poly" title=" " alt="" coords="382,198,453,179,455,184,383,203"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gaccd010f51a29cc10b7f603b8fe9fd6ee" title=" " alt="" coords="437,201,603,242"/>
-<area shape="poly" title=" " alt="" coords="387,219,421,219,421,224,387,224"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gac9d640b5a0f8a90df6442a87ccb7270c" title=" " alt="" coords="437,267,603,307"/>
-<area shape="poly" title=" " alt="" coords="373,240,436,259,435,264,372,245"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga93d03e9b6f2bce85f3dfadf4035d7d5a" title=" " alt="" coords="674,5,823,46"/>
-<area shape="poly" title=" " alt="" coords="590,264,604,252,620,228,628,204,629,180,627,156,626,132,627,107,635,82,652,57,660,50,663,54,656,61,640,85,633,108,631,132,633,156,634,180,633,205,625,230,608,255,594,268"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gaa2a39949a53c5dcbca93e4f7e14adcc6" title=" " alt="" coords="654,71,843,111"/>
-<area shape="poly" title=" " alt="" coords="589,264,604,252,617,236,623,220,627,188,632,156,639,139,652,123,657,118,660,122,656,126,644,142,637,157,633,189,628,222,621,239,608,256,592,268"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga8385a71cb687fe480144a513d9ae992d" title=" " alt="" coords="665,136,832,177"/>
-<area shape="poly" title=" " alt="" coords="585,264,605,252,620,236,628,220,637,204,653,188,661,182,664,186,656,192,641,207,633,223,624,239,608,256,587,268"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga5af8ccbc8febfee0c0b354f7689361db" title=" " alt="" coords="655,201,842,242"/>
-<area shape="poly" title=" " alt="" coords="593,264,660,244,661,249,594,269"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gaf8ac8ed557d090b87d8deab4fc402350" title=" " alt="" coords="657,267,840,307"/>
-<area shape="poly" title=" " alt="" coords="604,284,641,284,641,290,604,290"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga5310126254a7c012537676bfe2bbe6c5" title=" " alt="" coords="659,332,838,373"/>
-<area shape="poly" title=" " alt="" coords="594,305,661,325,660,330,593,310"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gabc82b8750f81d620eabd36de209254d2" title=" " alt="" coords="667,397,830,438"/>
-<area shape="poly" title=" " alt="" coords="547,306,596,344,656,382,669,389,667,393,653,387,593,348,544,310"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga0c44e4d173824de06c7f4f08735e2a90" title=" " alt="" coords="669,463,828,503"/>
-<area shape="poly" title=" " alt="" coords="535,306,583,375,617,414,656,448,664,453,661,457,653,452,613,418,578,378,531,309"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga520238790007ce2d3c5dc5e658144bbe" title=" " alt="" coords="667,528,830,569"/>
-<area shape="poly" title=" " alt="" coords="531,307,547,350,573,405,609,463,631,489,656,513,662,518,659,522,653,517,628,493,605,466,568,408,542,352,526,309"/>
-<area shape="rect" href="group__delay__log__cdfs.html#gab7c377752c0162278bf6de74a13ea644" title=" " alt="" coords="900,120,1022,145"/>
-<area shape="poly" title=" " alt="" coords="832,144,884,138,885,144,832,150"/>
-<area shape="rect" href="group__delay__log__cdfs.html#gaf8192f7d9cb79b67e62f2a433c945437" title=" " alt="" coords="902,169,1020,194"/>
-<area shape="poly" title=" " alt="" coords="832,164,887,170,887,176,832,169"/>
-<area shape="rect" href="group__delay__log__cdfs.html#ga1a5d569acd7e560410c1d2653d162a28" title=" " alt="" coords="891,267,1031,307"/>
-<area shape="poly" title=" " alt="" coords="841,284,875,284,875,290,841,290"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga2cc78a10c9ffbc81af20655c206acfc4" title=" " alt="" coords="911,536,1010,561"/>
-<area shape="poly" title=" " alt="" coords="830,546,896,546,896,551,830,551"/>
-</map>
-</div>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="group__primary__event__analytical__distributions_ga4946ab57836f3150e1e4dd69ed0f9d99_icgraph.png" border="0" usemap="#agroup__primary__event__analytical__distributions_ga4946ab57836f3150e1e4dd69ed0f9d99_icgraph" alt=""/></div>
-<map name="agroup__primary__event__analytical__distributions_ga4946ab57836f3150e1e4dd69ed0f9d99_icgraph" id="agroup__primary__event__analytical__distributions_ga4946ab57836f3150e1e4dd69ed0f9d99_icgraph">
-<area shape="rect" title=" " alt="" coords="822,5,988,46"/>
-<area shape="rect" href="group__primary__event__analytical__distributions.html#ga6b14facbbd148a0571075e4ff51be274" title=" " alt="" coords="596,5,774,46"/>
-<area shape="poly" title=" " alt="" coords="806,28,774,28,774,23,806,23"/>
-<area shape="rect" href="group__primary__censored__vectorized.html#ga35f0d2b3f2330f648be4242118669cd9" title=" " alt="" coords="404,5,548,46"/>
-<area shape="poly" title=" " alt="" coords="581,28,549,28,549,23,581,23"/>
-<area shape="rect" href="group__primary__censored__vectorized.html#ga11d79d0886e7c1828c78e68aa74e67dc" title=" " alt="" coords="205,5,356,46"/>
-<area shape="poly" title=" " alt="" coords="388,28,357,28,357,23,388,23"/>
-<area shape="rect" href="group__primary__censored__vectorized.html#ga7bf306228dadd0b06abc4a583439cdc9" title=" " alt="" coords="5,5,157,46"/>
-<area shape="poly" title=" " alt="" coords="189,28,157,28,157,23,189,23"/>
-</map>
-</div>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01428">1428</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 
 </div>
 </div>
@@ -1400,66 +840,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Vector whose element d is the log CDF at d, for d in start:n. Elements before start are not computed. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00892">892</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
-<div class="dynheader">
-Here is the call graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="group__primary__event__analytical__distributions_ga788920271cf58aa39c8862704a7dad3c_cgraph.png" border="0" usemap="#agroup__primary__event__analytical__distributions_ga788920271cf58aa39c8862704a7dad3c_cgraph" alt=""/></div>
-<map name="agroup__primary__event__analytical__distributions_ga788920271cf58aa39c8862704a7dad3c_cgraph" id="agroup__primary__event__analytical__distributions_ga788920271cf58aa39c8862704a7dad3c_cgraph">
-<area shape="rect" title=" " alt="" coords="5,201,172,242"/>
-<area shape="rect" href="group__delay__log__cdfs.html#gac677200fa47a95f644537be481450960" title=" " alt="" coords="220,152,392,177"/>
-<area shape="poly" title=" " alt="" coords="167,198,239,179,240,184,169,203"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gaccd010f51a29cc10b7f603b8fe9fd6ee" title=" " alt="" coords="223,201,389,242"/>
-<area shape="poly" title=" " alt="" coords="172,219,207,219,207,224,172,224"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gac9d640b5a0f8a90df6442a87ccb7270c" title=" " alt="" coords="223,267,389,307"/>
-<area shape="poly" title=" " alt="" coords="159,240,222,259,221,264,158,245"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga93d03e9b6f2bce85f3dfadf4035d7d5a" title=" " alt="" coords="460,5,608,46"/>
-<area shape="poly" title=" " alt="" coords="376,264,390,252,406,228,413,204,415,180,413,156,411,132,413,107,421,82,438,57,445,50,449,54,442,61,426,85,418,108,417,132,418,156,420,180,418,205,411,230,394,255,379,268"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gaa2a39949a53c5dcbca93e4f7e14adcc6" title=" " alt="" coords="440,71,628,111"/>
-<area shape="poly" title=" " alt="" coords="375,264,390,252,402,236,409,220,413,188,418,156,425,139,438,123,442,118,446,122,442,126,429,142,423,157,418,189,414,222,407,239,394,256,378,268"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga8385a71cb687fe480144a513d9ae992d" title=" " alt="" coords="451,136,617,177"/>
-<area shape="poly" title=" " alt="" coords="370,264,390,252,405,236,414,220,422,204,438,188,447,182,450,186,442,192,427,207,418,223,410,239,394,256,373,268"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga5af8ccbc8febfee0c0b354f7689361db" title=" " alt="" coords="440,201,628,242"/>
-<area shape="poly" title=" " alt="" coords="378,264,445,244,447,249,380,269"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gaf8ac8ed557d090b87d8deab4fc402350" title=" " alt="" coords="442,267,626,307"/>
-<area shape="poly" title=" " alt="" coords="389,284,427,284,427,290,389,290"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga5310126254a7c012537676bfe2bbe6c5" title=" " alt="" coords="444,332,624,373"/>
-<area shape="poly" title=" " alt="" coords="380,305,447,325,445,330,378,310"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gabc82b8750f81d620eabd36de209254d2" title=" " alt="" coords="453,397,615,438"/>
-<area shape="poly" title=" " alt="" coords="333,306,381,344,441,382,455,389,452,393,439,387,378,348,330,310"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga0c44e4d173824de06c7f4f08735e2a90" title=" " alt="" coords="454,463,614,503"/>
-<area shape="poly" title=" " alt="" coords="321,306,368,375,402,414,442,448,450,453,447,457,438,452,399,418,364,378,317,309"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga520238790007ce2d3c5dc5e658144bbe" title=" " alt="" coords="452,528,616,569"/>
-<area shape="poly" title=" " alt="" coords="316,307,333,350,359,405,395,463,417,489,442,513,448,518,445,522,438,517,413,493,391,466,354,408,328,352,311,309"/>
-<area shape="rect" href="group__delay__log__cdfs.html#gab7c377752c0162278bf6de74a13ea644" title=" " alt="" coords="685,120,808,145"/>
-<area shape="poly" title=" " alt="" coords="617,144,670,138,670,144,618,150"/>
-<area shape="rect" href="group__delay__log__cdfs.html#gaf8192f7d9cb79b67e62f2a433c945437" title=" " alt="" coords="688,169,805,194"/>
-<area shape="poly" title=" " alt="" coords="618,164,673,170,672,176,617,169"/>
-<area shape="rect" href="group__delay__log__cdfs.html#ga1a5d569acd7e560410c1d2653d162a28" title=" " alt="" coords="676,267,817,307"/>
-<area shape="poly" title=" " alt="" coords="626,284,661,284,661,290,626,290"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga2cc78a10c9ffbc81af20655c206acfc4" title=" " alt="" coords="697,536,796,561"/>
-<area shape="poly" title=" " alt="" coords="616,546,682,546,682,551,616,551"/>
-</map>
-</div>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="group__primary__event__analytical__distributions_ga788920271cf58aa39c8862704a7dad3c_icgraph.png" border="0" usemap="#agroup__primary__event__analytical__distributions_ga788920271cf58aa39c8862704a7dad3c_icgraph" alt=""/></div>
-<map name="agroup__primary__event__analytical__distributions_ga788920271cf58aa39c8862704a7dad3c_icgraph" id="agroup__primary__event__analytical__distributions_ga788920271cf58aa39c8862704a7dad3c_icgraph">
-<area shape="rect" title=" " alt="" coords="1036,5,1202,46"/>
-<area shape="rect" href="group__primary__event__analytical__distributions.html#ga6b14facbbd148a0571075e4ff51be274" title=" " alt="" coords="596,5,774,46"/>
-<area shape="poly" title=" " alt="" coords="1020,25,988,24,822,24,774,25,774,20,822,19,988,19,1020,20"/>
-<area shape="rect" href="group__primary__event__analytical__distributions.html#ga4946ab57836f3150e1e4dd69ed0f9d99" title=" " alt="" coords="822,33,988,74"/>
-<area shape="poly" title=" " alt="" coords="1021,41,989,45,988,40,1020,36"/>
-<area shape="rect" href="group__primary__censored__vectorized.html#ga35f0d2b3f2330f648be4242118669cd9" title=" " alt="" coords="404,5,548,46"/>
-<area shape="poly" title=" " alt="" coords="581,28,549,28,549,23,581,23"/>
-<area shape="rect" href="group__primary__censored__vectorized.html#ga11d79d0886e7c1828c78e68aa74e67dc" title=" " alt="" coords="205,5,356,46"/>
-<area shape="poly" title=" " alt="" coords="388,28,357,28,357,23,388,23"/>
-<area shape="rect" href="group__primary__censored__vectorized.html#ga7bf306228dadd0b06abc4a583439cdc9" title=" " alt="" coords="5,5,157,46"/>
-<area shape="poly" title=" " alt="" coords="189,28,157,28,157,23,189,23"/>
-<area shape="poly" title=" " alt="" coords="806,44,774,40,774,34,807,38"/>
-</map>
-</div>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01305">1305</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 
 </div>
 </div>
@@ -1503,21 +884,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Log of the primary event censored CDF for Weibull delay with Uniform primary </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00653">653</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
-<div class="dynheader">
-Here is the call graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="group__primary__event__analytical__distributions_ga435887da77ef71daacacddbaf3f1113f_cgraph.png" border="0" usemap="#agroup__primary__event__analytical__distributions_ga435887da77ef71daacacddbaf3f1113f_cgraph" alt=""/></div>
-<map name="agroup__primary__event__analytical__distributions_ga435887da77ef71daacacddbaf3f1113f_cgraph" id="agroup__primary__event__analytical__distributions_ga435887da77ef71daacacddbaf3f1113f_cgraph">
-<area shape="rect" title=" " alt="" coords="5,39,169,79"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#gaccd010f51a29cc10b7f603b8fe9fd6ee" title=" " alt="" coords="217,5,383,46"/>
-<area shape="poly" title=" " alt="" coords="169,44,201,38,202,44,169,49"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga520238790007ce2d3c5dc5e658144bbe" title=" " alt="" coords="218,71,382,111"/>
-<area shape="poly" title=" " alt="" coords="169,69,203,74,202,79,169,74"/>
-<area shape="rect" href="group__analytical__solution__helpers.html#ga2cc78a10c9ffbc81af20655c206acfc4" title=" " alt="" coords="431,78,530,104"/>
-<area shape="poly" title=" " alt="" coords="382,88,415,88,415,94,382,94"/>
-</map>
-</div>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01028">1028</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 
 </div>
 </div>
