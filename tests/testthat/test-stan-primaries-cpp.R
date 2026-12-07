@@ -28,7 +28,9 @@ primary_cpp_cases <- list(
     delays = list(
       list(dist_id = 18L, params = c(3, 2)),
       list(dist_id = 18L, params = c(8, 1)),
-      list(dist_id = 18L, params = c(-1, 3))
+      list(dist_id = 18L, params = c(-1, 3)),
+      list(dist_id = 4L, params = 60),
+      list(dist_id = 2L, params = c(3, 80))
     ),
     primary = list(c(-0.5, 0.5), c(0.4, 0.3), c(1.5, 0.5), c(3, 0.2))
   )
