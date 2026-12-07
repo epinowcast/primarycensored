@@ -2,8 +2,6 @@
 # The action runs when:
 # - The DESCRIPTION or inst/CITATION are modified on main
 # - Can be run manually
-# A push filter with only tags or tags-ignore matches no branch pushes, so
-# the branch is named here.
 # For customizing the triggers, visit https://docs.github.com/en/actions/learn-github-actions/events-that-trigger-workflows
 on:
   push:
