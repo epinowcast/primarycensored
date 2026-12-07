@@ -71,3 +71,20 @@ test_that("a reused pcens object gives the values of a fresh one", {
   )
   expect_false(identical(first, reused))
 })
+
+test_that("a distribution with the same name but a new body is rebuilt", {
+  .pcens_last$key <- NULL
+  pexp_named <- add_name_attribute(
+    function(q, rate) stats::pexp(q, rate), "pmydelay"
+  )
+  pgamma_named <- add_name_attribute(
+    function(q, rate) stats::pgamma(q, 2, rate), "pmydelay"
+  )
+  exp_cdf <- pprimarycensored(c(1, 3), pexp_named, rate = 0.5)
+  gamma_cdf <- pprimarycensored(c(1, 3), pgamma_named, rate = 0.5)
+  .pcens_last$key <- NULL
+  expect_identical(
+    gamma_cdf, pprimarycensored(c(1, 3), pgamma_named, rate = 0.5)
+  )
+  expect_false(isTRUE(all.equal(exp_cdf, gamma_cdf)))
+})

@@ -78,6 +78,7 @@
 ## Performance
 
 - `dprimarycensored()`, `pprimarycensored()` and `qprimarycensored()` reuse the object they built on the previous call when only the delay parameters change, as in a fit.
+  Only the last object is kept, and it is reused only when the distribution functions and `primary_args` are identical, so results never change.
   `fitdistdoublecens()` now calls `dprimarycensored()` and `pprimarycensored()` directly rather than keeping its own copy, with the same speed.
   See #428.
 - The uniform primary log CDFs for lognormal, gamma and Weibull delays have C++ versions with closed-form gradients, used by `primarycensored_lpmf()`, `primarycensored_lcdf()` and `primarycensored_sone_pmf_vectorized()`.

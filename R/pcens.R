@@ -113,7 +113,10 @@ new_pcens <- function(
 #' `dprimary`, `pprimary` and `primary_args` reuses it with the new `args`,
 #' as [update()][update.pcens()] does, rather than looking up the names and
 #' class again. Repeated calls that change only the delay parameters, as in
-#' [fitdistdoublecens()], then build the object once.
+#' [fitdistdoublecens()], then build the object once. Functions are
+#' compared as objects with [identical()], so a different function with the
+#' same name is rebuilt. Only the last object is kept, and reuse never
+#' changes results.
 #'
 #' @inheritParams pprimarycensored
 #'
