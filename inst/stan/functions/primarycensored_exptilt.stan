@@ -224,8 +224,8 @@ vector primarycensored_loglogistic_tilt_series(real t, real xi, real scale,
   * The exponential (4) and gamma (2) forms need the delay with the rate
   * lowered by xi, which exists if rate - xi > 0. The normal (18) form and the
   * Weibull (3) and generalised gamma (5) series have no restriction. The
-  * log-logistic (29) series needs finite parameters and a shape of at least
-  * 0.01, as its uniform primary solution does. The
+  * log-logistic (29) series needs finite parameters and the shape floor of
+  * its uniform primary solution, see check_uniform_terms_params(). The
   * lognormal (1) form needs finite parameters, sigma at most 18 and
   * xi sigma^2 exp(mu) below exp(690) in magnitude.
   * Callers use the numerical path when this is 0.
@@ -244,7 +244,7 @@ int check_for_tilt_transform(int dist_id, real xi, array[] real params) {
   if (dist_id == 18 || dist_id == 3 || dist_id == 5) return 1;
   if (dist_id == 29) {
     return !is_inf(params[1]) && params[1] > 0 && !is_inf(params[2])
-           && params[2] >= 0.01;
+           && check_uniform_terms_params(dist_id, params);
   }
   if (dist_id == 1) {
     // The quadrature takes a panel per 1.8 of sdlog
