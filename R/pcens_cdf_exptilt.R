@@ -1,7 +1,8 @@
 #' Methods for delays with an exponentially tilted primary
 #'
 #' Analytical primary event censored CDFs for exponential, gamma, normal,
-#' lognormal, Weibull and generalised gamma delay distributions with an
+#' lognormal, Weibull, generalised gamma and log-logistic delay distributions
+#' with an
 #' exponentially tilted primary event window, the [dexpgrowth()] primary
 #' distribution with `r` equal to the tilt \eqn{\rho}.
 #' They honour `use_numeric`, and use the numerical method of
@@ -44,6 +45,12 @@
 #' For \eqn{\rho > 0} its terms alternate in sign and cancel.
 #' Where they cancel badly, or \eqn{|\rho| q \ge 400}, the numerical method
 #' is used.
+#'
+#' The log-logistic with shape \eqn{k} and scale \eqn{\lambda} has
+#' \eqn{J(x) = F(x) \sum_n (-\rho x)^n / n!\, r_{n / k}((x / \lambda)^k)},
+#' with the partial moment ratio \eqn{r} of [pcens_cdf_loglogistic], for a
+#' shape of at least 0.01.
+#' Its terms are summed and checked as those of the Weibull.
 #'
 #' The direct form cancels as \eqn{\rho \to 0}.
 #' With \eqn{G_k(t) = \int (t - u)^k f(u) du} up to \eqn{t}, two series in
@@ -136,6 +143,17 @@ pcens_cdf.pcens_pnorm_dexpgrowth <- function(
 #' @rdname pcens_cdf_exptilt
 #' @export
 pcens_cdf.pcens_plnorm_dexpgrowth <- function(
+  object,
+  q,
+  pwindow,
+  use_numeric = FALSE
+) {
+  .pcens_cdf_exptilt(object, q, pwindow, use_numeric)
+}
+
+#' @rdname pcens_cdf_exptilt
+#' @export
+pcens_cdf.pcens_pllogis_dexpgrowth <- function(
   object,
   q,
   pwindow,

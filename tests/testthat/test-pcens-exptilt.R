@@ -200,7 +200,12 @@ test_that("the CDF handles boundary values of q", {
     obj <- exptilt_object(family, 0.3)
     expect_identical(pcens_cdf(obj, c(-Inf, Inf, NA), 2), c(0, 1, NA_real_))
     expect_identical(pcens_cdf(obj, numeric(0), 2), numeric(0))
-    expect_equal(pcens_cdf(obj, c(1e8, 1e10), 2), c(1, 1), tolerance = 1e-12)
+    # Far out the window does not matter, and a heavy tail is not yet 1
+    far <- c(1e8, 1e10)
+    expect_equal(
+      pcens_cdf(obj, far, 2), exptilt_cdf(family)(far),
+      tolerance = 1e-12
+    )
     if (family$positive) {
       expect_identical(pcens_cdf(obj, c(-3, -1e-12, 0), 2), c(0, 0, 0))
     } else {

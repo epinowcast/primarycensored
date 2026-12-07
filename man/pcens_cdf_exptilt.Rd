@@ -6,6 +6,7 @@
 \alias{pcens_cdf.pcens_pgamma_dexpgrowth}
 \alias{pcens_cdf.pcens_pnorm_dexpgrowth}
 \alias{pcens_cdf.pcens_plnorm_dexpgrowth}
+\alias{pcens_cdf.pcens_pllogis_dexpgrowth}
 \alias{pcens_cdf.pcens_pweibull_dexpgrowth}
 \alias{pcens_cdf.pcens_pgengamma.orig_dexpgrowth}
 \alias{pcens_cdf.pcens_pgengamma_dexpgrowth}
@@ -18,6 +19,8 @@
 \method{pcens_cdf}{pcens_pnorm_dexpgrowth}(object, q, pwindow, use_numeric = FALSE)
 
 \method{pcens_cdf}{pcens_plnorm_dexpgrowth}(object, q, pwindow, use_numeric = FALSE)
+
+\method{pcens_cdf}{pcens_pllogis_dexpgrowth}(object, q, pwindow, use_numeric = FALSE)
 
 \method{pcens_cdf}{pcens_pweibull_dexpgrowth}(object, q, pwindow, use_numeric = FALSE)
 
@@ -44,7 +47,8 @@ Vector of computed primary event censored CDFs
 }
 \description{
 Analytical primary event censored CDFs for exponential, gamma, normal,
-lognormal, Weibull and generalised gamma delay distributions with an
+lognormal, Weibull, generalised gamma and log-logistic delay distributions
+with an
 exponentially tilted primary event window, the \code{\link[=dexpgrowth]{dexpgrowth()}} primary
 distribution with \code{r} equal to the tilt \eqn{\rho}.
 They honour \code{use_numeric}, and use the numerical method of
@@ -85,6 +89,12 @@ It exists for every tilt, and needs \eqn{Q > 0} for
 For \eqn{\rho > 0} its terms alternate in sign and cancel.
 Where they cancel badly, or \eqn{|\rho| q \ge 400}, the numerical method
 is used.
+
+The log-logistic with shape \eqn{k} and scale \eqn{\lambda} has
+\eqn{J(x) = F(x) \sum_n (-\rho x)^n / n!\, r_{n / k}((x / \lambda)^k)},
+with the partial moment ratio \eqn{r} of \link{pcens_cdf_loglogistic}, for a
+shape of at least 0.01.
+Its terms are summed and checked as those of the Weibull.
 
 The direct form cancels as \eqn{\rho \to 0}.
 With \eqn{G_k(t) = \int (t - u)^k f(u) du} up to \eqn{t}, two series in
