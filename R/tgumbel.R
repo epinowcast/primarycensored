@@ -55,7 +55,7 @@ NULL
 #'
 #' @return `NULL` invisibly. Called for its error.
 #'
-#' @keywords internal
+#' @noRd
 .check_tgumbel <- function(min, max, mu, beta) {
   finite <- function(x) is.numeric(x) && !anyNA(x) && all(is.finite(x))
   if (!finite(mu) || !finite(beta) || any(beta <= 0)) {
@@ -82,7 +82,7 @@ NULL
 #'
 #' @return Numeric vector of `log(1 - exp(-exp(x)))`.
 #'
-#' @keywords internal
+#' @noRd
 .log1m_exp_neg_exp <- function(x) {
   out <- x
   large <- which(x >= -37)
@@ -102,12 +102,12 @@ NULL
 #' @return A numeric vector for `.tgumbel_log_delta_window()`, and a list
 #'   with `lower` and `upper` for `.tgumbel_log_deltas()`.
 #'
-#' @keywords internal
+#' @noRd
 .tgumbel_log_delta_window <- function(min, max, mu, beta) {
   -(max - mu) / beta + .log_diff_exp((max - min) / beta, 0)
 }
 
-#' @rdname dot-tgumbel_log_delta_window
+#' @noRd
 .tgumbel_log_deltas <- function(x, min, max, mu, beta) {
   list(
     lower = -(x - mu) / beta + .log_diff_exp((x - min) / beta, 0),

@@ -31,40 +31,17 @@ distribution. It honours \code{use_numeric}, and uses a numerical method where
 the series below is not accurate.
 }
 \details{
-Write \eqn{G(z) = \exp[-\exp\{-(z - \mu) / \beta\}]} and
-\eqn{D = G(w) - G(0)} for a window of width \eqn{w}, and let \eqn{F} be
-the delay CDF and \eqn{T_f(\xi; \tau)} the transform of \link{pcens_cdf_exptilt}.
-With \eqn{c(q) = \exp\{-(q - \mu) / \beta\}} the reversed window
-\eqn{G(q - u) = \exp\{-c(q) e^{u / \beta}\}} is a power series in
-\eqn{e^{u / \beta}}, which gives
-\deqn{
-F_G(q) = F(q - w) + \frac{1}{D} \Big[
-  (1 - G(0)) \{F(q) - F(q - w)\} +
-  \sum_{n \ge 1} \frac{\{-c(q)\}^n}{n!} \Delta_n(q) \Big],
-}
-with \eqn{\Delta_n(q) = T_f(n / \beta; q) - T_f(n / \beta; q - w)}.
-The transforms at each endpoint are evaluated once at every tilt and reused
-when several \code{q} share an endpoint.
-Each \eqn{\Delta_n} is taken between the lower or the upper tail
-transforms, whichever loses less precision, as for \link{pcens_cdf_exptilt}.
+For a normal delay the CDF is a series of the transforms of
+\link{pcens_cdf_exptilt} at the tilts \eqn{n / \beta}, derived in
+\code{vignette("analytic-solutions")}.
+The relative error of the series is estimated for each \code{q}, and the
+numerical method is used for that \code{q} where the estimate is above 1e-8.
+It is also used for every \code{q} where \eqn{\mu / \beta} is above \code{log(15)}
+or the window is narrow relative to \eqn{\beta}.
 
-The terms alternate and are bounded by \eqn{s_0^n / n!} times the delay mass
-in the window, where \eqn{s_0 = e^{\mu / \beta}}.
-They are summed on the log scale with the odd and even terms separate.
-The series is truncated where the bound is below 1e-18.
-
-\strong{Fallback to the numerical method.} The relative error of the series is
-estimated for each \code{q}.
-Where it is above 1e-8 the numerical method is used for that \code{q}.
-The numerical method is used for every \code{q} where \eqn{\mu / \beta} is
-above \code{log(15)} or where the window is narrow relative to \eqn{\beta}.
-
-\strong{Numerical method.} The window density is a spike of width about
-\eqn{\beta} when \eqn{\mu / \beta} is large, which the integration of
-\code{\link[=pcens_cdf.default]{pcens_cdf.default()}} can miss.
-So \code{\link[=pcens_cdf.default]{pcens_cdf.default()}} integrates this primary in a variable in which
-the integrand is smooth, over the range that holds the mass of the window.
-This applies to any delay with this primary.
+Other delays use the numerical method of \code{\link[=pcens_cdf.default]{pcens_cdf.default()}}, which
+integrates this primary in a variable in which the integrand is smooth, so
+it also resolves a window density that is a narrow spike.
 }
 \examples{
 pnorm_obj <- new_pcens(
