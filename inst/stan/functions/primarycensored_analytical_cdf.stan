@@ -255,13 +255,14 @@ vector primarycensored_lognormal_uniform_terms(real t,
   * @return Log of g(t; λ, k) = γ(1 + 1/k, (t/λ)^k)
   */
 real log_weibull_g(real t, real shape, real scale) {
-  real x = pow(t * inv(scale), shape);
   real a = 1 + inv(shape);
-  // gamma_lcdf(x | a, 1) is log(gamma_p(a, x)), but reverse-mode gamma_p()
-  // returns zero gradients for x / a > 10
-  // (https://github.com/stan-dev/math/issues/2006). gamma_lcdf() has the
-  // same value and computes its own gradients without that cutoff.
-  return gamma_lcdf(x | a, 1) + lgamma(a);
+  // log P(a, x) for x = (t / scale)^shape. Reverse-mode gamma_p() returns
+  // zero gradients for x / a > 10
+  // (https://github.com/stan-dev/math/issues/2006), and the shape gradient
+  // of gamma_lcdf() is inaccurate where x is small against a, as for small
+  // shapes. gamma_lcdf_logx() sums the lower series there and calls
+  // gamma_lcdf() elsewhere.
+  return gamma_lcdf_logx(shape * (log(t) - log(scale)), a) + lgamma(a);
 }
 
 /**

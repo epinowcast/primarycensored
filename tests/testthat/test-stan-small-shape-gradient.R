@@ -42,10 +42,10 @@ stacy_uniform_lcdf_grad <- function(shape, scale, k, d, pwindow) {
   x <- function(t) (pmax(t, 0) / scale)^shape
   cdf <- function(u) stats::pgamma(x(d - u), k)
   dcdf <- function(u) {
-    t <- d - u
+    delay <- d - u
     ifelse(
-      t > 0,
-      stats::dgamma(x(t), k) * x(t) * shape * log(t / scale),
+      delay > 0,
+      stats::dgamma(x(delay), k) * x(delay) * shape * log(delay / scale),
       0
     )
   }
