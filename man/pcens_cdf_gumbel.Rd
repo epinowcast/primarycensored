@@ -3,9 +3,15 @@
 \name{pcens_cdf_gumbel}
 \alias{pcens_cdf_gumbel}
 \alias{pcens_cdf.pcens_pnorm_dtgumbel}
-\title{Method for a normal delay with a truncated Gumbel primary}
+\alias{pcens_cdf.pcens_pexp_dtgumbel}
+\alias{pcens_cdf.pcens_pgamma_dtgumbel}
+\title{Methods for delays with a truncated Gumbel primary}
 \usage{
 \method{pcens_cdf}{pcens_pnorm_dtgumbel}(object, q, pwindow, use_numeric = FALSE)
+
+\method{pcens_cdf}{pcens_pexp_dtgumbel}(object, q, pwindow, use_numeric = FALSE)
+
+\method{pcens_cdf}{pcens_pgamma_dtgumbel}(object, q, pwindow, use_numeric = FALSE)
 }
 \arguments{
 \item{object}{A \code{primarycensored} object as created by
@@ -25,23 +31,25 @@ breaks down.}
 Vector of computed primary event censored CDFs
 }
 \description{
-Analytical primary event censored CDF for a normal delay distribution with
-a truncated Gumbel primary event window, the \code{\link[=dtgumbel]{dtgumbel()}} primary
-distribution. It honours \code{use_numeric}, and uses a numerical method where
-the series below is not accurate.
+Analytical primary event censored CDFs for normal, exponential and gamma
+delay distributions with a truncated Gumbel primary event window, the
+\code{\link[=dtgumbel]{dtgumbel()}} primary distribution. They honour \code{use_numeric}, and use a
+numerical method where the series below is not accurate.
 }
 \details{
-For a normal delay the CDF is a series of the transforms of
-\link{pcens_cdf_exptilt} at the tilts \eqn{n / \beta}, derived in
-\code{vignette("analytic-solutions")}.
+The CDF is a series of the transforms of \link{pcens_cdf_exptilt} at the tilts
+\eqn{n / \beta}, derived in \code{vignette("analytic-solutions")}.
 The relative error of the series is estimated for each \code{q}, and the
 numerical method is used for that \code{q} where the estimate is above 1e-8.
 It is also used for every \code{q} where \eqn{\mu / \beta} is above \code{log(15)}
-or the window is narrow relative to \eqn{\beta}.
+or the window is narrow relative to \eqn{\beta}, and for exponential and
+gamma delays whose rate is not above the largest tilt.
 
 Other delays use the numerical method of \code{\link[=pcens_cdf.default]{pcens_cdf.default()}}, which
 integrates this primary in a variable in which the integrand is smooth, so
 it also resolves a window density that is a narrow spike.
+For lognormal, Weibull and generalised gamma delays the series is slower
+than the numerical method, so it is not used.
 }
 \examples{
 pnorm_obj <- new_pcens(
