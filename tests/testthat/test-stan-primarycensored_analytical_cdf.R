@@ -194,8 +194,8 @@ test_that(
         q, 5, c(1.5, 2, 0.8), pwindow, 0, Inf, 1, numeric(0)
       )
     }, numeric(1))
-    # The R numerical integral, as primarycensored_cdf() would take the
-    # analytical path here too. Stan's parameters are (shape, scale, k).
+    # Force the R numerical integral, which shares no code with the Stan
+    # solution. Stan's parameters are (shape, scale, k).
     obj <- new_pcens(
       flexsurv::pgengamma.orig, dunif, list(),
       shape = 1.5, scale = 2, k = 0.8
