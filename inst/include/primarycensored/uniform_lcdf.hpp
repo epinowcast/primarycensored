@@ -799,7 +799,9 @@ inline Node loglogistic_node(double t, double scale, double shape,
     // - M d log_M / dk, each divided by t F_T
     const double r = std::exp(nd.log_M - nd.log_tF);
     nd.dG[0] = -r / scale;
-    nd.dG[1] = log_tF.d_ - r * log_M.d_;
+    // Where M underflows, as with a subnormal scale, its log has no finite
+    // tangent and adds nothing
+    nd.dG[1] = log_tF.d_ - (r > 0 ? r * log_M.d_ : 0.0);
   }
   return nd;
 }

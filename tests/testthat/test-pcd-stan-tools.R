@@ -417,6 +417,9 @@ parameters {
 }
 model {
   target += primarycensored_lpmf(2 | 1, {mu, 0.5}, 1, 3, 0, 10, 1, {0.0});
+  target += primarycensored_lpmf(
+    2 | 29, {exp(mu), 2.0}, 1, 3, 0, 10, 1, {0.0}
+  );
   target += sum(
     primarycensored_uniform_lcdf_vectorized(1, 3, 1, {mu, 0.5}, 1)
   );

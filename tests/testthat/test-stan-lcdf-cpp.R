@@ -367,6 +367,23 @@ test_that("the C++ log-logistic cases reach the numerical CDF", {
   expect_gt(n_vectorized, 0)
 })
 
+test_that("C++ log-logistic gradient is finite where M underflows", {
+  skip_if_no_log_prob()
+  models <- scalar_models()
+  case <- list(dist_id = 29L, primary = "uniform")
+  # With a scale of exp(-744), at the bottom of the subnormal doubles, and
+  # shape 1, A = d / scale is above exp(744) for every delay of 1 or more,
+  # so the moment ratio and M underflow to 0
+  params <- c(exp(-744), 1)
+  probe_in <- probe_data(
+    probes$scalar, case, params, numeric(0), 1, function(n) rep(1, n)
+  )
+  theta <- cpp_probe_theta(29L, params, numeric(0))
+  expect_cpp_values_match(models, probe_in, theta, "M underflows")
+  cpp <- stan_log_prob(models$cpp, probe_in, list(theta = theta))
+  expect_true(all(is.finite(cpp$grad)))
+})
+
 test_that("C++ gradients match finite differences", {
   skip_if_no_log_prob()
   set.seed(2)
