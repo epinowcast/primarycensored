@@ -143,7 +143,7 @@ test_that("Stan gumbel terms match the R transforms", {
       ))
       info <- gumbel_case_label(case, t = t)
       expect_equal(
-        terms[c(TRUE, FALSE)], .pcens_tilt_transform(obj, t, 0:n_terms),
+        terms[c(TRUE, FALSE)], .pcens_tilt_transform(obj, t, 0:n_terms, FALSE),
         tolerance = 1e-10, info = info
       )
       expect_equal(
