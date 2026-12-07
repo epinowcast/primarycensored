@@ -380,3 +380,33 @@ test_that("the numerical CDF resolves a named wrapper of dtlogis", {
     )
   }
 })
+
+test_that("the numerical CDF handles a delay at a break point", {
+  # The break at location - 6 scales is 0.4 up to rounding, so it and the
+  # delay 0.4 made a piece one ulp wide that integrate() failed on (#416)
+  obj <- new_pcens(
+    pgamma, dtlogis, list(location = 0.7, scale = 0.05),
+    shape = 2, rate = 60
+  )
+  q <- c(0.05, 0.4, 1)
+  cdf <- function(x) pgamma(x, shape = 2, rate = 60)
+  expected <- tlogis_reference(q, 2, 0.7, 0.05, cdf)
+  for (use_numeric in c(FALSE, TRUE)) {
+    expect_lt(
+      narrow_diff(pcens_cdf(obj, q, 2, use_numeric = use_numeric), expected),
+      1e-6,
+      label = paste("use_numeric", use_numeric)
+    )
+  }
+  # Every break point of these windows as a delay
+  for (location in c(0.3, 0.7, 1.1)) {
+    for (scale in c(0.05, 0.1)) {
+      obj <- new_pcens(
+        pgamma, dtlogis, list(location = location, scale = scale),
+        shape = 2, rate = 60
+      )
+      q <- .primary_spike_breaks(obj, 2)
+      expect_no_error(pcens_cdf(obj, q, 2, use_numeric = TRUE))
+    }
+  }
+})
