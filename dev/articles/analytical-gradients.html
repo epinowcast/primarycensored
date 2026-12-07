@@ -488,7 +488,7 @@ Figure 6.1: Each C++ function is tested against the Stan implementation it repla
 <p>The C++ implementations evaluate the gradient two to four times faster than automatic differentiation of the Stan code.
 The largest gains are for the gamma delay, for which the derivative of the incomplete gamma function with respect to its shape is computed once and shared between terms.
 Because the gradient dominates the cost of a fit, model fits are faster by a similar factor.</p>
-<p>C++ implementations are currently available for the uniform primary event time with lognormal, gamma and Weibull delays.
+<p>C++ implementations are available for the uniform primary event time with lognormal, gamma, Weibull, exponential, generalised gamma, chi-square, inverse gamma, inverse chi-square, scaled inverse chi-square, normal, Pareto and log-logistic delays.
 The remaining analytical solutions use Stan’s automatic differentiation of their Stan implementations.</p>
 </div>
 <div class="section level2" number="8">

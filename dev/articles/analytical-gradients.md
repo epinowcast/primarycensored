@@ -326,8 +326,10 @@ function with respect to its shape is computed once and shared between
 terms. Because the gradient dominates the cost of a fit, model fits are
 faster by a similar factor.
 
-C++ implementations are currently available for the uniform primary
-event time with lognormal, gamma and Weibull delays. The remaining
+C++ implementations are available for the uniform primary event time
+with lognormal, gamma, Weibull, exponential, generalised gamma,
+chi-square, inverse gamma, inverse chi-square, scaled inverse
+chi-square, normal, Pareto and log-logistic delays. The remaining
 analytical solutions use Stan’s automatic differentiation of their Stan
 implementations.
 

@@ -1,7 +1,7 @@
 # Log-scale arithmetic helpers
 
 Vectorised. `.log_diff_exp()` gives `-Inf` rather than `NaN` for a zero
-or negative difference.
+or negative difference, and `NA` where either input is missing.
 
 ## Usage
 

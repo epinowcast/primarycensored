@@ -17,6 +17,17 @@
   Stan models that include the function files one by one need
   `#include primarycensored_exptilt.stan`. See
   [\#367](https://github.com/epinowcast/primarycensored/issues/367).
+- Stan models that include the function files one by one no longer
+  compile without `#include primarycensored_tlogis.stan`,
+  `#include tlogis.stan`, `#include primarycensored_gumbel.stan` and
+  `#include tgumbel.stan`, because the shared log CDFs now call the
+  truncated logistic and truncated Gumbel solutions. Models that load
+  the functions with
+  [`pcd_load_stan_functions()`](https://primarycensored.epinowcast.org/dev/reference/pcd_load_stan_functions.md)
+  are not affected. See
+  [\#370](https://github.com/epinowcast/primarycensored/issues/370),
+  [\#371](https://github.com/epinowcast/primarycensored/issues/371) and
+  [\#414](https://github.com/epinowcast/primarycensored/issues/414).
 
 ### New features
 
@@ -51,6 +62,47 @@
   [\#367](https://github.com/epinowcast/primarycensored/issues/367),
   [\#368](https://github.com/epinowcast/primarycensored/issues/368) and
   [\#369](https://github.com/epinowcast/primarycensored/issues/369).
+- Added the log-logistic delay, Stan `dist_id` 29 with parameters
+  `[scale, shape]` and `"loglogistic"` in `pcd_distributions`. There is
+  an analytical solution for the uniform primary in R and Stan, with the
+  numerical path used where it is ill conditioned, see
+  [`?pcens_cdf_loglogistic`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf_loglogistic.md).
+  The Stan solution has a C++ version with a closed-form gradient. See
+  [\#372](https://github.com/epinowcast/primarycensored/issues/372),
+  [\#104](https://github.com/epinowcast/primarycensored/issues/104) and
+  [\#321](https://github.com/epinowcast/primarycensored/issues/321).
+- Added a truncated logistic primary event distribution
+  ([`dtlogis()`](https://primarycensored.epinowcast.org/dev/reference/tlogis.md),
+  [`ptlogis()`](https://primarycensored.epinowcast.org/dev/reference/tlogis.md),
+  [`rtlogis()`](https://primarycensored.epinowcast.org/dev/reference/tlogis.md),
+  Stan `primary_id` 3), with analytical solutions for exponential, gamma
+  and normal delays in R and Stan. The numerical path is used where the
+  analytical solutions do not apply.
+  [`pcens_cdf.default()`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.default.md)
+  splits its integral around a narrow truncated logistic window so it
+  does not miss the mass. See
+  [\#370](https://github.com/epinowcast/primarycensored/issues/370) and
+  [\#414](https://github.com/epinowcast/primarycensored/issues/414).
+- [`pcd_stan_functions()`](https://primarycensored.epinowcast.org/dev/reference/pcd_stan_functions.md)
+  and
+  [`pcd_load_stan_functions()`](https://primarycensored.epinowcast.org/dev/reference/pcd_load_stan_functions.md)
+  now also find Stan functions that return arrays. See
+  [\#414](https://github.com/epinowcast/primarycensored/issues/414).
+- Added a truncated Gumbel primary event distribution
+  ([`dtgumbel()`](https://primarycensored.epinowcast.org/dev/reference/tgumbel.md),
+  [`ptgumbel()`](https://primarycensored.epinowcast.org/dev/reference/tgumbel.md)
+  and
+  [`rtgumbel()`](https://primarycensored.epinowcast.org/dev/reference/tgumbel.md),
+  Stan primary distribution 4). Normal delays have a series solution in
+  R and Stan, and other delays use a numerical path that resolves a
+  narrow window density, see
+  [`?pcens_cdf_gumbel`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf_gumbel.md).
+  See [\#371](https://github.com/epinowcast/primarycensored/issues/371)
+  and [\#414](https://github.com/epinowcast/primarycensored/issues/414).
+- In Stan the truncated logistic and truncated Gumbel series use the C++
+  tilt transforms when compiled with the header from
+  [`pcd_stan_header()`](https://primarycensored.epinowcast.org/dev/reference/pcd_stan_header.md).
+  See [\#414](https://github.com/epinowcast/primarycensored/issues/414).
 - Stan has uniform primary analytical solutions for exponential, normal,
   beta, chi-square and Pareto delays.
   [`pcens_cdf()`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.md)
@@ -175,6 +227,13 @@
   arguments, such as ODE right-hand sides. See
   [\#378](https://github.com/epinowcast/primarycensored/issues/378) and
   [\#421](https://github.com/epinowcast/primarycensored/issues/421).
+
+### Documentation
+
+- The “Analytic solutions” vignette now covers every primary event
+  window and delay with an analytic solution, written as sums of
+  transforms of the delay density. See
+  [\#375](https://github.com/epinowcast/primarycensored/issues/375).
 
 ## primarycensored 1.6.0
 

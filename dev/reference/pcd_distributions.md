@@ -14,7 +14,7 @@ pcd_distributions
 
 ## Format
 
-A data.frame with 28 rows and 4 columns:
+A data.frame with 29 rows and 4 columns:
 
 - name:
 
@@ -24,7 +24,8 @@ A data.frame with 28 rows and 4 columns:
 
   R distribution function name (e.g. plnorm), NA if there is no
   registered R implementation. `ppareto`, `pinvgamma` and `pinvchisq`
-  are from the extraDistr package.
+  are from the extraDistr package, and `pllogis` from flexsurv and
+  actuar.
 
 - aliases:
 

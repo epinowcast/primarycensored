@@ -126,6 +126,9 @@
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.pcens_ppareto_dunif.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.pcens_pweibull_dunif.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/pcens_cdf_exptilt.html</loc></url>
+<url><loc>https://primarycensored.epinowcast.org/dev/reference/pcens_cdf_gumbel.html</loc></url>
+<url><loc>https://primarycensored.epinowcast.org/dev/reference/pcens_cdf_loglogistic.html</loc></url>
+<url><loc>https://primarycensored.epinowcast.org/dev/reference/pcens_cdf_tlogis.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/pcens_pmf.default.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/pcens_pmf.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/pcens_quantile.default.html</loc></url>
@@ -140,6 +143,8 @@
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/rdiscretehazard.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/rdiscretestep.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/rprimarycensored.html</loc></url>
+<url><loc>https://primarycensored.epinowcast.org/dev/reference/tgumbel.html</loc></url>
+<url><loc>https://primarycensored.epinowcast.org/dev/reference/tlogis.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/update.pcens.html</loc></url>
 </urlset>
 
