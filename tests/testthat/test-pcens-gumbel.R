@@ -323,6 +323,30 @@ test_that("dtgumbel passes the density check for a narrow spike", {
   )
 })
 
+test_that("a named wrapper of dtgumbel is treated as dtgumbel", {
+  wrapper <- function(x, min = 0, max = 1, mu, beta, log = FALSE) {
+    dtgumbel(x, min, max, mu, beta, log)
+  }
+  named <- add_name_attribute(wrapper, "dtgumbel")
+  # mu / beta of 20 puts the window density in a spike that plain
+  # integration misses
+  expect_null(check_dprimary(named, pwindow = 1, list(mu = 2, beta = 0.1)))
+  q <- c(1.5, 3, 6)
+  primary_args <- list(mu = 2, beta = 0.1)
+  obj <- new_pcens(
+    pdist = pgamma, dprimary = named, primary_args = primary_args,
+    shape = 2, rate = 1
+  )
+  plain <- new_pcens(
+    pdist = pgamma, dprimary = dtgumbel, primary_args = primary_args,
+    shape = 2, rate = 1
+  )
+  expect_equal(
+    pcens_cdf(obj, q, 1), pcens_cdf(plain, q, 1),
+    tolerance = 1e-10
+  )
+})
+
 test_that("pprimarycensored works for a narrow spike", {
   p <- pprimarycensored(
     c(1, 5, 20), pnorm,
