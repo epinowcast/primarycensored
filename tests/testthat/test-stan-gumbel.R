@@ -870,6 +870,37 @@ test_that("Gumbel log CDFs have gradients matching finite differences", {
   )
 })
 
+test_that("exponential and gamma Gumbel series gradients match finite
+  differences", {
+  model <- gumbel_gradient_model()
+  # Rates above the largest tilt N / beta (about 7 for beta = 3), so the
+  # series applies, and PMFs well inside (0, 1) up to the largest delay
+  cases <- list(
+    list(dist_id = 4L, params = 8, max_d = 2),
+    list(dist_id = 2L, params = c(20, 8), max_d = 5)
+  )
+  for (case in cases) {
+    for (mu in c(-0.5, 0, 0.5)) {
+      expect_identical(
+        check_for_gumbel_params(case$dist_id, case$params, mu, 3), 1L,
+        info = toString(c(case$dist_id, mu))
+      )
+    }
+    lcdf_points <- gumbel_points(
+      d = c(0.5, 1, 2.5, 3), pwindow = c(1, 2, 1, 2),
+      mu = c(-0.5, 0, 0.5, 0), beta = 3
+    )
+    expect_gumbel_gradients(model, list(case), lcdf_points)
+    pmf_points <- gumbel_points(
+      d = case$max_d, pwindow = c(1, 2, 1), mu = c(-0.5, 0, 0.5), beta = 3
+    )
+    expect_gumbel_gradients(
+      model, list(case), pmf_points,
+      vectorised = TRUE, scale = 5
+    )
+  }
+})
+
 test_that("Gumbel log CDF gradients match finite differences across the
   acceptance grid", {
   model <- gumbel_gradient_model()

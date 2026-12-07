@@ -240,7 +240,15 @@ vector primarycensored_gumbel_lcdf_from_terms(vector terms_d, vector terms_q,
     error = exp(log_rounding) + exp(log_trunc);
   }
   real log_cdf = gumbel_log_sum_exp(log_f_q, log_bracket - log_d);
-  return [fmin(log_cdf, 0), error]';
+  // Stopgap: a log CDF within 1e-300 of 0 is set to 0, as on the numerical
+  // path. Its log PMF difference with the next delay would otherwise divide
+  // by a subnormal and give a NaN gradient. Such log PMFs are then -inf
+  // rather than their small true value, which a log survival form of the
+  // series in the upper tail would fix.
+  if (log_cdf > -1e-300) {
+    return [0, error]';
+  }
+  return [log_cdf, error]';
 }
 
 /**
