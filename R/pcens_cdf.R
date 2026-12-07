@@ -136,9 +136,9 @@ pcens_cdf.default <- function(
       }
       # The integrand leaves zero at p = d for non-negative delays, so the
       # integral is split there, and around a narrow primary density
-      breaks <- sort(unique(c(
+      breaks <- .merge_close_breaks(c(
         0, if (!is.na(d) && d > 0 && d < pwindow) d, spike, pwindow
-      )))
+      ))
       return(sum(vapply(
         seq_len(length(breaks) - 1L),
         function(i) {
@@ -157,6 +157,34 @@ pcens_cdf.default <- function(
   result <- pmin(1, pmax(0, result))
 
   return(result)
+}
+
+#' Sort break points and merge those that differ only by rounding
+#'
+#' A break point within a relative 1e-10 of the one before it is dropped, so
+#' no piece is so narrow that `integrate()` fails on it. The first and last
+#' break points are kept.
+#'
+#' @param breaks Numeric vector of break points.
+#'
+#' @return Sorted numeric vector of break points.
+#'
+#' @noRd
+.merge_close_breaks <- function(breaks) {
+  breaks <- sort(unique(breaks))
+  n <- length(breaks)
+  if (n < 3L) {
+    return(breaks)
+  }
+  tol <- 1e-10 * max(1, abs(breaks[n] - breaks[1L]))
+  keep <- c(TRUE, diff(breaks) > tol)
+  if (!keep[n]) {
+    # Keep the end point in place of the inner point next to it
+    last <- max(which(keep))
+    keep[last] <- last == 1L
+    keep[n] <- TRUE
+  }
+  breaks[keep]
 }
 
 #' Break points of the numerical method for a narrow primary event density
