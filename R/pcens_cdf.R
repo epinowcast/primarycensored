@@ -161,7 +161,8 @@ pcens_cdf.default <- function(
 
 #' Sort break points and merge those that differ only by rounding
 #'
-#' A break point within a relative 1e-10 of the one before it is dropped, so
+#' A break point closer to the one before it than 1e-10 times the span of
+#' the break points, or than 1e-10 where the span is below 1, is dropped, so
 #' no piece is so narrow that `integrate()` fails on it. The first and last
 #' break points are kept.
 #'

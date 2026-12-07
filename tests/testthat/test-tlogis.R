@@ -382,8 +382,8 @@ test_that("the numerical CDF resolves a named wrapper of dtlogis", {
 })
 
 test_that("the numerical CDF handles a delay at a break point", {
-  # The break at location - 6 scales is 0.4 up to rounding, so it and the
-  # delay 0.4 made a piece one ulp wide that integrate() failed on (#416)
+  # The break at location - 6 scales is 0.4 up to rounding, so a delay of
+  # 0.4 gives a piece of zero width up to rounding
   obj <- new_pcens(
     pgamma, dtlogis, list(location = 0.7, scale = 0.05),
     shape = 2, rate = 60
