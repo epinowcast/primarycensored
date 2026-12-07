@@ -40,6 +40,7 @@
   Normal delays, and exponential and gamma delays whose rate exceeds the largest tilt of the series, have a series solution in R and Stan, see `?pcens_cdf_gumbel`.
   Other delays use a numerical path that resolves a narrow window density.
   For Weibull, generalised gamma and lognormal delays the series is slower than this numerical path, so it is not used.
+  In Stan the series gives a log CDF of 0 where it is within 1e-300 of 0, as the numerical path does, so the log PMF far in the upper tail is `-inf` rather than a very small value.
   See #371 and #414.
 - In Stan the truncated logistic and truncated Gumbel series use the C++ tilt transforms when compiled with the header from `pcd_stan_header()`.
   See #414.

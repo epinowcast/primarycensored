@@ -274,3 +274,30 @@ for (probe_name in names(primary_probes)) {
     )
   })
 }
+
+test_that("the Gumbel series log PMF is -inf, not NaN, far in the upper tail", {
+  skip_if_no_log_prob() # nolint: object_usage_linter.
+  # For a gamma (3, 80) delay the log CDF at d >= 10 is within 1e-300 of 0,
+  # so it is 0 and the log PMF there is -inf with no gradient
+  models <- pmf_models()
+  delay <- list(dist_id = 2L, params = c(3, 80))
+  primary <- c(-0.5, 0.5)
+  setting <- c(12, 0, 13, 1)
+  base <- list(dist_id = 2L, n_params = 2L, primary_id = 4L)
+  theta <- primary_theta(delay$dist_id, delay$params, primary)
+  data <- c(base, pmf_data(delay, setting, rep(1, 13)))
+  out <- stan_gq( # nolint: object_usage_linter.
+    models$cpp, data, list(theta = theta), "out"
+  )
+  expect_true(all(is.finite(out[1:10])))
+  expect_identical(out[11:13], rep(-Inf, 3))
+  for (model in c("stan", "cpp")) {
+    for (i in 10:11) {
+      data$w <- replace(rep(0, 13), i, 1)
+      res <- stan_log_prob( # nolint: object_usage_linter.
+        models[[model]], data, list(theta = theta)
+      )
+      expect_true(all(is.finite(res$grad)), info = paste(model, i))
+    }
+  }
+})

@@ -57,6 +57,13 @@ pnorm_obj <- new_pcens(
   primary_args = list(mu = 0.5, beta = 0.5), mean = 3, sd = 2
 )
 pcens_cdf(pnorm_obj, q = c(-1, 3, 8), pwindow = 2)
+
+# Gamma delay with a rate above the largest tilt of the series
+pgamma_obj <- new_pcens(
+  pdist = pgamma, dprimary = dtgumbel,
+  primary_args = list(mu = 0, beta = 3), shape = 20, rate = 8
+)
+pcens_cdf(pgamma_obj, q = c(1, 2.5, 4), pwindow = 1)
 }
 \seealso{
 Low level primary event censored distribution objects and methods

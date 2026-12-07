@@ -143,6 +143,30 @@ test_that("a large window value falls back to the numerical path", {
   expect_identical(pcens_cdf(obj, q, 1), pcens_cdf.default(obj, q, 1))
 })
 
+test_that("exponential and gamma series around the rate threshold", {
+  # mu = 0 and beta = 1 need tilts up to N / beta = 20
+  xi <- .gumbel_n_terms(0) / 1
+  q <- c(0.01, 0.05, 0.1, 0.3, 1, 2)
+  cases <- list(
+    list(pdist = pexp, args = list(rate = xi + 0.5), series = TRUE),
+    list(pdist = pexp, args = list(rate = xi - 0.5), series = FALSE),
+    list(pdist = pgamma, args = list(shape = 2, rate = xi + 0.5),
+         series = TRUE),
+    list(pdist = pgamma, args = list(shape = 2, rate = xi - 0.5),
+         series = FALSE)
+  )
+  for (case in cases) {
+    obj <- gumbel_object(case, 0, 1)
+    label <- paste(deparse(case$args), "series", case$series)
+    expect_identical(.gumbel_available(obj, 0, 1), case$series, label = label)
+    expected <- gumbel_reference(q, 1, 0, 1, gumbel_cdf(case), TRUE)
+    expect_lt(
+      max_rel_diff(pcens_cdf(obj, q, 1), expected), series_tol,
+      label = label
+    )
+  }
+})
+
 test_that("exponential and gamma delays with low rates use the numerical
   path", {
   q <- c(0.5, 3, 8)
