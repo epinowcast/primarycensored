@@ -41,6 +41,11 @@ pcens_cdf <- function(
   if (.is_exact_window(pwindow)) {
     return(.delay_cdf(object, q))
   }
+  # Checked once here, as the analytical Gamma methods read the parameters
+  # several times
+  if (inherits(object, "pcens_pgamma")) {
+    .check_gamma_rate_scale(object$args$rate, object$args$scale)
+  }
   UseMethod("pcens_cdf")
 }
 
@@ -618,7 +623,6 @@ pcens_cdf.pcens_pgamma_dunif <- function(
   shape <- object$args$shape
   scale <- object$args$scale
   rate <- object$args$rate
-  .check_gamma_rate_scale(rate, scale)
   # if we don't have scale get from rate
   if (is.null(scale) && !is.null(rate)) {
     scale <- 1 / rate

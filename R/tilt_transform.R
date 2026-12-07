@@ -107,7 +107,6 @@ NULL
   if (is.null(shape)) {
     stop("shape parameter is required for Gamma distribution", call. = FALSE)
   }
-  .check_gamma_rate_scale(rate, dist_args$scale)
   if (is.null(rate)) {
     rate <- if (is.null(dist_args$scale)) 1 else 1 / dist_args$scale
   }
