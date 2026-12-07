@@ -410,3 +410,9 @@ test_that("the numerical CDF handles a delay at a break point", {
     }
   }
 })
+
+test_that("break points within rounding are merged and the ends kept", {
+  expect_identical(.merge_close_breaks(c(0, 1, 2 - 1e-12, 2)), c(0, 1, 2))
+  expect_identical(.merge_close_breaks(c(0, 1e-12, 2)), c(0, 2))
+  expect_identical(.merge_close_breaks(c(2, 0, 1, 1)), c(0, 1, 2))
+})
