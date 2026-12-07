@@ -73,9 +73,10 @@ check_dprimary <- function(
     return(invisible(NULL))
   }
 
-  # Normalised by construction, and a narrow spike for a large mu / beta
-  # that the integration below misses, so only its parameters are checked
-  if (identical(dprimary, dtgumbel)) {
+  # The truncated Gumbel density is normalised by construction, so the check
+  # is safe to skip. For a large mu / beta it is a narrow spike that the
+  # integration below misses, so only its parameters are checked.
+  if (.is_primary(dprimary, dtgumbel)) {
     .check_tgumbel(
       0, pwindow, dprimary_args$mu, dprimary_args$beta
     )

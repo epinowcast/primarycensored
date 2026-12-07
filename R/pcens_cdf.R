@@ -117,7 +117,7 @@ pcens_cdf.default <- function(
 ) {
   # The truncated Gumbel window can be a narrow spike that the integration
   # below misses
-  if (identical(object$dprimary, dtgumbel) && length(pwindow) == 1L &&
+  if (.uses_primary(object, dtgumbel) && length(pwindow) == 1L &&
     is.finite(pwindow) && pwindow > 0) {
     primary <- .gumbel_primary_args(object)
     return(.gumbel_cdf(object, q, pwindow, primary$mu, primary$beta))
@@ -171,11 +171,44 @@ pcens_cdf.default <- function(
 #'
 #' @noRd
 .primary_spike_breaks <- function(object, pwindow) {
-  if (identical(object$dprimary, dtlogis) ||
-    endsWith(class(object)[1L], "_dtlogis")) {
+  if (.uses_primary(object, dtlogis)) {
     return(.tlogis_spike_breaks(object, pwindow))
   }
   numeric(0)
+}
+
+#' Whether a primary density is a given package primary
+#'
+#' True for the function itself or for a wrapper with its name attribute,
+#' see [add_name_attribute()].
+#'
+#' @param dprimary A primary density function.
+#'
+#' @param primary A package primary density, such as [dtlogis()].
+#'
+#' @return Logical.
+#'
+#' @noRd
+.is_primary <- function(dprimary, primary) {
+  identical(dprimary, primary) ||
+    identical(attr(dprimary, "name"), attr(primary, "name"))
+}
+
+#' Whether a pcens object has a given package primary
+#'
+#' As `.is_primary()` for its primary density, or by the primary part of its
+#' class.
+#'
+#' @param object A `pcens` object.
+#'
+#' @inheritParams .is_primary
+#'
+#' @return Logical.
+#'
+#' @noRd
+.uses_primary <- function(object, primary) {
+  .is_primary(object$dprimary, primary) ||
+    endsWith(class(object)[1L], paste0("_", attr(primary, "name")))
 }
 
 #' Method for step CDF delay with general primary event distribution
