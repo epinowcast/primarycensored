@@ -216,8 +216,8 @@
 
 .lnorm_max_terms <- 20000L
 
-# Largest sdlog for the transform, as in Stan: the quadrature takes a panel
-# per 1.8 of sdlog
+# Largest sdlog for the transform: the quadrature takes a panel per 1.8 of
+# sdlog
 .lnorm_max_sdlog <- 18
 
 # Most series terms evaluated at once, to bound the memory

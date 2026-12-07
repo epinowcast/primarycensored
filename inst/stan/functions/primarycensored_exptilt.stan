@@ -184,11 +184,10 @@ int check_for_tilt_transform(int dist_id, real xi, array[] real params) {
   if (dist_id == 2) return params[2] - xi > 0;
   if (dist_id == 18 || dist_id == 3 || dist_id == 5) return 1;
   if (dist_id == 1) {
-    // The quadrature takes a panel per 1.8 of sdlog, so its cost and that
-    // of the series are bounded by keeping sdlog at most 18. Past that, and
-    // for non-finite parameters, the ODE path is used.
+    // The quadrature takes a panel per 1.8 of sdlog
+    real max_sdlog = 18;
     if (is_inf(params[1]) || is_nan(params[1]) || !(params[2] > 0)
-        || params[2] > 18) {
+        || params[2] > max_sdlog) {
       return 0;
     }
     if (xi >= 0) return 1;

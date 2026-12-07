@@ -611,7 +611,7 @@ inline TiltPair lognormal_tilt_pair(double t, double xi, double mu,
       return out;
     }
   }
-  // Not settled: `nan`, so the caller uses the ODE, as in Stan
+  // Not settled
   out.val[0] = std::numeric_limits<double>::quiet_NaN();
   return out;
 }
