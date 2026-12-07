@@ -4,6 +4,7 @@
 families <- exptilt_families()
 lnorm_family <- exptilt_pick("lognormal 1.6 0.5")[[1]]
 
+# nolint start: object_usage_linter.
 for_each_family <- function(rhos, check) {
   for (family in families) {
     for (rho in rhos) {
@@ -11,6 +12,7 @@ for_each_family <- function(rhos, check) {
     }
   }
 }
+# nolint end
 
 test_that("tilted primaries dispatch to the closed forms", {
   for (family in families) {
@@ -232,12 +234,14 @@ test_that("the numerical method is used for use_numeric = TRUE, delays
     new_pcens(plnorm, dexpgrowth, list(r = 1e300), meanlog = 650, sdlog = 1),
     new_pcens(plnorm, dexpgrowth, list(r = 1), meanlog = 0, sdlog = 0),
     new_pcens(plnorm, dexpgrowth, list(r = 1), meanlog = NA, sdlog = 1),
-    # As in Stan, the quadrature cost bounds sdlog
     new_pcens(plnorm, dexpgrowth, list(r = 1), meanlog = 0, sdlog = 18.5)
   )
   for (obj in objs) {
     expect_false(.pcens_tilt_available(obj, -obj$primary_args$r))
   }
+  expect_true(.pcens_tilt_available(
+    new_pcens(plnorm, dexpgrowth, list(r = 1), meanlog = 0, sdlog = 18), -1
+  ))
   for (obj in objs[1:4]) {
     expect_identical(pcens_cdf(obj, q, 2), pcens_cdf.default(obj, q, 2))
   }

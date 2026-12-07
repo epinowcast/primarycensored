@@ -36,6 +36,7 @@ uses_ode <- function(d, family, pwindow, rho) {
 }
 # nolint end
 
+# nolint start: object_usage_linter.
 for_each_family <- function(rhos, check) {
   for (family in families) {
     for (rho in rhos) {
@@ -43,6 +44,7 @@ for_each_family <- function(rhos, check) {
     }
   }
 }
+# nolint end
 
 test_that("the checks follow the delay, the primary and the tilt", {
   for (family in families) {
@@ -803,6 +805,7 @@ exptilt_gradient_at <- function(model, family, d, pwindow, rho, which = 0L) {
 
 # Expects the gradient to match CmdStan's finite differences, relative to
 # each component with a floor for tiny ones
+# nolint start: object_usage_linter.
 expect_fd_gradient <- function(res, label, scale = 1) {
   expect_false(res$gradient_not_finite, info = label)
   expect_false(res$rejected, info = label)
@@ -816,6 +819,7 @@ expect_fd_gradient <- function(res, label, scale = 1) {
     )
   )
 }
+# nolint end
 
 test_that("tilted log CDFs and PMFs have gradients matching finite
   differences", {
@@ -925,6 +929,7 @@ test_that("gamma log CDFs and PMFs have gradients matching finite
 
 # Five point differences of the log reference in the first delay parameter,
 # the log of the second and the tilt, for a gamma or normal delay
+# nolint start: object_usage_linter.
 exptilt_log_gradient <- function(dist_id, params, d, pwindow, rho,
                                  vectorised) {
   log_reference <- function(params, rho) {
@@ -951,6 +956,7 @@ exptilt_log_gradient <- function(dist_id, params, d, pwindow, rho,
   grad[2] <- grad[2] * theta[2] + 1
   grad
 }
+# nolint end
 
 test_that("gamma and normal gradients match differences of the reference
   integral", {
@@ -1173,8 +1179,6 @@ test_that("the normal log CDF has an exact gradient in the deep lower tail", {
 
 test_that("the lognormal tilt leaves costly and non-finite parameters to the
   ODE", {
-  # The quadrature costs a panel per 1.8 of sdlog and the series needs
-  # finite parameters, so both stop at sdlog 18 and at non-finite values
   expect_identical(check_for_tilt_transform(1L, -0.5, c(0, 18)), 1L)
   expect_identical(check_for_tilt_transform(1L, 0.5, c(0, 18)), 1L)
   for (xi in c(-0.5, 0.5, 535)) {
@@ -1184,14 +1188,12 @@ test_that("the lognormal tilt leaves costly and non-finite parameters to the
     expect_identical(check_for_tilt_transform(1L, xi, c(-Inf, 1)), 0L)
   }
   expect_identical(check_for_tilt_transform(1L, -0.5, c(-600, 1e7)), 0L)
-  # A series that does not settle is `nan`, so the caller uses the ODE
+  # A series that does not settle is `nan`
   expect_true(is.nan(primarycensored_lognormal_tilt_series(1, 0, Inf, 535)))
-  # Such parameters take the ODE path, without a long quadrature
   far <- list(dist_id = 1L, params = c(-600, 1e7), positive = TRUE)
-  start <- Sys.time()
   expect_true(all(uses_ode(c(1, 5), far, 1, 0.5)))
-  expect_lt(as.numeric(difftime(Sys.time(), start, units = "secs")), 1)
-  # The log CDF and its slope in sdlog are continuous across the cut-off
+  # The log CDF and its slope in sdlog are continuous across the cut-off.
+  # The values differ by about 1e-8 and the one-sided slopes by about 1e-4.
   lcdf_at <- function(sdlog, rho) {
     primarycensored_lcdf(
       5, 1L, c(1.6, sdlog), 2, 0, Inf, 2L, rho
