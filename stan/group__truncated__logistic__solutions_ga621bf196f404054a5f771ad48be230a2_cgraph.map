@@ -1,0 +1,9 @@
+<map id="tlogis_plan_applies" name="tlogis_plan_applies">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,55,137,80"/>
+<area shape="rect" id="Node000002" href="$group__tilt__transforms.html#ga29759e590fe46011b7e05c91dac623cb" title=" " alt="" coords="185,5,346,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="124,51,196,33,198,38,125,57"/>
+<area shape="rect" id="Node000003" href="$group__truncated__logistic__solutions.html#ga010ce112b5e50ee62ef7ccad45f15f81" title=" " alt="" coords="218,55,312,80"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="137,65,203,65,203,70,137,70"/>
+<area shape="rect" id="Node000004" href="$group__truncated__logistic__solutions.html#ga881f77d25458ff82fdd7d9addb106ff2" title=" " alt="" coords="218,104,312,130"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="125,78,204,99,202,104,124,84"/>
+</map>

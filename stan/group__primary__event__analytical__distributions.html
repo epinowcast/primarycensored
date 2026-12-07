@@ -108,10 +108,12 @@ Collaboration diagram for Analytical Solutions for Primary Event Distributions F
 <div class="dyncontent">
 <div class="center"><img src="group__primary__event__analytical__distributions.png" border="0" usemap="#agroup____primary____event____analytical____distributions" alt=""/></div>
 <map name="agroup____primary____event____analytical____distributions" id="agroup____primary____event____analytical____distributions">
-<area shape="rect" href="group__analytical__solution__helpers.html" title="Helper functions for analytical solutions." alt="" coords="260,5,403,46"/>
-<area shape="rect" href="group__exponential__tilt__solutions.html" title="Analytical solutions for exponentially tilted primary event windows, built from tilt transforms of th..." alt="" coords="251,71,412,111"/>
-<area shape="rect" title="Core functions for computing analytical solutions." alt="" coords="5,63,203,119"/>
-<area shape="rect" href="group__tilt__transforms.html" title="Truncated exponential&#45;moment transforms of delay distributions, the building blocks of analytical sol..." alt="" coords="266,136,397,177"/>
+<area shape="rect" href="group__analytical__solution__helpers.html" title="Helper functions for analytical solutions." alt="" coords="266,5,410,46"/>
+<area shape="rect" href="group__exponential__tilt__solutions.html" title="Analytical solutions for exponentially tilted primary event windows, built from tilt transforms of th..." alt="" coords="257,71,418,111"/>
+<area shape="rect" title="Core functions for computing analytical solutions." alt="" coords="5,128,203,184"/>
+<area shape="rect" href="group__tilt__transforms.html" title="Truncated exponential&#45;moment transforms of delay distributions, the building blocks of analytical sol..." alt="" coords="272,136,404,177"/>
+<area shape="rect" href="group__truncated__gumbel__solutions.html" title="Analytical solutions for truncated Gumbel primary event windows, built from tilt transforms of the de..." alt="" coords="251,201,425,242"/>
+<area shape="rect" href="group__truncated__logistic__solutions.html" title="Analytical solutions for truncated logistic primary event windows, built from series of tilt transfor..." alt="" coords="257,267,418,307"/>
 </map>
 </div>
 <table class="memberdecls">
@@ -125,6 +127,12 @@ Subgroups</h2></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__exponential__tilt__solutions.html">Exponentially Tilted Primary Event Solutions</a></td></tr>
 <tr class="memdesc:group__exponential__tilt__solutions"><td class="mdescLeft">&#160;</td><td class="mdescRight">Analytical solutions for exponentially tilted primary event windows, built from tilt transforms of the delay distribution. <br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__truncated__logistic__solutions.html">Truncated Logistic Primary Event Solutions</a></td></tr>
+<tr class="memdesc:group__truncated__logistic__solutions"><td class="mdescLeft">&#160;</td><td class="mdescRight">Analytical solutions for truncated logistic primary event windows, built from series of tilt transforms of the delay distribution. <br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__truncated__gumbel__solutions.html">Truncated Gumbel Primary Event Solutions</a></td></tr>
+<tr class="memdesc:group__truncated__gumbel__solutions"><td class="mdescLeft">&#160;</td><td class="mdescRight">Analytical solutions for truncated Gumbel primary event windows, built from tilt transforms of the delay distribution. <br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
@@ -223,7 +231,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Primary event censored CDF, normalized over [L, D] if truncation is applied </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01201">1201</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01232">1232</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -321,7 +329,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Primary event censored log CDF, normalized over [L, D] if truncation is applied </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01156">1156</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01187">1187</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -395,7 +403,7 @@ Here is the caller graph for this function:</div>
 </div><div class="memdoc">
 <p>Compute the primary event censored log CDF analytically for a single delay (internal version without truncation) </p>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01092">1092</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01105">1105</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 
 </div>
 </div>
@@ -443,7 +451,7 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 <p>Compute the primary event censored log CDF analytically at integer delays</p>
-<p>Exponentially tilted primaries go through <a class="el" href="group__exponential__tilt__solutions.html#ga50673259425534b03d257374a35c6e90">primarycensored_exptilt_lcdf_vectorized()</a>. With a uniform primary, delays where <a class="el" href="group__analytical__solution__helpers.html#ga48fce287e3b6df4c7bd8b75c5f3fd708">check_for_cpp_uniform()</a> is 1 go through <a class="el" href="#ga4946ab57836f3150e1e4dd69ed0f9d99">primarycensored_uniform_lcdf_vectorized()</a>, which has a C++ version. The log-logistic goes through <a class="el" href="#ga25fc62e1e0d4fd08c40727d72d0c82cc">primarycensored_loglogistic_uniform_lcdf_vectorized()</a>, which also calls it. Other delays use <a class="el" href="#ga788920271cf58aa39c8862704a7dad3c">primarycensored_uniform_terms_lcdf_vectorized()</a>. Only for cases where <a class="el" href="group__analytical__solution__helpers.html#ga8849f96b10a4044e1e2dfbc40d2e5174">check_for_analytical_vectorized()</a> and <a class="el" href="group__analytical__solution__helpers.html#ga4314f21c1eec021d9d505b4ce56bb110">check_for_analytical_params()</a> are 1.</p>
+<p>Exponentially tilted primaries go through <a class="el" href="group__exponential__tilt__solutions.html#ga50673259425534b03d257374a35c6e90">primarycensored_exptilt_lcdf_vectorized()</a>. With a uniform primary, delays where <a class="el" href="group__analytical__solution__helpers.html#ga48fce287e3b6df4c7bd8b75c5f3fd708">check_for_cpp_uniform()</a> is 1 go through <a class="el" href="#ga4946ab57836f3150e1e4dd69ed0f9d99">primarycensored_uniform_lcdf_vectorized()</a>, which has a C++ version. The log-logistic goes through <a class="el" href="#ga25fc62e1e0d4fd08c40727d72d0c82cc">primarycensored_loglogistic_uniform_lcdf_vectorized()</a>, which also calls it. Other delays use <a class="el" href="#ga788920271cf58aa39c8862704a7dad3c">primarycensored_uniform_terms_lcdf_vectorized()</a>. Truncated Gumbel primaries go through <a class="el" href="group__truncated__gumbel__solutions.html#ga8abb5bda7a8bbc5e8678b6c30b2a6089">primarycensored_gumbel_lcdf_vectorized()</a>. Only for cases where <a class="el" href="group__analytical__solution__helpers.html#ga8849f96b10a4044e1e2dfbc40d2e5174">check_for_analytical_vectorized()</a> and <a class="el" href="group__analytical__solution__helpers.html#ga4314f21c1eec021d9d505b4ce56bb110">check_for_analytical_params()</a> are 1.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">start</td><td>First delay to compute </td></tr>
@@ -458,7 +466,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Vector whose element d is the log CDF at d, for d in start:n. Elements before start are not computed. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01260">1260</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01294">1294</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -516,7 +524,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Log of the primary event censored CDF for Gamma delay with Uniform primary </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00986">986</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00999">999</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 
 </div>
 </div>
@@ -560,7 +568,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Log of the primary event censored CDF for generalised gamma delay with Uniform primary </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01050">1050</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01063">1063</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 
 </div>
 </div>
@@ -604,7 +612,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Log of the primary event censored CDF for log-logistic delay with Uniform primary, from <a class="el" href="group__analytical__solution__helpers.html#gaa600f81c50dd3b1977bf29b9ce2ae52f">loglogistic_numeric_lcdf()</a> where the solution is ill conditioned. The solution is <a class="el" href="#gaf3549df611c158eaccee850975a1e260">primarycensored_uniform_lcdf()</a>, which has a C++ version. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01075">1075</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01088">1088</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 
 </div>
 </div>
@@ -649,7 +657,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Vector whose element d is the log CDF at d, for d in start:n. Elements before start are not computed. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01349">1349</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01389">1389</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 
 </div>
 </div>
@@ -693,7 +701,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Log of the primary event censored CDF for Lognormal delay with Uniform primary </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01007">1007</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01020">1020</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 
 </div>
 </div>
@@ -738,7 +746,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Log of the primary event censored CDF at d, without truncation </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01398">1398</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01438">1438</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 
 </div>
 </div>
@@ -789,7 +797,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Vector whose element d is the log CDF at d, for d in start:n. Elements before start are not computed. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01428">1428</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01468">1468</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 
 </div>
 </div>
@@ -840,7 +848,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Vector whose element d is the log CDF at d, for d in start:n. Elements before start are not computed. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01305">1305</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01345">1345</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 
 </div>
 </div>
@@ -884,7 +892,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Log of the primary event censored CDF for Weibull delay with Uniform primary </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01028">1028</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01041">1041</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 
 </div>
 </div>

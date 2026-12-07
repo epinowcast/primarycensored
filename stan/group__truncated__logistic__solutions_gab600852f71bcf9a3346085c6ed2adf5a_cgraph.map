@@ -1,0 +1,22 @@
+<map id="primarycensored_tlogis_lcdf_from_terms" name="primarycensored_tlogis_lcdf_from_terms">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,96,160,137"/>
+<area shape="rect" id="Node000002" href="$group__truncated__logistic__solutions.html#ga010ce112b5e50ee62ef7ccad45f15f81" title=" " alt="" coords="248,5,342,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="112,94,155,66,207,40,232,30,234,35,209,45,158,71,115,98"/>
+<area shape="rect" id="Node000003" href="$group__truncated__logistic__solutions.html#ga881f77d25458ff82fdd7d9addb106ff2" title=" " alt="" coords="248,55,342,80"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="160,96,233,79,234,84,161,101"/>
+<area shape="rect" id="Node000004" href="$group__truncated__logistic__solutions.html#ga2ef1e84279bfb6aec8376e1f584ad34f" title=" " alt="" coords="208,104,383,130"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="160,114,192,114,192,120,160,120"/>
+<area shape="rect" id="Node000007" href="$group__truncated__logistic__solutions.html#gadc93ac8302ba75bb0af636fc9cf7e993" title=" " alt="" coords="233,203,358,244"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="116,135,159,162,209,189,220,194,218,199,206,194,157,167,113,140"/>
+<area shape="rect" id="Node000009" href="$group__truncated__logistic__solutions.html#ga1efb2b1c972b3a9419f8389d8f3c3af3" title=" " alt="" coords="208,153,382,179"/>
+<area shape="poly" id="edge9_Node000001_Node000009" title=" " alt="" coords="161,132,223,147,222,152,160,137"/>
+<area shape="rect" id="Node000005" href="$group__truncated__logistic__solutions.html#ga2179013ade8a7d0299bdfcfb69a81786" title=" " alt="" coords="443,153,559,179"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="353,128,430,146,429,152,352,133"/>
+<area shape="rect" id="Node000006" href="$group__exponential__tilt__solutions.html#ga36cbe3cae750813c7e647532516ae43d" title=" " alt="" coords="619,153,784,179"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="560,164,604,164,604,169,560,169"/>
+<area shape="poly" id="edge8_Node000007_Node000005" title=" " alt="" coords="357,204,437,181,439,186,358,209"/>
+<area shape="rect" id="Node000008" href="$group__tilt__transforms.html#ga5bbaba6c79d115bbc657266cc90fe5df" title=" " alt="" coords="431,203,571,244"/>
+<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="358,221,415,221,415,226,358,226"/>
+<area shape="poly" id="edge11_Node000009_Node000005" title=" " alt="" coords="383,164,427,164,427,169,383,169"/>
+<area shape="poly" id="edge10_Node000009_Node000008" title=" " alt="" coords="345,177,417,197,415,202,344,182"/>
+</map>

@@ -1,6 +1,8 @@
 <map id="Analytical Solutions for Primary Event Distributions Functions" name="Analytical Solutions for Primary Event Distributions Functions">
-<area shape="rect" id="Node000002" href="$group__analytical__solution__helpers.html" title="Helper functions for analytical solutions." alt="" coords="260,5,403,46"/>
-<area shape="rect" id="Node000004" href="$group__exponential__tilt__solutions.html" title="Analytical solutions for exponentially tilted primary event windows, built from tilt transforms of th..." alt="" coords="251,71,412,111"/>
-<area shape="rect" id="Node000001" title="Core functions for computing analytical solutions." alt="" coords="5,63,203,119"/>
-<area shape="rect" id="Node000003" href="$group__tilt__transforms.html" title="Truncated exponential&#45;moment transforms of delay distributions, the building blocks of analytical sol..." alt="" coords="266,136,397,177"/>
+<area shape="rect" id="Node000002" href="$group__analytical__solution__helpers.html" title="Helper functions for analytical solutions." alt="" coords="266,5,410,46"/>
+<area shape="rect" id="Node000004" href="$group__exponential__tilt__solutions.html" title="Analytical solutions for exponentially tilted primary event windows, built from tilt transforms of th..." alt="" coords="257,71,418,111"/>
+<area shape="rect" id="Node000001" title="Core functions for computing analytical solutions." alt="" coords="5,128,203,184"/>
+<area shape="rect" id="Node000003" href="$group__tilt__transforms.html" title="Truncated exponential&#45;moment transforms of delay distributions, the building blocks of analytical sol..." alt="" coords="272,136,404,177"/>
+<area shape="rect" id="Node000006" href="$group__truncated__gumbel__solutions.html" title="Analytical solutions for truncated Gumbel primary event windows, built from tilt transforms of the de..." alt="" coords="251,201,425,242"/>
+<area shape="rect" id="Node000005" href="$group__truncated__logistic__solutions.html" title="Analytical solutions for truncated logistic primary event windows, built from series of tilt transfor..." alt="" coords="257,267,418,307"/>
 </map>

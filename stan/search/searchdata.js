@@ -1,8 +1,8 @@
 var indexSectionsWithContent =
 {
   0: "acdefghlmnopstvw",
-  1: "efmnp",
-  2: "cdeghlp",
+  1: "efmnpt",
+  2: "cdeghlpt",
   3: "acdefghlopstv",
   4: "cfps"
 };

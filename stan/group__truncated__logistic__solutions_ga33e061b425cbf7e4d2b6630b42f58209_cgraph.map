@@ -1,0 +1,7 @@
+<map id="tlogis_plan" name="tlogis_plan">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,5,89,31"/>
+<area shape="rect" id="Node000002" href="$group__truncated__logistic__solutions.html#gac592e31aa1317b307bb5ca583a5f9344" title=" " alt="" coords="137,5,271,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="89,16,121,16,121,21,89,21"/>
+<area shape="rect" id="Node000003" href="$group__truncated__logistic__solutions.html#ga6a7d567dc3bb43e1c373cbb6d6978aaa" title=" " alt="" coords="319,5,437,31"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="272,16,303,16,303,21,272,21"/>
+</map>

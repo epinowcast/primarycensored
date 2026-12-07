@@ -1,9 +1,21 @@
 <map id="primary_lcdf_vec" name="primary_lcdf_vec">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,5,125,31"/>
-<area shape="rect" id="Node000002" href="$primarycensored__ode_8stan.html#a4623abe9b28713988e501b18fb8893a3" title=" " alt="" coords="173,5,264,31"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="125,16,157,16,157,21,125,21"/>
-<area shape="rect" id="Node000003" href="$group__exponential__growth__distributions.html#ga47c04b4df4d6d49e95e53f0151c0ead8" title=" " alt="" coords="312,5,420,31"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="264,16,297,16,297,21,264,21"/>
-<area shape="rect" id="Node000004" href="$group__exponential__growth__distributions.html#gae41dce9f9c561a88a820b5a23c1dca9b" title=" " alt="" coords="468,5,574,31"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="421,16,452,16,452,21,421,21"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,68,125,94"/>
+<area shape="rect" id="Node000002" href="$primarycensored__ode_8stan.html#a4623abe9b28713988e501b18fb8893a3" title=" " alt="" coords="173,68,264,94"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="125,78,157,78,157,84,125,84"/>
+<area shape="rect" id="Node000003" href="$group__exponential__growth__distributions.html#ga47c04b4df4d6d49e95e53f0151c0ead8" title=" " alt="" coords="312,12,420,38"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="253,65,315,41,317,46,255,70"/>
+<area shape="rect" id="Node000005" href="$group__truncated__gumbel__distributions.html#gaf9db3d3c63b85730759e009c17ad4d25" title=" " alt="" coords="318,68,414,94"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="264,78,303,78,303,84,264,84"/>
+<area shape="rect" id="Node000008" href="$group__truncated__logistic__distributions.html#gaf64714ec1682cda3f5e52015e9b9fb73" title=" " alt="" coords="326,129,406,155"/>
+<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="253,92,320,120,318,125,250,97"/>
+<area shape="rect" id="Node000004" href="$group__exponential__growth__distributions.html#gae41dce9f9c561a88a820b5a23c1dca9b" title=" " alt="" coords="511,5,617,31"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="421,20,495,18,496,23,421,26"/>
+<area shape="rect" id="Node000006" href="$group__truncated__gumbel__distributions.html#gacba0b111a1b96b5467bf50a6408676e2" title=" " alt="" coords="468,55,660,80"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="414,75,453,72,453,78,414,80"/>
+<area shape="rect" id="Node000007" href="$group__truncated__gumbel__distributions.html#ga3f6c242e6908eb74749570b59181418a" title=" " alt="" coords="475,104,653,130"/>
+<area shape="poly" id="edge6_Node000005_Node000007" title=" " alt="" coords="415,87,475,98,474,103,414,92"/>
+<area shape="rect" id="Node000009" href="$group__truncated__logistic__distributions.html#gab7514f0cb30d15f8de7428ea37592d7c" title=" " alt="" coords="506,153,622,179"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="407,144,491,155,491,160,407,150"/>
+<area shape="rect" id="Node000010" href="$group__tilt__transforms.html#ga5bbaba6c79d115bbc657266cc90fe5df" title=" " alt="" coords="708,146,848,186"/>
+<area shape="poly" id="edge9_Node000009_Node000010" title=" " alt="" coords="622,164,692,164,692,169,622,169"/>
 </map>
