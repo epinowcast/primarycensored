@@ -216,6 +216,10 @@
 
 .lnorm_max_terms <- 20000L
 
+# Largest sdlog for the transform: the quadrature takes a panel per 1.8 of
+# sdlog
+.lnorm_max_sdlog <- 18
+
 # Most series terms evaluated at once, to bound the memory
 .lnorm_series_cells <- 1e6
 
@@ -270,7 +274,8 @@
 #' @exportS3Method
 .pcens_tilt_available.pcens_plnorm <- function(object, xi) {
   p <- .lnorm_meanlog_sdlog(object)
-  if (!is.finite(p$meanlog) || !is.finite(p$sdlog) || p$sdlog <= 0) {
+  if (!is.finite(p$meanlog) || !is.finite(p$sdlog) || p$sdlog <= 0 ||
+    p$sdlog > .lnorm_max_sdlog) {
     return(FALSE)
   }
   xi >= 0 || log(-xi) + 2 * log(p$sdlog) + p$meanlog < 690

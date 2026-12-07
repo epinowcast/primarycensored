@@ -611,9 +611,9 @@ inline TiltPair lognormal_tilt_pair(double t, double xi, double mu,
       return out;
     }
   }
-  throw std::domain_error(
-      "The lognormal tilt transform needs more than 20000 terms. Use the "
-      "numerical path.");
+  // Not settled
+  out.val[0] = std::numeric_limits<double>::quiet_NaN();
+  return out;
 }
 
 /**
