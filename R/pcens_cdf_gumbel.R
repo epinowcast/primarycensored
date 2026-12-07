@@ -190,52 +190,89 @@ pcens_cdf.pcens_pnorm_dtgumbel <- function(
 #'
 #' @noRd
 .gumbel_numeric <- function(object, q, pwindow, mu, beta) {
+  if (mu >= pwindow) {
+    .gumbel_numeric_u(object, q, pwindow, mu, beta)
+  } else {
+    .gumbel_numeric_z(object, q, pwindow, mu, beta)
+  }
+}
+
+#' Sum of integrals between sorted break points
+#'
+#' Warns where an integral does not converge.
+#'
+#' @param integrand Function to integrate.
+#'
+#' @param breaks Break points, sorted and made unique here.
+#'
+#' @return The integral from the first to the last break point.
+#'
+#' @noRd
+.gumbel_integrate_pieces <- function(integrand, breaks) {
+  breaks <- sort(unique(breaks))
+  sum(vapply(
+    seq_len(length(breaks) - 1L),
+    function(i) {
+      fit <- stats::integrate(
+        integrand, breaks[i], breaks[i + 1L],
+        rel.tol = .gumbel_num_tol, abs.tol = 0, subdivisions = 1000L,
+        stop.on.error = FALSE
+      )
+      if (fit$message != "OK") {
+        warning(
+          "Truncated Gumbel integration: ", fit$message, call. = FALSE
+        )
+      }
+      fit$value
+    },
+    numeric(1)
+  ))
+}
+
+#' Numerical truncated Gumbel CDF in u, for mu at or above the window
+#'
+#' @inheritParams .gumbel_cdf
+#'
+#' @return Vector of CDFs at finite `q`.
+#'
+#' @noRd
+.gumbel_numeric_u <- function(object, q, pwindow, mu, beta) {
   log_sw <- (mu - pwindow) / beta
   cdf <- function(x) do.call(object$pdist, c(list(q = x), object$args))
-  integrate_pieces <- function(integrand, breaks) {
-    breaks <- sort(unique(breaks))
-    sum(vapply(
-      seq_len(length(breaks) - 1L),
-      function(i) {
-        fit <- stats::integrate(
-          integrand, breaks[i], breaks[i + 1L],
-          rel.tol = .gumbel_num_tol, abs.tol = 0, subdivisions = 1000L,
-          stop.on.error = FALSE
-        )
-        if (fit$message != "OK") {
-          warning(
-            "Truncated Gumbel integration: ", fit$message, call. = FALSE
-          )
-        }
-        fit$value
-      },
-      numeric(1)
-    ))
-  }
-  if (log_sw >= 0) {
-    log_delta <- log_sw + .log_diff_exp(pwindow / beta, 0)
-    top <- min(exp(log_delta), .gumbel_u_max)
-    scale <- -expm1(-exp(log_delta))
-    breaks_u <- c(0, top, c(1, 5, 20, 60)[c(1, 5, 20, 60) < top])
-    return(vapply(
-      q,
-      function(d) {
-        # Keeps a small d - pwindow when u / s_w is tiny
-        integrand <- function(u) {
-          x <- (d - pwindow) + beta * log1p(exp(log(u) - log_sw))
-          cdf(pmin(x, d)) * exp(-u)
-        }
-        kink <- if (d > 0 && d < pwindow) {
-          log_sw + .log_diff_exp((pwindow - d) / beta, 0)
-        } else {
-          Inf
-        }
-        breaks <- if (kink < log(top)) c(breaks_u, exp(kink)) else breaks_u
-        min(1, max(0, integrate_pieces(integrand, breaks) / scale))
-      },
-      numeric(1)
-    ))
-  }
+  log_delta <- log_sw + .log_diff_exp(pwindow / beta, 0)
+  top <- min(exp(log_delta), .gumbel_u_max)
+  scale <- -expm1(-exp(log_delta))
+  breaks_u <- c(0, top, c(1, 5, 20, 60)[c(1, 5, 20, 60) < top])
+  vapply(
+    q,
+    function(d) {
+      # Keeps a small d - pwindow when u / s_w is tiny
+      integrand <- function(u) {
+        x <- (d - pwindow) + beta * log1p(exp(log(u) - log_sw))
+        cdf(pmin(x, d)) * exp(-u)
+      }
+      kink <- if (d > 0 && d < pwindow) {
+        log_sw + .log_diff_exp((pwindow - d) / beta, 0)
+      } else {
+        Inf
+      }
+      breaks <- if (kink < log(top)) c(breaks_u, exp(kink)) else breaks_u
+      min(1, max(0, .gumbel_integrate_pieces(integrand, breaks) / scale))
+    },
+    numeric(1)
+  )
+}
+
+#' Numerical truncated Gumbel CDF in z, for mu below the window width
+#'
+#' @inheritParams .gumbel_cdf
+#'
+#' @return Vector of CDFs at finite `q`.
+#'
+#' @noRd
+.gumbel_numeric_z <- function(object, q, pwindow, mu, beta) {
+  log_sw <- (mu - pwindow) / beta
+  cdf <- function(x) do.call(object$pdist, c(list(q = x), object$args))
   z_low <- max(0, mu - beta * log(.gumbel_u_max + exp(log_sw)))
   z_high <- min(pwindow, max(mu, 0) + beta * .gumbel_z_cut)
   breaks_z <- c(z_low, z_high, mu + beta * c(-3, -1, 0, 1, 3, 8, 20))
@@ -247,7 +284,7 @@ pcens_cdf.pcens_pnorm_dtgumbel <- function(
         cdf(d - z) * dtgumbel(z, 0, pwindow, mu, beta)
       }
       breaks <- c(breaks_z, if (d > z_low && d < z_high) d)
-      min(1, max(0, integrate_pieces(integrand, breaks)))
+      min(1, max(0, .gumbel_integrate_pieces(integrand, breaks)))
     },
     numeric(1)
   )

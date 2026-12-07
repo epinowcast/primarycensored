@@ -7,15 +7,15 @@ pwindows <- c(1, 2)
 series_tol <- 1e-8
 public_tol <- 1e-5
 
-test_that("normal delays dispatch to the series method", {
-  expect_s3_class(
-    gumbel_object(families[[4]], 0, 1), "pcens_pnorm_dtgumbel"
-  )
-  expect_false(is.null(
-    utils::getS3method("pcens_cdf", "pcens_pnorm_dtgumbel", optional = TRUE)
-  ))
-  for (cls in c("pcens_pexp_dtgumbel", "pcens_pgamma_dtgumbel")) {
-    expect_null(utils::getS3method("pcens_cdf", cls, optional = TRUE))
+test_that("only normal delays use the series", {
+  local_mocked_bindings(.gumbel_lcdf = function(...) stop("series used"))
+  for (family in families) {
+    obj <- gumbel_object(family, 0, 1)
+    if (identical(family$pdist, pnorm)) {
+      expect_error(pcens_cdf(obj, 3, 2), "series used", info = family$label)
+    } else {
+      expect_no_error(pcens_cdf(obj, 3, 2))
+    }
   }
 })
 
