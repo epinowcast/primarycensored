@@ -50,18 +50,22 @@ int gumbel_n_terms(real log_s0) {
   * @param primary_id Distribution identifier for the primary distribution
   *
   * @return 1 if the delay has a truncated Gumbel solution and the primary is
-  *   the truncated Gumbel, 0 otherwise
+  *   the truncated Gumbel, 0 otherwise. The normal (18), exponential (4)
+  *   and gamma (2) delays have one. The lognormal, Weibull and generalised
+  *   gamma series are slower than the numerical path, so they are not used.
   */
 int check_for_gumbel(int dist_id, int primary_id) {
-  return primary_id == 4 && dist_id == 18;
+  return primary_id == 4 && (dist_id == 18 || dist_id == 4 || dist_id == 2);
 }
 
 /**
   * Check if the Gumbel series applies for the given parameters
   * @ingroup truncated_gumbel_solutions
   *
-  * Needs a normal delay, mu / beta below log(15) and a rounding estimate of
-  * at most 1e-7, from the size of the log transform at the largest tilt.
+  * Needs a delay with check_for_gumbel() of 1, mu / beta below log(15), the
+  * transform at the largest tilt (for exponential and gamma delays a rate
+  * above it) and a rounding estimate of at most 1e-7, from the size of the
+  * log transform at the largest tilt.
   *
   * @param dist_id Distribution identifier for the delay distribution
   * @param params Array of delay distribution parameters
@@ -77,7 +81,16 @@ int check_for_gumbel_params(int dist_id, array[] real params, real mu,
   real log_s0 = mu / beta;
   if (log_s0 > log(15)) return 0;
   real xi = gumbel_n_terms(log_s0) / beta;
-  real size = xi * abs(params[1]) + 0.5 * square(xi * params[2]);
+  if (!check_for_tilt_transform(dist_id, xi, params)) return 0;
+  // The log moment generating function at xi bounds the log transforms
+  real size;
+  if (dist_id == 4) {
+    size = log(params[1]) - log(params[1] - xi);
+  } else if (dist_id == 2) {
+    size = params[1] * (log(params[2]) - log(params[2] - xi));
+  } else {
+    size = xi * abs(params[1]) + 0.5 * square(xi * params[2]);
+  }
   return log(machine_precision()) + log1p(size) + exp(log_s0)
          <= log(1e-7);
 }
@@ -788,7 +801,7 @@ real primarycensored_gumbel_numeric_cdf(data real d, int dist_id,
   * check_for_gumbel_params() of 1.
   *
   * @param d Delay
-  * @param dist_id Distribution identifier, 18 (Normal)
+  * @param dist_id Distribution identifier, see check_for_gumbel()
   * @param params Array of distribution parameters
   * @param pwindow Primary event window
   * @param mu Location of the truncated Gumbel

@@ -155,12 +155,13 @@ test_that("Stan gumbel terms match the R transforms", {
       ))
       info <- gumbel_case_label(case, t = t)
       expect_equal(
-        terms[c(TRUE, FALSE)], .pcens_tilt_transform(obj, t, 0:n_terms, FALSE),
+        terms[c(TRUE, FALSE)],
+        .pcens_tilt_transform(obj, rep(t, n_terms + 1), 0:n_terms, FALSE),
         tolerance = 1e-10, info = info
       )
       expect_equal(
         terms[c(FALSE, TRUE)],
-        .pcens_tilt_transform(obj, t, 0:n_terms, upper = TRUE),
+        .pcens_tilt_transform(obj, rep(t, n_terms + 1), 0:n_terms, TRUE),
         tolerance = 1e-10, info = info
       )
     }
@@ -616,7 +617,10 @@ test_that("the vectorised Gumbel solution needs an integer pwindow", {
   expect_identical(check_for_analytical_vectorized(18L, 4L, 1.5), 0L)
   expect_identical(check_for_analytical_vectorized(18L, 4L, 0.5), 0L)
   expect_identical(check_for_analytical_vectorized(18L, 3L, 1), 0L)
-  for (dist_id in c(1L, 2L, 3L, 4L, 26L)) {
+  for (dist_id in c(2L, 4L)) {
+    expect_identical(check_for_analytical_vectorized(dist_id, 4L, 1), 1L)
+  }
+  for (dist_id in c(1L, 3L, 26L)) {
     expect_identical(check_for_analytical_vectorized(dist_id, 4L, 1), 0L)
   }
 })
@@ -860,7 +864,7 @@ test_that("Gumbel log CDFs have gradients matching finite differences", {
   # The vectorised log PMF, for normal delays only, as the PMF of a short
   # exponential delay is a difference of CDFs that are 1 in double precision
   expect_gumbel_gradients(
-    model, gumbel_series_cases,
+    model, gumbel_stan_cases[3:4],
     gumbel_points(c(12, 8, 10), c(3, 2, 1), c(-0.5, 0, 1), c(0.5, 1, 1)),
     vectorised = TRUE, scale = 5
   )

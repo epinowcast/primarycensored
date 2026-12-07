@@ -37,7 +37,9 @@
 - `pcd_stan_functions()` and `pcd_load_stan_functions()` now also find Stan functions that return arrays.
   See #414.
 - Added a truncated Gumbel primary event distribution (`dtgumbel()`, `ptgumbel()` and `rtgumbel()`, Stan primary distribution 4).
-  Normal delays have a series solution in R and Stan, and other delays use a numerical path that resolves a narrow window density, see `?pcens_cdf_gumbel`.
+  Normal delays, and exponential and gamma delays whose rate exceeds the largest tilt of the series, have a series solution in R and Stan, see `?pcens_cdf_gumbel`.
+  Other delays use a numerical path that resolves a narrow window density.
+  For Weibull, generalised gamma and lognormal delays the series is slower than this numerical path, so it is not used.
   See #371 and #414.
 - In Stan the truncated logistic and truncated Gumbel series use the C++ tilt transforms when compiled with the header from `pcd_stan_header()`.
   See #414.
