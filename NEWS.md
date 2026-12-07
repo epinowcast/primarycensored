@@ -15,6 +15,9 @@
 
 ## New features
 
+- `fitdistdoublecens()` no longer needs `start` for parametric distributions.
+  Without it, gamma, lognormal, exponential, normal and logistic delays start from moment matching on the interval midpoints, Weibull delays from their coefficient of variation, and other distributions from `fitdistrplus::mledist()`.
+  See #352.
 - `pcd_stan_compile_args()` gives the arguments rstan or cmdstanr need to compile Stan code that uses the C++ functions, for packages that build their own models, for example with brms.
   It works whether the code keeps the Stan bodies of these functions or declares them without a body.
   See #451 and #454.

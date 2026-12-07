@@ -143,6 +143,17 @@ Parameters can be held fixed by passing \code{fix.arg} to
 function of the delays returning one.
 }
 
+\subsection{Starting values}{
+
+Without \code{start}, starting values come from naive delays, the interval
+midpoints less half the primary window. Gamma, lognormal, exponential,
+normal and logistic delays use moment matching, and Weibull delays take
+the shape from the coefficient of variation. Other distributions use the
+estimates of \code{\link[fitdistrplus:mledist]{fitdistrplus::mledist()}} on the naive delays, which fails
+for distributions fitdistrplus has no default starting values for. Give
+\code{start} for those, such as distributions you define yourself.
+}
+
 \subsection{Non-parametric distributions}{
 
 Two non-parametric distributions are supported. They share a common

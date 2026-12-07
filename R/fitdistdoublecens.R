@@ -23,6 +23,16 @@
 #' [fitdistrplus::fitdist()] through `...`, either as a named list or as a
 #' function of the delays returning one.
 #'
+#' ## Starting values
+#'
+#' Without `start`, starting values come from naive delays, the interval
+#' midpoints less half the primary window. Gamma, lognormal, exponential,
+#' normal and logistic delays use moment matching, and Weibull delays take
+#' the shape from the coefficient of variation. Other distributions use the
+#' estimates of [fitdistrplus::mledist()] on the naive delays, which fails
+#' for distributions fitdistrplus has no default starting values for. Give
+#' `start` for those, such as distributions you define yourself.
+#'
 #' ## Non-parametric distributions
 #'
 #' Two non-parametric distributions are supported. They share a common
@@ -339,6 +349,13 @@ fitdistdoublecens <- function(
   }
   fix_names <- names(fix_arg)
 
+  if (is.null(dots$start) && is.null(vector_param)) {
+    # Interval midpoints less the mean primary event time
+    naive <- (censdata[[left]] + censdata[[right]]) / 2 -
+      censdata[[pwindow]] / 2
+    dots$start <- .default_start(naive, distr, fix_names)
+  }
+
   # `pdist` and `dprimary` are fixed across the fit, so validate on the first
   # likelihood evaluation and skip it thereafter. Revalidating on every
   # evaluation costs four extra `pdist` calls each time and advances the RNG
@@ -393,6 +410,83 @@ fitdistdoublecens <- function(
     fit_env,
     do.call(fitdistrplus::fitdist, fit_args)
   )
+}
+
+#' Default starting values for a parametric fit
+#'
+#' Moment matching on the naive delays where it has a closed form (gamma,
+#' lognormal, exponential, normal and logistic), and the Weibull shape from
+#' the coefficient of variation, `cv^-1.086`. Other distributions use the
+#' estimates of [fitdistrplus::mledist()] on the naive delays, which uses
+#' the default starting values of fitdistrplus.
+#'
+#' @param delays Naive delays, such as interval midpoints less the mean
+#'   primary event time.
+#'
+#' @param distr Name of the distribution, as in [fitdistdoublecens()].
+#'
+#' @param fix_names Names of parameters held fixed, which are left out.
+#'
+#' @return A named list of starting values.
+#'
+#' @keywords internal
+.default_start <- function(delays, distr, fix_names = NULL) {
+  if (distr %in% c("gamma", "lnorm", "weibull", "exp")) {
+    # Positive support: floor delays at or below 0
+    positive <- delays[delays > 0]
+    smallest <- if (length(positive) > 0L) min(positive) / 2 else 0.5
+    delays <- pmax(delays, smallest)
+  }
+  m <- mean(delays)
+  v <- stats::var(delays)
+  if (!is.finite(v) || v <= 0) {
+    v <- max(m^2, 1)
+  }
+  out <- switch(distr,
+    gamma = list(shape = m^2 / v, rate = m / v),
+    lnorm = {
+      sdlog <- sqrt(log1p(v / m^2))
+      list(meanlog = log(m) - sdlog^2 / 2, sdlog = sdlog)
+    },
+    weibull = {
+      shape <- (sqrt(v) / m)^-1.086
+      list(shape = shape, scale = m / gamma(1 + 1 / shape))
+    },
+    exp = list(rate = 1 / m),
+    norm = list(mean = m, sd = sqrt(v)),
+    logis = list(location = m, scale = sqrt(3 * v) / pi),
+    .mledist_start(delays, distr)
+  )
+  out[setdiff(names(out), fix_names)]
+}
+
+#' Starting values from fitdistrplus for other distributions
+#'
+#' @inheritParams .default_start
+#'
+#' @return A named list of starting values, the estimates of
+#'   [fitdistrplus::mledist()] on `delays`.
+#'
+#' @keywords internal
+.mledist_start <- function(delays, distr) {
+  fit_or_null <- function() {
+    tryCatch(
+      suppressWarnings(fitdistrplus::mledist(delays, distr)),
+      error = function(e) NULL
+    )
+  }
+  # mledist() prints its own errors as well as returning them
+  # nolint start: implicit_assignment_linter.
+  utils::capture.output(fit <- fit_or_null())
+  # nolint end
+  if (is.null(fit) || !all(is.finite(fit$estimate))) {
+    stop(
+      "No default starting values for distr = '", distr, "'. ",
+      "Supply `start`.",
+      call. = FALSE
+    )
+  }
+  as.list(fit$estimate)
 }
 
 # Closure builder (`.build_pcens_closures`) lives in
