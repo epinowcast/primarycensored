@@ -10,7 +10,7 @@
   Stan models that include the function files one by one need `#include primarycensored_exptilt.stan`.
   See #367.
 - Stan models that include the function files one by one no longer compile without `#include primarycensored_tlogis.stan`, `#include tlogis.stan`, `#include primarycensored_gumbel.stan` and `#include tgumbel.stan`, because the shared log CDFs now call the truncated logistic and truncated Gumbel solutions.
-  Models that use `pcd_load_stan_functions()` or `pcd_stan_files()` are not affected.
+  Models that load the functions with `pcd_load_stan_functions()` are not affected.
   See #370, #371 and #414.
 
 ## New features

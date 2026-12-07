@@ -8,7 +8,9 @@ series_tol <- 1e-8
 public_tol <- 1e-5
 
 test_that("only normal delays use the series", {
-  local_mocked_bindings(.gumbel_lcdf = function(...) stop("series used"))
+  local_mocked_bindings(
+    .gumbel_lcdf = function(...) stop("series used", call. = FALSE)
+  )
   for (family in families) {
     obj <- gumbel_object(family, 0, 1)
     if (identical(family$pdist, pnorm)) {
