@@ -371,16 +371,30 @@ test_that("C++ log-logistic gradient is finite where M underflows", {
   skip_if_no_log_prob()
   models <- scalar_models()
   case <- list(dist_id = 29L, primary = "uniform")
+  probe <- function(log_scale) {
+    params <- c(exp(log_scale), 1)
+    list(
+      data = probe_data(
+        probes$scalar, case, params, numeric(0), 1, function(n) rep(1, n)
+      ),
+      theta = cpp_probe_theta(29L, params, numeric(0))
+    )
+  }
+  # Close to the underflow C++ and Stan still agree
+  near <- probe(-700)
+  expect_cpp_values_match(models, near$data, near$theta, "scale exp(-700)")
+  expect_cpp_gradient_matches(
+    models, near$data, near$theta, "scale exp(-700)", FALSE, "cpp"
+  )
   # With a scale of exp(-744), at the bottom of the subnormal doubles, and
   # shape 1, A = d / scale is above exp(744) for every delay of 1 or more,
-  # so the moment ratio and M underflow to 0
-  params <- c(exp(-744), 1)
-  probe_in <- probe_data(
-    probes$scalar, case, params, numeric(0), 1, function(n) rep(1, n)
-  )
-  theta <- cpp_probe_theta(29L, params, numeric(0))
-  expect_cpp_values_match(models, probe_in, theta, "M underflows")
-  cpp <- stan_log_prob(models$cpp, probe_in, list(theta = theta))
+  # so the moment ratio and M underflow to 0. Stan's autodiff gives a NaN
+  # gradient there, so only the C++ is checked.
+  under <- probe(-744)
+  init <- list(theta = under$theta)
+  out <- stan_gq(models$cpp, under$data, init, "out")
+  expect_false(anyNA(out))
+  cpp <- stan_log_prob(models$cpp, under$data, init)
   expect_true(all(is.finite(cpp$grad)))
 })
 
