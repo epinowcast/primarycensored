@@ -419,6 +419,9 @@ pcens_cdf.pcens_pllogis_dunif <- function(
     )
   )
   ill <- log_error > log_limit
+  # A NaN analytical CDF, from log1p(-r) in .loglogistic_log_g1() if the
+  # moment ratio rounds past 1, makes ill NA. It uses the numerical method,
+  # as loglogistic_window_ill_conditioned() does in Stan.
   ill[is.na(ill)] <- TRUE
   ill
 }

@@ -180,13 +180,25 @@ test_that("the switch to the numerical method changes the CDF by < 1e-8", {
   }
 })
 
-test_that("the numerical method warns when integrate() misses its target", {
+# No real failed integration was found over a grid of shapes from 0.01 to
+# 300, scales from 1e-3 to 1e3 and windows from 1 to 30, so the limit is
+# mocked
+test_that("the numerical method warns when the error estimate exceeds the
+  limit", {
   obj <- uniform_object(families[[3]])
   expect_silent(.loglogistic_numeric_cdf(obj, c(1, 4, 50), 2))
   local_mocked_bindings(.loglogistic_precision = 0)
   expect_warning(
     .loglogistic_numeric_cdf(obj, 1, 2),
     "may be inaccurate at q = 1"
+  )
+})
+
+test_that("a NaN analytical CDF uses the numerical method", {
+  p <- list(shape = 3, scale = 5)
+  expect_identical(
+    .loglogistic_uniform_ill(c(2, 6), 1, p, c(NaN, 0.5)),
+    c(TRUE, FALSE)
   )
 })
 
