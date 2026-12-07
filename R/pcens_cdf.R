@@ -115,6 +115,14 @@ pcens_cdf.default <- function(
   pwindow,
   use_numeric = FALSE
 ) {
+  # The truncated Gumbel window can be a narrow spike that the integration
+  # below misses
+  if (.uses_primary(object, dtgumbel) && length(pwindow) == 1L &&
+    is.finite(pwindow) && pwindow > 0) {
+    primary <- .gumbel_primary_args(object)
+    return(.gumbel_cdf(object, q, pwindow, primary$mu, primary$beta))
+  }
+  spike <- .primary_spike_breaks(object, pwindow)
   result <- vapply(
     q,
     function(d) {
@@ -127,8 +135,10 @@ pcens_cdf.default <- function(
           )
       }
       # The integrand leaves zero at p = d for non-negative delays, so the
-      # integral is split there
-      breaks <- c(0, if (!is.na(d) && d > 0 && d < pwindow) d, pwindow)
+      # integral is split there, and around a narrow primary density
+      breaks <- sort(unique(c(
+        0, if (!is.na(d) && d > 0 && d < pwindow) d, spike, pwindow
+      )))
       return(sum(vapply(
         seq_len(length(breaks) - 1L),
         function(i) {
@@ -147,6 +157,58 @@ pcens_cdf.default <- function(
   result <- pmin(1, pmax(0, result))
 
   return(result)
+}
+
+#' Break points of the numerical method for a narrow primary event density
+#'
+#' Only the truncated logistic primary ([dtlogis()]), or a wrapper named
+#' `"dtlogis"`, has break points. The truncated Gumbel primary has its own
+#' numerical path.
+#'
+#' @inheritParams pcens_cdf
+#'
+#' @return Numeric vector of break points inside `(0, pwindow)`.
+#'
+#' @noRd
+.primary_spike_breaks <- function(object, pwindow) {
+  if (.uses_primary(object, dtlogis)) {
+    return(.tlogis_spike_breaks(object, pwindow))
+  }
+  numeric(0)
+}
+
+#' Whether a primary density is a given package primary
+#'
+#' True for the function itself or for a wrapper with its name attribute,
+#' see [add_name_attribute()].
+#'
+#' @param dprimary A primary density function.
+#'
+#' @param primary A package primary density, such as [dtlogis()].
+#'
+#' @return Logical.
+#'
+#' @noRd
+.is_primary <- function(dprimary, primary) {
+  identical(dprimary, primary) ||
+    identical(attr(dprimary, "name"), attr(primary, "name"))
+}
+
+#' Whether a pcens object has a given package primary
+#'
+#' As `.is_primary()` for its primary density, or by the primary part of its
+#' class.
+#'
+#' @param object A `pcens` object.
+#'
+#' @inheritParams .is_primary
+#'
+#' @return Logical.
+#'
+#' @noRd
+.uses_primary <- function(object, primary) {
+  .is_primary(object$dprimary, primary) ||
+    endsWith(class(object)[1L], paste0("_", attr(primary, "name")))
 }
 
 #' Method for step CDF delay with general primary event distribution
@@ -716,7 +778,8 @@ pcens_cdf.pcens_pweibull_dunif <- function(
 #' expectation distribution is \eqn{\tilde F_T(t) = P(k + 1/a, (t / \theta)^a)},
 #' so the solution generalises the gamma (`shape = 1`) and Weibull (`k = 1`)
 #' cases.
-#' See `vignette("analytic-solutions")` for the derivation.
+#' See `vignette("analytic-solutions")` for the partial moment and
+#' `vignette("why-it-works")` for the uniform primary solution.
 #'
 #' @inheritParams pcens_cdf
 #'

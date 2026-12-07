@@ -9,6 +9,9 @@
 - The Stan function `primarycensored_analytical_lcdf_vectorized()` now takes `primary_id` and `primary_params` as its last two arguments.
   Stan models that include the function files one by one need `#include primarycensored_exptilt.stan`.
   See #367.
+- Stan models that include the function files one by one no longer compile without `#include primarycensored_tlogis.stan`, `#include tlogis.stan`, `#include primarycensored_gumbel.stan` and `#include tgumbel.stan`, because the shared log CDFs now call the truncated logistic and truncated Gumbel solutions.
+  Models that load the functions with `pcd_load_stan_functions()` are not affected.
+  See #370, #371 and #414.
 
 ## New features
 
@@ -27,6 +30,17 @@
   There is an analytical solution for the uniform primary in R and Stan, with the numerical path used where it is ill conditioned, see `?pcens_cdf_loglogistic`.
   The Stan solution has a C++ version with a closed-form gradient.
   See #372, #104 and #321.
+- Added a truncated logistic primary event distribution (`dtlogis()`, `ptlogis()`, `rtlogis()`, Stan `primary_id` 3), with analytical solutions for exponential, gamma and normal delays in R and Stan.
+  The numerical path is used where the analytical solutions do not apply.
+  `pcens_cdf.default()` splits its integral around a narrow truncated logistic window so it does not miss the mass.
+  See #370 and #414.
+- `pcd_stan_functions()` and `pcd_load_stan_functions()` now also find Stan functions that return arrays.
+  See #414.
+- Added a truncated Gumbel primary event distribution (`dtgumbel()`, `ptgumbel()` and `rtgumbel()`, Stan primary distribution 4).
+  Normal delays have a series solution in R and Stan, and other delays use a numerical path that resolves a narrow window density, see `?pcens_cdf_gumbel`.
+  See #371 and #414.
+- In Stan the truncated logistic and truncated Gumbel series use the C++ tilt transforms when compiled with the header from `pcd_stan_header()`.
+  See #414.
 - Stan has uniform primary analytical solutions for exponential, normal, beta, chi-square and Pareto delays.
   `pcens_cdf()` has them for exponential, normal, chi-square and beta delays.
   It also has the Pareto solution for `extraDistr::ppareto()`, which needs the suggested extraDistr package.
@@ -82,6 +96,11 @@
   By default it keeps the first, so the functions can be exposed to R with cmdstanr.
   With `dependencies = TRUE` it now also includes functions passed as arguments, such as ODE right-hand sides.
   See #378 and #421.
+
+## Documentation
+
+- The "Analytic solutions" vignette now covers every primary event window and delay with an analytic solution, written as sums of transforms of the delay density.
+  See #375.
 
 # primarycensored 1.6.0
 
