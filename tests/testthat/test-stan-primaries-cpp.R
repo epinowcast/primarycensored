@@ -238,11 +238,11 @@ for (probe_name in names(primary_probes)) {
           base, probe$data(delay, setting, rep(1, probe$n(setting)))
         )
         expect_cpp_values_match( # nolint: object_usage_linter.
-          models, probe_data, delay$params,
+          models, probe_data,
+          primary_theta(delay$dist_id, delay$params, primary),
           primary_case_info(
             primary_id, delay$dist_id, delay$params, primary, setting
-          ),
-          theta = primary_theta(delay$dist_id, delay$params, primary)
+          )
         )
       }
     )
@@ -261,12 +261,12 @@ for (probe_name in names(primary_probes)) {
           )
         )
         expect_cpp_gradient_matches( # nolint: object_usage_linter.
-          models, probe_data, delay$params,
+          models, probe_data,
+          primary_theta(delay$dist_id, delay$params, primary),
           primary_case_info(
             primary_id, delay$dist_id, delay$params, primary, setting
           ),
-          upper_tail = probe$upper_tail,
-          theta = primary_theta(delay$dist_id, delay$params, primary)
+          upper_tail = probe$upper_tail, model = "cpp"
         )
       }
     )
