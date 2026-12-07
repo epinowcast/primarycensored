@@ -32,17 +32,24 @@ test_that("default start values match the moments of the delays", {
   m <- mean(delays)
   v <- stats::var(delays)
   gamma_start <- .default_start(delays, "gamma")
-  expect_equal(gamma_start$shape / gamma_start$rate, m)
-  expect_equal(gamma_start$shape / gamma_start$rate^2, v)
+  expect_equal(gamma_start$shape / gamma_start$rate, m, tolerance = 1e-12)
+  expect_equal(
+    gamma_start$shape / gamma_start$rate^2, v, tolerance = 1e-12
+  )
   lnorm_start <- .default_start(delays, "lnorm")
   expect_equal(
-    exp(lnorm_start$meanlog + lnorm_start$sdlog^2 / 2), m
+    exp(lnorm_start$meanlog + lnorm_start$sdlog^2 / 2), m,
+    tolerance = 1e-12
   )
-  expect_equal(.default_start(delays, "exp")$rate, 1 / m)
-  expect_equal(.default_start(delays, "norm"), list(mean = m, sd = sqrt(v)))
+  expect_equal(.default_start(delays, "exp")$rate, 1 / m, tolerance = 1e-12)
+  expect_equal(
+    .default_start(delays, "norm"), list(mean = m, sd = sqrt(v)),
+    tolerance = 1e-12
+  )
   weibull_start <- .default_start(delays, "weibull")
   expect_equal(
-    weibull_start$scale * gamma(1 + 1 / weibull_start$shape), m
+    weibull_start$scale * gamma(1 + 1 / weibull_start$shape), m,
+    tolerance = 1e-12
   )
 })
 
@@ -52,6 +59,32 @@ test_that("positive support starts floor delays at or below 0", {
     start <- .default_start(delays, distr)
     expect_true(all(is.finite(unlist(start))), info = distr)
   }
+  # Half the smallest positive delay replaces the delays at or below 0
+  expect_identical(
+    .default_start(delays, "gamma"),
+    .default_start(c(0.5, 0.5, 1, 2, 3), "gamma")
+  )
+  # With no positive delay every delay is floored at 0.5, which has no
+  # variance, so the variance is taken as max(m^2, 1) = 1
+  expect_equal(
+    .default_start(c(-1, -2, 0), "gamma"), list(shape = 0.25, rate = 0.5),
+    tolerance = 1e-12
+  )
+})
+
+test_that("delays without variance use a variance of max(m^2, 1)", {
+  expect_equal(
+    .default_start(rep(3, 5), "gamma"), list(shape = 1, rate = 1 / 3),
+    tolerance = 1e-12
+  )
+})
+
+test_that("other distributions start from fitdistrplus::mledist()", {
+  delays <- c(2, 3, 5, 8)
+  start <- .default_start(delays, "unif")
+  expect_named(start, c("min", "max"))
+  expect_equal(start, list(min = 2, max = 8), tolerance = 1e-6)
+  expect_named(.default_start(delays, "unif", fix_names = "min"), "max")
 })
 
 test_that("fixed parameters are left out of the default start", {
@@ -104,6 +137,10 @@ test_that("a distribution without a default start asks for start", {
   assign("pmydist", function(q, a) stats::pexp(q, a), envir = globalenv())
   withr::defer(rm("dmydist", "pmydist", envir = globalenv()))
   data <- start_data(rexp, rate = 0.5, n = 100)
+  expect_silent(try(
+    fitdistdoublecens(data, distr = "mydist"),
+    silent = TRUE
+  ))
   expect_error(
     fitdistdoublecens(data, distr = "mydist"),
     "Supply `start`"

@@ -129,14 +129,15 @@
 #'   `logit(h_i) = alpha + sigma * eps_i`. See Details.
 #'
 #' @param ... Additional arguments to be passed to [fitdistrplus::fitdist()].
+#'   `start` is optional for parametric distributions, see Starting values.
+#'   For non-parametric distributions, `start` is required and determines
+#'   the number of bins; pass `boundaries` here to override the default
+#'   `0:K` unit-width bins.
 #'
 #' @param check Logical; if `TRUE` (the default) `pdist` is validated with
 #'   [check_pdist()] and `dprimary` with [check_dprimary()]. Neither changes
 #'   across a fit, so validation runs on the first likelihood evaluation
 #'   only rather than on every one. Set to `FALSE` to skip it entirely.
-#'   For non-parametric distributions, `start` is required and determines
-#'   the number of bins; pass `boundaries` here to override the
-#'   default `0:K` unit-width bins.
 #'
 #' @param truncation_check_multiplier Numeric multiplier to use for checking
 #'   if the truncation time D is appropriate relative to the maximum delay.
@@ -360,12 +361,7 @@ fitdistdoublecens <- function(
   )
 }
 
-#' Check and prepare the data for fitdistdoublecens()
-#'
-#' Checks that the required columns are present, adds `L = -Inf` when the
-#' `L` column is missing, and checks the truncation bounds and, unless
-#' `truncation_check_multiplier` is `NULL`, how `D` compares with the
-#' observed delays.
+#' Check the data for fitdistdoublecens() and add a missing `L` column
 #'
 #' @inheritParams fitdistdoublecens
 #'
@@ -495,10 +491,10 @@ fitdistdoublecens <- function(
       error = function(e) NULL
     )
   }
-  # mledist() prints its own errors as well as returning them
-  # nolint start: implicit_assignment_linter.
-  utils::capture.output(fit <- fit_or_null())
-  # nolint end
+  # fitdistrplus prints "Error in computing default starting values." with
+  # cat() in manageparam() before it stops, so the output is captured
+  fit <- NULL
+  utils::capture.output(assign("fit", fit_or_null()))
   if (is.null(fit) || !all(is.finite(fit$estimate))) {
     stop(
       "No default starting values for distr = '", distr, "'. ",
