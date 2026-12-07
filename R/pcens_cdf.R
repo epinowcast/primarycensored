@@ -618,7 +618,8 @@ pcens_cdf.pcens_pgamma_dunif <- function(
   shape <- object$args$shape
   scale <- object$args$scale
   rate <- object$args$rate
-  # if we don't have scale get fromm rate
+  .check_gamma_rate_scale(rate, scale)
+  # if we don't have scale get from rate
   if (is.null(scale) && !is.null(rate)) {
     scale <- 1 / rate
   }

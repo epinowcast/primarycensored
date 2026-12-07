@@ -236,7 +236,7 @@ test_that("gamma rate and scale together error on every path", {
   # A consistent pair warns, as pgamma() does
   same <- new_pcens(pgamma, dunif, list(), shape = 2, rate = 2, scale = 0.5)
   expect_warning(
-    expect_equal(
+    expect_identical(
       pcens_cdf(same, 5, 1),
       pcens_cdf(new_pcens(pgamma, dunif, list(), shape = 2, rate = 2), 5, 1)
     ),
