@@ -167,7 +167,8 @@ vector primarycensored_stacy_series(real t, real xi, real shape, real scale,
   * The exponential (4) and gamma (2) forms need the delay with the rate
   * lowered by xi, which exists if rate - xi > 0. The normal (18) form and the
   * Weibull (3) and generalised gamma (5) series have no restriction. The
-  * lognormal (1) form needs xi sigma^2 exp(mu) below exp(690) in magnitude.
+  * lognormal (1) form needs finite parameters, sigma at most 18 and
+  * xi sigma^2 exp(mu) below exp(690) in magnitude.
   * Callers use the numerical path when this is 0.
   *
   * @param dist_id Distribution identifier for the delay distribution
@@ -183,7 +184,13 @@ int check_for_tilt_transform(int dist_id, real xi, array[] real params) {
   if (dist_id == 2) return params[2] - xi > 0;
   if (dist_id == 18 || dist_id == 3 || dist_id == 5) return 1;
   if (dist_id == 1) {
-    if (params[2] <= 0) return 0;
+    // The quadrature takes a panel per 1.8 of sdlog, so its cost and that
+    // of the series are bounded by keeping sdlog at most 18. Past that, and
+    // for non-finite parameters, the ODE path is used.
+    if (is_inf(params[1]) || is_nan(params[1]) || !(params[2] > 0)
+        || params[2] > 18) {
+      return 0;
+    }
     if (xi >= 0) return 1;
     return log(-xi) + 2 * log(params[2]) + params[1] < 690;
   }
@@ -412,8 +419,8 @@ vector primarycensored_lognormal_tilt_quadrature(real t, real mu,
   * xi^k m_k(t) / k! over the partial moments
   * m_k(t) = exp(k mu + k^2 sigma^2 / 2) Phi((log t - mu) / sigma - k sigma).
   * The sum stops once past k = xi t a term is below exp(-41) of the sum. The
-  * total diverges, so there is no upper transform. It rejects past 20000
-  * terms, see check_for_tilt_transform_at().
+  * total diverges, so there is no upper transform. It is `nan` past 20000
+  * terms, so the caller uses the ODE, see check_for_tilt_transform_at().
   *
   * @param t Point, positive
   * @param mu Mean of the log of the delay
@@ -435,10 +442,7 @@ real primarycensored_lognormal_tilt_series(real t, real mu, real sigma,
     total = log_sum_exp(total, log_term);
     if (k > xi * t && log_term < total - 41) return total;
   }
-  reject(
-    "The lognormal tilt transform needs more than 20000 terms for t = ", t,
-    " and xi = ", xi, ". Use the numerical path."
-  );
+  return not_a_number();
 }
 
 /**

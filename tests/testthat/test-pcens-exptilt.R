@@ -231,7 +231,9 @@ test_that("the numerical method is used for use_numeric = TRUE, delays
     exptilt_object(families[[4]], -0.5),
     new_pcens(plnorm, dexpgrowth, list(r = 1e300), meanlog = 650, sdlog = 1),
     new_pcens(plnorm, dexpgrowth, list(r = 1), meanlog = 0, sdlog = 0),
-    new_pcens(plnorm, dexpgrowth, list(r = 1), meanlog = NA, sdlog = 1)
+    new_pcens(plnorm, dexpgrowth, list(r = 1), meanlog = NA, sdlog = 1),
+    # As in Stan, the quadrature cost bounds sdlog
+    new_pcens(plnorm, dexpgrowth, list(r = 1), meanlog = 0, sdlog = 18.5)
   )
   for (obj in objs) {
     expect_false(.pcens_tilt_available(obj, -obj$primary_args$r))
