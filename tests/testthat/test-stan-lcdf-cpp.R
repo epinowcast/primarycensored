@@ -64,6 +64,10 @@ cpp_cases <- list(
   )),
   list(dist_id = 5L, primary = "tilt", params = list(
     c(1.5, 5, 2), c(0.8, 3, 0.6)
+  )),
+  # [scale, shape]
+  list(dist_id = 29L, primary = "tilt", params = list(
+    c(5, 3), c(2, 1.2), c(0.5, 0.6)
   ))
 )
 

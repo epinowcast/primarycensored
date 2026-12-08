@@ -161,12 +161,71 @@ vector primarycensored_stacy_series(real t, real xi, real shape, real scale,
 }
 
 /**
+  * Log of the partial moment series for the tilt transform of a
+  * log-logistic delay
+  * @ingroup tilt_transforms
+  *
+  * With A = (t / scale)^shape and the partial moment ratio r_a(A) of
+  * loglogistic_moment_ratio(), the transform is
+  *   T_f(xi; t) = F(t) sum_n (xi t)^n / n! r_{n / shape}(A).
+  * r_a decreases in a from r_0 = 1, so the terms are bounded by those of
+  * exp(xi t). They are summed and checked as in
+  * primarycensored_stacy_series().
+  *
+  * @param t Point, positive
+  * @param xi Tilt, not zero
+  * @param scale Scale
+  * @param shape Shape
+  *
+  * @return Vector [log T_f(xi; t), log of the sum of the absolute terms over
+  *   the result], or `nan` for both where the sum of the absolute terms is
+  *   more than 1e5 times the result, |xi| t is 400 or more, or 400 terms do
+  *   not converge
+  */
+vector primarycensored_loglogistic_tilt_series(real t, real xi, real scale,
+                                               real shape) {
+  real log_A = shape * (log(t) - log(scale));
+  real log_cdf = -log1p_exp(-log_A);
+  int alternating = xi < 0;
+  real log_w = log(abs(xi)) + log(t);
+  real w = exp(log_w);
+  vector[2] unreliable = rep_vector(not_a_number(), 2);
+  if (w >= 400) return unreliable;
+  real log_pos = 0;
+  real log_neg = negative_infinity();
+  for (n in 1:400) {
+    real log_term = n * log_w - lgamma(n + 1)
+                    + log(loglogistic_moment_ratio(n / shape, log_A, 1e-16));
+    if (is_nan(log_term)) return unreliable;
+    if (alternating && n % 2 == 1) {
+      log_neg = log_sum_exp(log_neg, log_term);
+    } else {
+      log_pos = log_sum_exp(log_pos, log_term);
+    }
+    real log_abs = log_sum_exp(log_pos, log_neg);
+    // The first term is 1, and the transform is at most the CDF for
+    // negative xi
+    if (alternating && log_abs > log(1e5)) return unreliable;
+    if (n + 1 > w
+        && log_term + log_w - log(n + 1 - w) < log_abs + log(1e-17)) {
+      if (log_pos <= log_neg) return unreliable;
+      real log_sum = primarycensored_log_diff_exp(log_pos, log_neg);
+      if (log_abs - log_sum > log(1e5)) return unreliable;
+      return [log_cdf + log_sum, log_abs - log_sum]';
+    }
+  }
+  return unreliable;
+}
+
+/**
   * Check if the tilt transform is closed form for a delay and tilt
   * @ingroup tilt_transforms
   *
   * The exponential (4) and gamma (2) forms need the delay with the rate
   * lowered by xi, which exists if rate - xi > 0. The normal (18) form and the
   * Weibull (3) and generalised gamma (5) series have no restriction. The
+  * log-logistic (29) series needs finite parameters and the shape floor of
+  * its uniform primary solution, see check_uniform_terms_params(). The
   * lognormal (1) form needs finite parameters, sigma at most 18 and
   * xi sigma^2 exp(mu) below exp(690) in magnitude.
   * Callers use the numerical path when this is 0.
@@ -183,6 +242,10 @@ int check_for_tilt_transform(int dist_id, real xi, array[] real params) {
   if (dist_id == 4) return params[1] - xi > 0;
   if (dist_id == 2) return params[2] - xi > 0;
   if (dist_id == 18 || dist_id == 3 || dist_id == 5) return 1;
+  if (dist_id == 29) {
+    return !is_inf(params[1]) && params[1] > 0 && !is_inf(params[2])
+           && check_uniform_terms_params(dist_id, params);
+  }
   if (dist_id == 1) {
     // The quadrature takes a panel per 1.8 of sdlog
     real max_sdlog = 18;
@@ -512,12 +575,12 @@ vector log_tilt_transform_context(int dist_id, real xi, array[] real params) {
   * @param xi Tilt
   *
   * @return 1 for gamma (2), Weibull (3), exponential (4), generalised
-  * gamma (5) and normal (18) delays, and for lognormal (1) delays with
-  * xi >= 0, 0 otherwise
+  * gamma (5), normal (18) and log-logistic (29) delays, and for lognormal
+  * (1) delays with xi >= 0, 0 otherwise
   */
 int check_for_cpp_tilt(int dist_id, real xi) {
   return dist_id == 2 || dist_id == 3 || dist_id == 4 || dist_id == 5
-         || dist_id == 18 || (dist_id == 1 && xi >= 0);
+         || dist_id == 18 || dist_id == 29 || (dist_id == 1 && xi >= 0);
 }
 
 /**
@@ -537,8 +600,8 @@ int check_for_cpp_tilt(int dist_id, real xi) {
   *
   * @param t Point
   * @param dist_id Distribution identifier: 1 (Lognormal, xi >= 0),
-  *   2 (Gamma), 3 (Weibull), 4 (Exponential), 5 (Generalised gamma) or
-  *   18 (Normal)
+  *   2 (Gamma), 3 (Weibull), 4 (Exponential), 5 (Generalised gamma),
+  *   18 (Normal) or 29 (Log-logistic)
   * @param xi Tilt
   * @param params Array of distribution parameters, as for dist_lcdf()
   *
@@ -591,6 +654,18 @@ vector primarycensored_tilt_pair(real t, int dist_id, real xi,
       t, params[1], params[2], xi, rep_vector(0, 4)
     );
     return append_row(pair, 0);
+  } else if (dist_id == 29) {
+    // The total diverges for xi > 0 and has no closed form for xi < 0
+    real log_upper = xi > 0 ? positive_infinity() : not_a_number();
+    if (t <= 0) {
+      return [negative_infinity(), xi == 0 ? 0 : log_upper, 0]';
+    }
+    real log_A = params[2] * (log(t) - log(params[1]));
+    if (xi == 0) return [-log1p_exp(-log_A), -log1p_exp(log_A), 0]';
+    vector[2] series = primarycensored_loglogistic_tilt_series(
+      t, xi, params[1], params[2]
+    );
+    return [series[1], log_upper, series[2]]';
   }
   reject("Invalid distribution identifier: ", dist_id);
 }
@@ -614,7 +689,8 @@ vector primarycensored_tilt_pair(real t, int dist_id, real xi,
   *
   * @param t Point
   * @param dist_id Distribution identifier: 1 (Lognormal), 2 (Gamma),
-  *   3 (Weibull), 4 (Exponential), 5 (Generalised gamma) or 18 (Normal), see
+  *   3 (Weibull), 4 (Exponential), 5 (Generalised gamma), 18 (Normal) or
+  *   29 (Log-logistic), see
   *   check_for_tilt_transform()
   * @param xi Tilt
   * @param params Array of distribution parameters, as for dist_lcdf()
@@ -761,7 +837,8 @@ vector primarycensored_stacy_tilt_moments(real t, real shape, real scale,
   *
   * @param t Point
   * @param dist_id Distribution identifier: 1 (Lognormal), 2 (Gamma),
-  *   3 (Weibull), 4 (Exponential), 5 (Generalised gamma) or 18 (Normal), see
+  *   3 (Weibull), 4 (Exponential), 5 (Generalised gamma), 18 (Normal) or
+  *   29 (Log-logistic), see
   *   check_for_tilt_transform()
   * @param params Array of distribution parameters, as for dist_lcdf()
   *
@@ -809,6 +886,18 @@ vector primarycensored_tilt_moments(real t, int dist_id,
     return primarycensored_stacy_tilt_moments(
       t, params[1], params[2], dist_id == 3 ? 1.0 : params[3]
     );
+  } else if (dist_id == 29) {
+    if (t <= 0) return rep_vector(negative_infinity(), 3);
+    real log_t = log(t);
+    real log_A = params[2] * (log_t - log(params[1]));
+    real log_cdf = -log1p_exp(-log_A);
+    vector[4] log_m;
+    for (j in 0:3) {
+      log_m[j + 1] = j * log_t + log_cdf
+                     + log(loglogistic_moment_ratio(j / params[2], log_A,
+                                                    1e-16));
+    }
+    return primarycensored_moments_from_partial(log_t, log_m);
   } else if (dist_id == 1) {
     if (t <= 0) return rep_vector(negative_infinity(), 3);
     real mu = params[1];
@@ -856,7 +945,7 @@ vector primarycensored_tilt_moments(real t, int dist_id,
 int check_for_exptilt(int dist_id, int primary_id) {
   return primary_id == 2
          && (dist_id == 1 || dist_id == 2 || dist_id == 3 || dist_id == 4
-             || dist_id == 5 || dist_id == 18);
+             || dist_id == 5 || dist_id == 18 || dist_id == 29);
 }
 
 /**
@@ -1130,7 +1219,8 @@ real primarycensored_exptilt_lcdf_shared(data real d, int dist_id,
   *
   * @param d Delay
   * @param dist_id Distribution identifier: 1 (Lognormal), 2 (Gamma),
-  *   3 (Weibull), 4 (Exponential), 5 (Generalised gamma) or 18 (Normal)
+  *   3 (Weibull), 4 (Exponential), 5 (Generalised gamma), 18 (Normal) or
+  *   29 (Log-logistic)
   * @param params Array of distribution parameters
   * @param pwindow Primary event window
   * @param rho Tilt, the exponential growth rate of the primary

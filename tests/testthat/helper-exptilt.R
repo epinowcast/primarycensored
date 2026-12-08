@@ -102,6 +102,21 @@ exptilt_families <- function() {
         "gengamma 3 1 0.2", gengamma_d, list(shape = 3, scale = 1, k = 0.2), 5L
       )
     ))
+    # Stan takes the log-logistic parameters as [scale, shape]
+    llogis_d <- list(
+      p = flexsurv::pllogis, d = flexsurv::dllogis, r = flexsurv::rllogis
+    )
+    families <- c(families, list(
+      exptilt_family(
+        "loglogistic 5 3", llogis_d, list(scale = 5, shape = 3), 29L
+      ),
+      exptilt_family(
+        "loglogistic 2 1.2", llogis_d, list(scale = 2, shape = 1.2), 29L
+      ),
+      exptilt_family(
+        "loglogistic 0.5 0.6", llogis_d, list(scale = 0.5, shape = 0.6), 29L
+      )
+    ))
   }
   families
 }

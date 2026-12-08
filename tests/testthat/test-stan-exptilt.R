@@ -855,7 +855,7 @@ test_that("tilted log CDFs and PMFs have gradients matching finite
     exptilt_pick(
       "exponential 0.3", "gamma 2.5 0.4", "gamma 20 4", "normal 3 2",
       "weibull 1.5 5", "weibull 0.7 5", "lognormal 1.6 0.5", "lognormal 0 1",
-      "gengamma 1.3 4 2.5"
+      "gengamma 1.3 4 2.5", "loglogistic 5 3", "loglogistic 2 1.2"
     ),
     # The series terms meet integer shapes k + n / shape at n = 3, 6, ...
     list(exptilt_family(

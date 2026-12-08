@@ -23,7 +23,7 @@
   The CDF is evaluated once per unique point for each `pwindow`, so data with mixed settings need only one call.
   `fitdistdoublecens()` uses the same code.
   See #376 and #390.
-- Added analytical solutions for an exponentially tilted primary event window (`dexpgrowth()`) with exponential, gamma, normal, Weibull, generalised gamma and lognormal delays, in R and Stan, following the transform-based approach of Jamieson et al. (in press), see `?pcens_cdf_exptilt`.
+- Added analytical solutions for an exponentially tilted primary event window (`dexpgrowth()`) with exponential, gamma, normal, Weibull, generalised gamma, lognormal and log-logistic delays, in R and Stan, following the transform-based approach of Jamieson et al. (in press), see `?pcens_cdf_exptilt`.
   In Stan they use C++ versions with closed-form gradients, except for lognormal delays with `r > 0`.
   See #367, #368 and #369.
 - Added the log-logistic delay, Stan `dist_id` 29 with parameters `[scale, shape]` and `"loglogistic"` in `pcd_distributions`.

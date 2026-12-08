@@ -5,7 +5,7 @@
  * C++ version, with closed-form gradients, of the primarycensored Stan
  * function primarycensored_tilt_pair(): the log tilt transforms
  * log T_f(xi; t) and log(T_f(xi; Inf) - T_f(xi; t)) of gamma, Weibull,
- * exponential, generalised gamma and normal delays, used by the
+ * exponential, generalised gamma, normal and log-logistic delays, used by the
  * exponentially tilted primary.
  *
  * Its Stan body, in inst/stan/functions/primarycensored_exptilt.stan of the
@@ -31,6 +31,9 @@
  * Lognormal (mu, sigma), for xi >= 0 only: the CDF for xi = 0 and the
  * partial moment series for xi > 0, see lognormal_tilt_pair(). The
  * quadrature for xi < 0 stays in Stan.
+ * Log-logistic (scale, shape): the CDF and survival for xi = 0, and the
+ * partial moment ratio series for xi other than 0, see
+ * loglogistic_tilt_pair().
  * The third element, the log loss of the series, is 0 for the others.
  * Each call is one autodiff node.
  *
@@ -617,11 +620,160 @@ inline TiltPair lognormal_tilt_pair(double t, double xi, double mu,
 }
 
 /**
+ * Log-logistic tilt pair, as the dist_id 29 branch in Stan, with
+ * primarycensored_loglogistic_tilt_series() for xi other than 0.
+ *
+ * With A = (t / scale)^shape and the moment ratio r of
+ * loglogistic_moment_ratio(), log T = log F(t) + log sum_n c_n with
+ *   log c_n = n log(|xi| t) - log n! + log r_{n / shape}(A),
+ * alternating in sign for negative xi. The partials of log r in its power
+ * and in log A come from two forward-mode passes over the same series as
+ * Stan's, so they match Stan's autodiff through it.
+ *
+ * @param t Point.
+ * @param xi Tilt.
+ * @param scale Scale.
+ * @param shape Shape.
+ * @param grad Whether to compute the partials.
+ * @return The pair. Columns 1 and 2 of the partials are scale and shape.
+ */
+inline TiltPair loglogistic_tilt_pair(double t, double xi, double scale,
+                                      double shape, bool grad) {
+  TiltPair out;
+  const double nan = std::numeric_limits<double>::quiet_NaN();
+  const double inf = std::numeric_limits<double>::infinity();
+  // The total diverges for xi > 0 and has no closed form for xi < 0
+  out.val[1] = xi == 0 ? 0 : (xi > 0 ? inf : nan);
+  if (t <= 0) {
+    return out;
+  }
+  const double log_ts = std::log(t) - std::log(scale);
+  const double log_A = shape * log_ts;
+  // d log A / d t, d scale and d shape
+  const double dA_t = shape / t;
+  const double dA_scale = -shape / scale;
+  const double dA_shape = log_ts;
+  const double log_cdf = -stan::math::log1p_exp(-log_A);
+  if (xi == 0) {
+    out.val[0] = log_cdf;
+    out.val[1] = -stan::math::log1p_exp(log_A);
+    if (grad) {
+      // d log F / d log A = 1 - F and d log(1 - F) / d log A = -F
+      const double dlog[2] = {std::exp(out.val[1]), -std::exp(log_cdf)};
+      for (int i = 0; i < 2; ++i) {
+        out.grad[i][1] = dlog[i] * dA_scale;
+        out.grad[i][2] = dlog[i] * dA_shape;
+        out.grad[i][t_col] = dlog[i] * dA_t;
+      }
+    }
+    return out;
+  }
+  const bool alternating = xi < 0;
+  const double log_w = std::log(std::fabs(xi)) + std::log(t);
+  const double w = std::exp(log_w);
+  auto unreliable = [&]() {
+    out.val[0] = nan;
+    out.val[2] = nan;
+    out.grad = {};
+    return out;
+  };
+  if (w >= 400) {
+    return unreliable();
+  }
+  using fvar = stan::math::fvar<double>;
+  double log_pos = 0;
+  double log_neg = neg_inf;
+  // Log terms, whether each is negative, and their partials in xi, scale,
+  // shape and t
+  std::vector<double> log_terms{0};
+  std::vector<bool> negative{false};
+  std::vector<std::array<double, 4>> partials{{0, 0, 0, 0}};
+  for (int n = 1; n <= 400; ++n) {
+    const double a = n / shape;
+    double log_r;
+    double dr_a = 0;
+    double dr_A = 0;
+    if (grad) {
+      const fvar r_a = loglogistic_moment_ratio(fvar(a, 1), fvar(log_A, 0),
+                                                1e-16);
+      const fvar r_A = loglogistic_moment_ratio(fvar(a, 0), fvar(log_A, 1),
+                                                1e-16);
+      log_r = std::log(r_a.val_);
+      dr_a = r_a.d_ / r_a.val_;
+      dr_A = r_A.d_ / r_A.val_;
+    } else {
+      log_r = std::log(loglogistic_moment_ratio(a, log_A, 1e-16));
+    }
+    const double log_term = n * log_w - stan::math::lgamma(n + 1) + log_r;
+    if (std::isnan(log_term)) {
+      return unreliable();
+    }
+    const bool is_neg = alternating && n % 2 == 1;
+    if (is_neg) {
+      log_neg = stan::math::log_sum_exp(log_neg, log_term);
+    } else {
+      log_pos = stan::math::log_sum_exp(log_pos, log_term);
+    }
+    if (grad) {
+      log_terms.push_back(log_term);
+      negative.push_back(is_neg);
+      partials.push_back({n / xi, dr_A * dA_scale,
+                          -dr_a * n / (shape * shape) + dr_A * dA_shape,
+                          n / t + dr_A * dA_t});
+    }
+    const double log_abs = stan::math::log_sum_exp(log_pos, log_neg);
+    // The first term is 1, and the transform is at most the CDF for
+    // negative xi
+    if (alternating && log_abs > std::log(1e5)) {
+      return unreliable();
+    }
+    if (n + 1 > w
+        && log_term + log_w - std::log(n + 1 - w)
+               < log_abs + std::log(1e-17)) {
+      if (log_pos <= log_neg) {
+        return unreliable();
+      }
+      const double log_sum = log_neg == neg_inf
+                                 ? log_pos
+                                 : stan::math::log_diff_exp(log_pos, log_neg);
+      if (log_abs - log_sum > std::log(1e5)) {
+        return unreliable();
+      }
+      out.val[0] = log_cdf + log_sum;
+      out.val[2] = log_abs - log_sum;
+      if (grad) {
+        std::array<double, 4> g_sum{}, g_abs{};
+        for (std::size_t m = 0; m < log_terms.size(); ++m) {
+          const double w_sum = std::exp(log_terms[m] - log_sum);
+          const double w_abs = std::exp(log_terms[m] - log_abs);
+          for (int j = 0; j < 4; ++j) {
+            g_sum[j] += (negative[m] ? -w_sum : w_sum) * partials[m][j];
+            g_abs[j] += w_abs * partials[m][j];
+          }
+        }
+        // d log F / d log A = 1 - F
+        const double dcdf = std::exp(-stan::math::log1p_exp(log_A));
+        const double cdf_part[4] = {0, dcdf * dA_scale, dcdf * dA_shape,
+                                    dcdf * dA_t};
+        const int col[4] = {0, 1, 2, t_col};
+        for (int j = 0; j < 4; ++j) {
+          out.grad[0][col[j]] = g_sum[j] + cdf_part[j];
+          out.grad[2][col[j]] = g_abs[j] - g_sum[j];
+        }
+      }
+      return out;
+    }
+  }
+  return unreliable();
+}
+
+/**
  * Tilt pair for the given delay distribution.
  *
  * @param t Point.
  * @param dist_id 1 (lognormal, for xi >= 0), 2 (gamma), 3 (Weibull),
- *   4 (exponential), 5 (generalised gamma) or 18 (normal).
+ *   4 (exponential), 5 (generalised gamma), 18 (normal) or 29
+ *   (log-logistic).
  * @param xi Tilt.
  * @param p Delay parameters.
  * @param grad Whether to compute the partials.
@@ -639,6 +791,8 @@ inline TiltPair tilt_pair(double t, int dist_id, double xi,
     return exponential_tilt_pair(t, xi, p[0], grad);
   } else if (dist_id == 5) {
     return stacy_tilt_pair(t, xi, p[0], p[1], p[2], true, grad);
+  } else if (dist_id == 29) {
+    return loglogistic_tilt_pair(t, xi, p[0], p[1], grad);
   }
   return normal_tilt_pair(t, xi, p[0], p[1], grad);
 }
@@ -654,7 +808,8 @@ inline TiltPair tilt_pair(double t, int dist_id, double xi,
  *
  * @param t Point (var or double).
  * @param dist_id 1 (lognormal, for xi >= 0), 2 (gamma), 3 (Weibull),
- *   4 (exponential), 5 (generalised gamma) or 18 (normal).
+ *   4 (exponential), 5 (generalised gamma), 18 (normal) or 29
+ *   (log-logistic).
  * @param xi Tilt (var or double).
  * @param params Delay parameters (var or double).
  * @return Vector [log T_f(xi; t), log(T_f(xi; Inf) - T_f(xi; t)), log loss],
@@ -667,9 +822,9 @@ primarycensored_tilt_pair(const T_t& t, const int& dist_id, const T_xi& xi,
                           const std::vector<T_p>& params,
                           std::ostream* /* pstream__ */) {
   constexpr const char* fn = "primarycensored_tilt_pair";
-  if (dist_id < 1 || (dist_id > 5 && dist_id != 18)) {
+  if (dist_id < 1 || (dist_id > 5 && dist_id != 18 && dist_id != 29)) {
     throw std::domain_error(std::string(fn)
-                            + ": dist_id must be 1, 2, 3, 4, 5 or 18");
+                            + ": dist_id must be 1, 2, 3, 4, 5, 18 or 29");
   }
   const std::size_t n_params = dist_id == 4 ? 1 : (dist_id == 5 ? 3 : 2);
   if (params.size() < n_params) {

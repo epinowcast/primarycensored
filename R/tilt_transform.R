@@ -71,6 +71,33 @@ NULL
   UseMethod(".pcens_tilt_pair")
 }
 
+#' Tilt transform at one or several tilts
+#'
+#' @param t Numeric vector of points.
+#'
+#' @param xi A single tilt, or one per point.
+#'
+#' @param fn Function of points and a single tilt that returns the log
+#'   transforms with the attribute `log_loss`.
+#'
+#' @return The log transforms at each point and its tilt, with the attribute
+#'   `log_loss`.
+#'
+#' @noRd
+.tilt_transform_by_xi <- function(t, xi, fn) {
+  if (length(xi) == 1L) {
+    return(fn(t, xi))
+  }
+  out <- log_loss <- rep(NaN, length(t))
+  for (x in unique(xi)) {
+    at <- which(xi == x)
+    part <- fn(t[at], x)
+    out[at] <- part
+    log_loss[at] <- attr(part, "log_loss")
+  }
+  structure(out, log_loss = log_loss)
+}
+
 #' @exportS3Method
 .pcens_tilt_fits.default <- function(object, t, xi, pwindow) {
   rep(TRUE, length(t))

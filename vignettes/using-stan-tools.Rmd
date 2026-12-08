@@ -181,7 +181,7 @@ They cover lognormal, gamma, Weibull, exponential, generalised gamma, chi-square
 `primarycensored_lpmf()`, `primarycensored_lcdf()` and `primarycensored_sone_pmf_vectorized()` use them for those delays with a uniform primary event.
 Their gradients are 1.6 to 5.7 times faster than the Stan versions.
 The tilt transforms behind the exponentially tilted primary solutions also have a C++ version, `primarycensored_tilt_pair()`.
-It covers exponential, gamma, normal, Weibull and generalised gamma delays, and lognormal delays except the quadrature used for a positive tilt.
+It covers exponential, gamma, normal, Weibull, generalised gamma and log-logistic delays, and lognormal delays except the quadrature used for a positive tilt.
 
 `pcd_load_stan_functions()` declares these functions without a body by default.
 

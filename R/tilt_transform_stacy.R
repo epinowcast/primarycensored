@@ -243,17 +243,9 @@
 
 .stacy_tilt_transform <- function(object, t, xi, upper) {
   p <- .stacy_params(object)
-  if (length(xi) == 1L) {
-    return(.stacy_log_transform(t, xi, p$shape, p$scale, p$k, upper))
-  }
-  out <- log_loss <- rep(NaN, length(t))
-  for (x in unique(xi)) {
-    at <- which(xi == x)
-    part <- .stacy_log_transform(t[at], x, p$shape, p$scale, p$k, upper)
-    out[at] <- part
-    log_loss[at] <- attr(part, "log_loss")
-  }
-  structure(out, log_loss = log_loss)
+  .tilt_transform_by_xi(t, xi, function(t, x) {
+    .stacy_log_transform(t, x, p$shape, p$scale, p$k, upper)
+  })
 }
 
 .stacy_tilt_moments <- function(object, t) {
