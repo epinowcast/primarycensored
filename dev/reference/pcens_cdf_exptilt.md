@@ -1,8 +1,8 @@
 # Methods for delays with an exponentially tilted primary
 
 Analytical primary event censored CDFs for exponential, gamma, normal,
-lognormal, Weibull and generalised gamma delay distributions with an
-exponentially tilted primary event window, the
+lognormal, Weibull, generalised gamma and log-logistic delay
+distributions with an exponentially tilted primary event window, the
 [`dexpgrowth()`](https://primarycensored.epinowcast.org/dev/reference/expgrowth.md)
 primary distribution with `r` equal to the tilt \\\rho\\. They honour
 `use_numeric`, and use the numerical method of
@@ -22,6 +22,9 @@ pcens_cdf(object, q, pwindow, use_numeric = FALSE)
 pcens_cdf(object, q, pwindow, use_numeric = FALSE)
 
 # S3 method for class 'pcens_plnorm_dexpgrowth'
+pcens_cdf(object, q, pwindow, use_numeric = FALSE)
+
+# S3 method for class 'pcens_pllogis_dexpgrowth'
 pcens_cdf(object, q, pwindow, use_numeric = FALSE)
 
 # S3 method for class 'pcens_pweibull_dexpgrowth'
@@ -91,6 +94,14 @@ exists for every tilt, and needs \\Q \> 0\\ for
 [`flexsurv::pgengamma()`](https://chjackson.github.io/flexsurv/reference/GenGamma.html).
 For \\\rho \> 0\\ its terms alternate in sign and cancel. Where they
 cancel badly, or \\\|\rho\| q \ge 400\\, the numerical method is used.
+
+The log-logistic with shape \\k\\ and scale \\\lambda\\ has \\J(x) =
+F(x) \sum_n (-\rho x)^n / n!\\ r\_{n / k}((x / \lambda)^k)\\, with the
+partial moment ratio \\r\\ of
+[pcens_cdf_loglogistic](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf_loglogistic.md),
+for a shape of at least 0.01. As for the Weibull, the numerical method
+is used where the sum of the absolute terms exceeds the result by a
+factor of more than \\10^5\\, or \\\|\rho\| q \ge 400\\.
 
 The direct form cancels as \\\rho \to 0\\. With \\G_k(t) = \int (t -
 u)^k f(u) du\\ up to \\t\\, two series in \\\rho\\ truncated after the

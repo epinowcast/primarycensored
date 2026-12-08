@@ -485,6 +485,16 @@ The numerical class is distinct from the numerical method, which integrates equa
 <td align="left">its series converges without large cancellation</td>
 </tr>
 <tr class="even">
+<td align="left">Log-logistic, shape <span class="math inline">\(k\)</span>, scale <span class="math inline">\(\lambda\)</span> (<code>pllogis</code>; 29)</td>
+<td align="left">
+<span class="math inline">\(F_{\mathrm{IP}}(\tau) \sum_{n \geq 0} \frac{(\xi \tau)^n}{n!} r_{n / k}(A_\tau)\)</span>, <span class="math inline">\(A_\tau = (\tau / \lambda)^k\)</span>
+</td>
+<td align="left"><span class="math inline">\(\tau F_{\mathrm{IP}}(\tau) r_{1 / k}(A_\tau)\)</span></td>
+<td align="left">semi-analytic</td>
+<td align="left">
+<span class="math inline">\(k \geq 0.01\)</span> and its series converges without large cancellation</td>
+</tr>
+<tr class="odd">
 <td align="left">Lognormal, <span class="math inline">\(\mu\)</span>, <span class="math inline">\(\sigma\)</span> (<code>plnorm</code>; 1)</td>
 <td align="left"><span class="math inline">\(\int_{-\infty}^{\log \tau} e^{\xi e^x} \frac{1}{\sigma} \phi\left(\frac{x - \mu}{\sigma}\right) dx\)</span></td>
 <td align="left"><span class="math inline">\(e^{\mu + \sigma^2 / 2}\, \Phi\left(\frac{\log \tau - \mu}{\sigma} - \sigma\right)\)</span></td>
@@ -586,6 +596,8 @@ The non-central beta and chi-square use the numerical method.</p>
 r_a(A_\tau) = \frac{1 + A_\tau}{A_\tau^{a + 1}} \int_0^{A_\tau} \frac{y^a}{(1 + y)^2}\,dy.
 \]</span></p>
 <p>For a delay <span class="math inline">\(U\)</span> with CDF <span class="math inline">\(F_{\mathrm{IP}}\)</span> it is <span class="math inline">\(E[(U / \tau)^{a k} \mid U \leq \tau]\)</span>.
+So the partial moments are <span class="math inline">\(\tau^n F_{\mathrm{IP}}(\tau) r_{n / k}(A_\tau)\)</span>, which gives the transform in the table.
+As <span class="math inline">\(r_a\)</span> falls from <span class="math inline">\(r_0 = 1\)</span> as <span class="math inline">\(a\)</span> grows, its terms are bounded by those of <span class="math inline">\(e^{\xi \tau}\)</span>.
 The integral is a Gauss hypergeometric function, which base R does not have, so the package evaluates <span class="math inline">\(r_a\)</span> by one of three series in <span class="math inline">\(A_\tau\)</span>.
 In Stan the log-logistic parameters are ordered <code>[scale, shape]</code>.</p>
 <p>The step and hazard delays of <code><a href="../reference/pdiscretestep.html">pdiscretestep()</a></code> and <code><a href="../reference/pdiscretehazard.html">pdiscretehazard()</a></code> (Stan ids 26, 27 and 28) do not use a transform.
@@ -666,7 +678,7 @@ The R method for a pair is <code>pcens_cdf.pcens_p&lt;delay&gt;_d&lt;primary&gt;
 <tr class="odd">
 <td align="left">Log-logistic</td>
 <td align="left">semi-analytic</td>
-<td align="left">numerical method</td>
+<td align="left">semi-analytic</td>
 <td align="left">numerical method</td>
 <td align="left">numerical method</td>
 </tr>
@@ -697,7 +709,7 @@ The R method for a pair is <code>pcens_cdf.pcens_p&lt;delay&gt;_d&lt;primary&gt;
 For <span class="math inline">\(m \geq w_P\)</span> it needs no positive tilt.
 The Gumbel window needs the tilts <span class="math inline">\(n / \beta\)</span> for <span class="math inline">\(n = 0, \ldots, N\)</span>, with <span class="math inline">\(N\)</span> at least 2.
 The normal delay has a transform at every tilt, and is the only delay the package pairs with the Gumbel window.
-The Weibull, generalised gamma and lognormal delays have transforms, but no method pairs them with the logistic or Gumbel windows.</p>
+The Weibull, generalised gamma, lognormal and log-logistic delays have transforms, but no method pairs them with the logistic or Gumbel windows.</p>
 </div>
 <div class="section level2" number="7">
 <h2 id="departures-from-the-transform-paper">

@@ -248,6 +248,7 @@ which integrates equation [(3.1)](#eq:cens) directly.
 | Normal, mean \\\mu\\, standard deviation \\\sigma\\ (`pnorm`; 18) | \\e^{\xi \mu + \xi^2 \sigma^2 / 2}\\ \Phi\left(\frac{\tau - \mu - \xi \sigma^2}{\sigma}\right)\\ | \\\mu \Phi(z\_\tau) - \sigma \phi(z\_\tau)\\, \\z\_\tau = \frac{\tau - \mu}{\sigma}\\ | analytic | always |
 | Weibull, shape \\k\\, scale \\\lambda\\ (`pweibull`; 3) | \\\sum\_{n \geq 0} \frac{(\xi \lambda)^n}{n!} \gamma\left(1 + \frac{n}{k}, (\tau / \lambda)^k\right)\\ | \\\lambda \gamma\left(1 + \frac{1}{k}, (\tau / \lambda)^k\right)\\ | semi-analytic | its series converges without large cancellation |
 | Generalised gamma, \\(a, b, c)\\ (`pgengamma.orig`; 5, and `pgengamma` in R) | \\\sum\_{n \geq 0} \frac{\xi^n}{n!} b^{-n / c} \frac{\gamma(a + n / c, b \tau^c)}{\Gamma(a)}\\ | \\b^{-1 / c} \frac{\gamma(a + 1 / c, b \tau^c)}{\Gamma(a)}\\ | semi-analytic | its series converges without large cancellation |
+| Log-logistic, shape \\k\\, scale \\\lambda\\ (`pllogis`; 29) | \\F\_{\mathrm{IP}}(\tau) \sum\_{n \geq 0} \frac{(\xi \tau)^n}{n!} r\_{n / k}(A\_\tau)\\, \\A\_\tau = (\tau / \lambda)^k\\ | \\\tau F\_{\mathrm{IP}}(\tau) r\_{1 / k}(A\_\tau)\\ | semi-analytic | \\k \geq 0.01\\ and its series converges without large cancellation |
 | Lognormal, \\\mu\\, \\\sigma\\ (`plnorm`; 1) | \\\int\_{-\infty}^{\log \tau} e^{\xi e^x} \frac{1}{\sigma} \phi\left(\frac{x - \mu}{\sigma}\right) dx\\ | \\e^{\mu + \sigma^2 / 2}\\ \Phi\left(\frac{\log \tau - \mu}{\sigma} - \sigma\right)\\ | numerical for \\\xi \< 0\\, semi-analytic for \\\xi \> 0\\ | \\\xi \< 0\\ where the quadrature does not overflow, or \\\xi \> 0\\ where the series below is used |
 
 The generalised gamma row uses the density \\c b^a u^{a c - 1} e^{-b
@@ -306,10 +307,13 @@ The log-logistic ratio is
 \frac{y^a}{(1 + y)^2}\\dy. \\
 
 For a delay \\U\\ with CDF \\F\_{\mathrm{IP}}\\ it is \\E\[(U / \tau)^{a
-k} \mid U \leq \tau\]\\. The integral is a Gauss hypergeometric
-function, which base R does not have, so the package evaluates \\r_a\\
-by one of three series in \\A\_\tau\\. In Stan the log-logistic
-parameters are ordered `[scale, shape]`.
+k} \mid U \leq \tau\]\\. So the partial moments are \\\tau^n
+F\_{\mathrm{IP}}(\tau) r\_{n / k}(A\_\tau)\\, which gives the transform
+in the table. As \\r_a\\ falls from \\r_0 = 1\\ as \\a\\ grows, its
+terms are bounded by those of \\e^{\xi \tau}\\. The integral is a Gauss
+hypergeometric function, which base R does not have, so the package
+evaluates \\r_a\\ by one of three series in \\A\_\tau\\. In Stan the
+log-logistic parameters are ordered `[scale, shape]`.
 
 The step and hazard delays of
 [`pdiscretestep()`](https://primarycensored.epinowcast.org/dev/reference/pdiscretestep.md)
@@ -342,7 +346,7 @@ method for a pair is `pcens_cdf.pcens_p<delay>_d<primary>`, for example
 | Weibull | analytic | semi-analytic | numerical method | numerical method |
 | Generalised gamma | analytic | semi-analytic | numerical method | numerical method |
 | Lognormal | analytic | numerical for \\\rho \> 0\\, semi-analytic for \\\rho \< 0\\ | numerical method | numerical method |
-| Log-logistic | semi-analytic | numerical method | numerical method | numerical method |
+| Log-logistic | semi-analytic | semi-analytic | numerical method | numerical method |
 | Beta, chi-square | analytic | numerical method | numerical method | numerical method |
 | Inverse gamma, inverse chi-square, scaled inverse chi-square, Pareto | analytic, needing extraDistr in R | numerical method | numerical method | numerical method |
 | Step and hazard | exact | exact | exact | exact in R, numerical method in Stan |
@@ -352,8 +356,9 @@ number of series terms. For \\m \geq w_P\\ it needs no positive tilt.
 The Gumbel window needs the tilts \\n / \beta\\ for \\n = 0, \ldots,
 N\\, with \\N\\ at least 2. The normal delay has a transform at every
 tilt, and is the only delay the package pairs with the Gumbel window.
-The Weibull, generalised gamma and lognormal delays have transforms, but
-no method pairs them with the logistic or Gumbel windows.
+The Weibull, generalised gamma, lognormal and log-logistic delays have
+transforms, but no method pairs them with the logistic or Gumbel
+windows.
 
 ## 7 Departures from the transform paper
 

@@ -108,6 +108,7 @@ handling censored distributions.
   [`pcens_cdf(`*`<pcens_pgamma_dexpgrowth>`*`)`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf_exptilt.md)
   [`pcens_cdf(`*`<pcens_pnorm_dexpgrowth>`*`)`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf_exptilt.md)
   [`pcens_cdf(`*`<pcens_plnorm_dexpgrowth>`*`)`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf_exptilt.md)
+  [`pcens_cdf(`*`<pcens_pllogis_dexpgrowth>`*`)`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf_exptilt.md)
   [`pcens_cdf(`*`<pcens_pweibull_dexpgrowth>`*`)`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf_exptilt.md)
   [`pcens_cdf(`*`<pcens_pgengamma.orig_dexpgrowth>`*`)`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf_exptilt.md)
   [`pcens_cdf(`*`<pcens_pgengamma_dexpgrowth>`*`)`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf_exptilt.md)

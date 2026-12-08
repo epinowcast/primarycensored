@@ -53,8 +53,8 @@
 - Added analytical solutions for an exponentially tilted primary event
   window
   ([`dexpgrowth()`](https://primarycensored.epinowcast.org/dev/reference/expgrowth.md))
-  with exponential, gamma, normal, Weibull, generalised gamma and
-  lognormal delays, in R and Stan, following the transform-based
+  with exponential, gamma, normal, Weibull, generalised gamma, lognormal
+  and log-logistic delays, in R and Stan, following the transform-based
   approach of Jamieson et al. (in press), see
   [`?pcens_cdf_exptilt`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf_exptilt.md).
   In Stan they use C++ versions with closed-form gradients, except for
@@ -132,6 +132,15 @@
 
 ### Bug fixes
 
+- [`pcens_cdf()`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.md)
+  now errors for a Gamma delay given both `rate` and `scale` on the
+  analytical paths, as
+  [`pgamma()`](https://rdrr.io/r/stats/GammaDist.html) and the numerical
+  path do, and warns where the two agree. Before, an object built with
+  both, or updated with
+  [`update()`](https://rdrr.io/r/stats/update.html) to have both, gave a
+  value from the analytical path and an error from the numerical one.
+  See [\#382](https://github.com/epinowcast/primarycensored/issues/382).
 - [`pcd_as_stan_data()`](https://primarycensored.epinowcast.org/dev/reference/pcd_as_stan_data.md)
   now gives the discrete hazard models the same default prior on
   `log_sigma` as
