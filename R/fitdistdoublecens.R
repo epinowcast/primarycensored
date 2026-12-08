@@ -23,6 +23,16 @@
 #' [fitdistrplus::fitdist()] through `...`, either as a named list or as a
 #' function of the delays returning one.
 #'
+#' ## Starting values
+#'
+#' Without `start`, starting values come from naive delays, the interval
+#' midpoints less half the primary window. Gamma, lognormal, exponential,
+#' normal and logistic delays use moment matching, and Weibull delays take
+#' the shape from the coefficient of variation. Other distributions use the
+#' estimates of [fitdistrplus::mledist()] on the naive delays, which fails
+#' for distributions fitdistrplus has no default starting values for. Give
+#' `start` for those, such as distributions you define yourself.
+#'
 #' ## Non-parametric distributions
 #'
 #' Two non-parametric distributions are supported. They share a common
@@ -119,14 +129,15 @@
 #'   `logit(h_i) = alpha + sigma * eps_i`. See Details.
 #'
 #' @param ... Additional arguments to be passed to [fitdistrplus::fitdist()].
+#'   `start` is optional for parametric distributions, see Starting values.
+#'   For non-parametric distributions, `start` is required and determines
+#'   the number of bins; pass `boundaries` here to override the default
+#'   `0:K` unit-width bins.
 #'
 #' @param check Logical; if `TRUE` (the default) `pdist` is validated with
 #'   [check_pdist()] and `dprimary` with [check_dprimary()]. Neither changes
 #'   across a fit, so validation runs on the first likelihood evaluation
 #'   only rather than on every one. Set to `FALSE` to skip it entirely.
-#'   For non-parametric distributions, `start` is required and determines
-#'   the number of bins; pass `boundaries` here to override the
-#'   default `0:K` unit-width bins.
 #'
 #' @param truncation_check_multiplier Numeric multiplier to use for checking
 #'   if the truncation time D is appropriate relative to the maximum delay.
@@ -235,61 +246,9 @@ fitdistdoublecens <- function(
     primary_args, dprimary_args, "fitdistdoublecens"
   )
 
-  # Handle L column: if not present, default to -Inf (no left truncation).
-  if (!L %in% names(censdata)) {
-    censdata[[L]] <- -Inf
-  }
-
-  .check_truncation_bounds_df(censdata, L, D)
-  invalid_obs <- which(censdata[[left]] < censdata[[L]])
-  if (length(invalid_obs) > 0) {
-    stop(
-      "Observations must be >= L. Found ", length(invalid_obs),
-      " observation(s) where ", left, " < L. First invalid row: ",
-      invalid_obs[1], " (", left, " = ", censdata[[left]][invalid_obs[1]],
-      ", L = ", censdata[[L]][invalid_obs[1]], ")",
-      call. = FALSE
-    )
-  }
-  invalid_upper <- which(
-    is.finite(censdata[[D]]) & censdata[[left]] >= censdata[[D]]
+  censdata <- .check_fit_data(
+    censdata, left, right, pwindow, L, D, truncation_check_multiplier
   )
-  if (length(invalid_upper) > 0) {
-    bad_left <- censdata[[left]][invalid_upper[1]]
-    bad_D <- censdata[[D]][invalid_upper[1]]
-    stop(
-      "Upper truncation point is greater than D. Maximum ", left, " is ",
-      max(censdata[[left]][invalid_upper]),
-      " and D is ", bad_D,
-      ". Under truncation at D no event with latent value >= D is ",
-      "observable; resolve this by filtering ", left,
-      " to values strictly less than D. Found ", length(invalid_upper),
-      " observation(s) where ", left, " >= D; first invalid row: ",
-      invalid_upper[1], " (", left, " = ", bad_left,
-      ", D = ", bad_D, ").",
-      call. = FALSE
-    )
-  }
-  required_cols <- c(left, right, pwindow, D)
-  missing_cols <- setdiff(required_cols, names(censdata))
-  if (length(missing_cols) > 0) {
-    stop(
-      "Missing required columns: ",
-      toString(missing_cols),
-      call. = FALSE
-    )
-  }
-  if (!is.null(truncation_check_multiplier)) {
-    unique_D <- unique(censdata[[D]])
-    for (d in unique_D) {
-      delays_subset <- censdata[[left]][censdata[[D]] == d]
-      check_truncation(
-        delays = delays_subset,
-        D = d,
-        multiplier = truncation_check_multiplier
-      )
-    }
-  }
 
   pdist_name <- paste0("p", distr)
   ddist_name <- paste0("d", distr)
@@ -338,6 +297,13 @@ fitdistdoublecens <- function(
     fix_arg <- fix_arg(delays)
   }
   fix_names <- names(fix_arg)
+
+  if (is.null(dots$start) && is.null(vector_param)) {
+    # Interval midpoints less the mean primary event time
+    naive <- (censdata[[left]] + censdata[[right]]) / 2 -
+      censdata[[pwindow]] / 2
+    dots$start <- .default_start(naive, distr, fix_names)
+  }
 
   # `pdist` and `dprimary` are fixed across the fit, so validate on the first
   # likelihood evaluation and skip it thereafter. Revalidating on every
@@ -395,6 +361,150 @@ fitdistdoublecens <- function(
   )
 }
 
+#' Check the data for fitdistdoublecens() and add a missing `L` column
+#'
+#' @inheritParams fitdistdoublecens
+#'
+#' @return `censdata`, with an `L` column.
+#'
+#' @keywords internal
+.check_fit_data <- function(censdata, left, right, pwindow, L, D,
+                            truncation_check_multiplier) {
+  required_cols <- c(left, right, pwindow, D)
+  missing_cols <- setdiff(required_cols, names(censdata))
+  if (length(missing_cols) > 0) {
+    stop(
+      "Missing required columns: ",
+      toString(missing_cols),
+      call. = FALSE
+    )
+  }
+  # Handle L column: if not present, default to -Inf (no left truncation).
+  if (!L %in% names(censdata)) {
+    censdata[[L]] <- -Inf
+  }
+
+  .check_truncation_bounds_df(censdata, L, D)
+  invalid_obs <- which(censdata[[left]] < censdata[[L]])
+  if (length(invalid_obs) > 0) {
+    stop(
+      "Observations must be >= L. Found ", length(invalid_obs),
+      " observation(s) where ", left, " < L. First invalid row: ",
+      invalid_obs[1], " (", left, " = ", censdata[[left]][invalid_obs[1]],
+      ", L = ", censdata[[L]][invalid_obs[1]], ")",
+      call. = FALSE
+    )
+  }
+  invalid_upper <- which(
+    is.finite(censdata[[D]]) & censdata[[left]] >= censdata[[D]]
+  )
+  if (length(invalid_upper) > 0) {
+    bad_left <- censdata[[left]][invalid_upper[1]]
+    bad_D <- censdata[[D]][invalid_upper[1]]
+    stop(
+      "Upper truncation point is greater than D. Maximum ", left, " is ",
+      max(censdata[[left]][invalid_upper]),
+      " and D is ", bad_D,
+      ". Under truncation at D no event with latent value >= D is ",
+      "observable; resolve this by filtering ", left,
+      " to values strictly less than D. Found ", length(invalid_upper),
+      " observation(s) where ", left, " >= D; first invalid row: ",
+      invalid_upper[1], " (", left, " = ", bad_left,
+      ", D = ", bad_D, ").",
+      call. = FALSE
+    )
+  }
+  if (!is.null(truncation_check_multiplier)) {
+    unique_D <- unique(censdata[[D]])
+    for (d in unique_D) {
+      delays_subset <- censdata[[left]][censdata[[D]] == d]
+      check_truncation(
+        delays = delays_subset,
+        D = d,
+        multiplier = truncation_check_multiplier
+      )
+    }
+  }
+  censdata
+}
+
+#' Default starting values for a parametric fit
+#'
+#' Moment matching on the naive delays where it has a closed form (gamma,
+#' lognormal, exponential, normal and logistic), and the Weibull shape from
+#' the coefficient of variation, `cv^-1.086`. Other distributions use the
+#' estimates of [fitdistrplus::mledist()] on the naive delays, which uses
+#' the default starting values of fitdistrplus.
+#'
+#' @param delays Naive delays, such as interval midpoints less the mean
+#'   primary event time.
+#'
+#' @param distr Name of the distribution, as in [fitdistdoublecens()].
+#'
+#' @param fix_names Names of parameters held fixed, which are left out.
+#'
+#' @return A named list of starting values.
+#'
+#' @keywords internal
+.default_start <- function(delays, distr, fix_names = NULL) {
+  if (distr %in% c("gamma", "lnorm", "weibull", "exp")) {
+    # Positive support: floor delays at or below 0
+    positive <- delays[delays > 0]
+    smallest <- if (length(positive) > 0L) min(positive) / 2 else 0.5
+    delays <- pmax(delays, smallest)
+  }
+  m <- mean(delays)
+  v <- stats::var(delays)
+  if (!is.finite(v) || v <= 0) {
+    v <- max(m^2, 1)
+  }
+  out <- switch(distr,
+    gamma = list(shape = m^2 / v, rate = m / v),
+    lnorm = {
+      sdlog <- sqrt(log1p(v / m^2))
+      list(meanlog = log(m) - sdlog^2 / 2, sdlog = sdlog)
+    },
+    weibull = {
+      shape <- (sqrt(v) / m)^-1.086
+      list(shape = shape, scale = m / gamma(1 + 1 / shape))
+    },
+    exp = list(rate = 1 / m),
+    norm = list(mean = m, sd = sqrt(v)),
+    logis = list(location = m, scale = sqrt(3 * v) / pi),
+    .mledist_start(delays, distr)
+  )
+  out[setdiff(names(out), fix_names)]
+}
+
+#' Starting values from fitdistrplus for other distributions
+#'
+#' @inheritParams .default_start
+#'
+#' @return A named list of starting values, the estimates of
+#'   [fitdistrplus::mledist()] on `delays`.
+#'
+#' @keywords internal
+.mledist_start <- function(delays, distr) {
+  fit_or_null <- function() {
+    tryCatch(
+      suppressWarnings(fitdistrplus::mledist(delays, distr)),
+      error = function(e) NULL
+    )
+  }
+  # fitdistrplus prints "Error in computing default starting values." with
+  # cat() in manageparam() before it stops, so the output is captured
+  fit <- NULL
+  utils::capture.output(assign("fit", fit_or_null()))
+  if (is.null(fit) || !all(is.finite(fit$estimate))) {
+    stop(
+      "No default starting values for distr = '", distr, "'. ",
+      "Supply `start`.",
+      call. = FALSE
+    )
+  }
+  as.list(fit$estimate)
+}
+
 # Closure builder (`.build_pcens_closures`) lives in
 # R/nonparametric_helpers.R alongside the rest of the non-parametric
 # machinery. Default `lower`/`upper` bounds are now declared by the
@@ -409,53 +519,27 @@ fitdistdoublecens <- function(
 #' @param params A data frame with columns 'swindow', 'pwindow', 'L', and 'D'
 #' corresponding to the secondary window sizes, primary window sizes, upper
 #' truncation times, and lower truncation times for each element in x.
-#'
-#' @param pcens_cache Optional environment shared across calls with the same
-#'   `params`, `pdist` and `dprimary`, as made by [.build_pcens_closures()].
-#'   The `pcens` object is built on the first call and kept in it, and later
-#'   calls only [update()][update.pcens()] the parameters. `NULL` (the
-#'   default) builds it on every call.
 #' @keywords internal
 .dpcens <- function(
     x,
     params,
     pdist,
     dprimary,
-    primary_args,
+    primary_args = NULL,
     pprimary = NULL,
     check = TRUE,
-    pcens_cache = NULL,
     ...) {
+  params <- .recycle_params(params, length(x))
   # Wrap in `suppressMessages` so the per-call upper-clip notice from
   # pcens_pmf() is not emitted on every fitdistrplus iteration.
   suppressMessages(tryCatch(
-    {
-      # Validate once for the whole vector. `pdist` and `dprimary` are the
-      # same for every observation.
-      if (isTRUE(check)) {
-        check_pdist(pdist, D = max(params$D), ...)
-        for (pw in unique(params$pwindow)) {
-          check_dprimary(dprimary, pw, primary_args)
-        }
-      }
-
-      state <- .fit_pcens_state(
-        pcens_cache, pdist, dprimary, primary_args, pprimary, list(...)
-      )
-      if (length(x) != nrow(params)) {
-        # fitdistrplus checks the density on short test vectors
-        params <- .recycle_params(params, length(x))
-      }
-      # Constant columns take the faster path for a single value
-      params <- lapply(params, .shared_value)
-      pcens_pmf(
-        state$obj, x, params$pwindow,
-        swindow = params$swindow, L = params$L, D = params$D
-      )
-    },
-    error = function(e) {
-      rep(NaN, length(x))
-    }
+    dprimarycensored(
+      x, pdist,
+      pwindow = params$pwindow, swindow = params$swindow,
+      L = params$L, D = params$D, dprimary = dprimary,
+      primary_args = primary_args, pprimary = pprimary, ..., check = check
+    ),
+    error = function(e) rep(NaN, length(x))
   ))
 }
 
@@ -463,100 +547,39 @@ fitdistdoublecens <- function(
 #' @inheritParams pprimarycensored
 #' @inheritParams .dpcens
 #' @keywords internal
-.ppcens <- function(q, params, pdist, dprimary, primary_args, pprimary = NULL,
-                    check = TRUE, pcens_cache = NULL, ...) {
+.ppcens <- function(q, params, pdist, dprimary, primary_args = NULL,
+                    pprimary = NULL, check = TRUE, ...) {
+  params <- .recycle_params(params, length(q))
   tryCatch(
-    {
-      # Validate once for the whole vector. `pdist` and `dprimary` are the
-      # same for every observation.
-      if (isTRUE(check)) {
-        check_pdist(pdist, D = max(params$D), ...)
-        for (pw in unique(params$pwindow)) {
-          check_dprimary(dprimary, pw, primary_args)
-        }
-      }
-
-      state <- .fit_pcens_state(
-        pcens_cache, pdist, dprimary, primary_args, pprimary, list(...)
-      )
-      if (length(q) != nrow(params)) {
-        # fitdistrplus checks the CDF on short test vectors
-        params <- .recycle_params(params, length(q))
-      }
-      params <- lapply(params, .shared_value)
-      .normalise_cdf(state$obj, q, params$pwindow, params$L, params$D)
-    },
-    error = function(e) {
-      rep(NaN, length(q))
-    }
+    pprimarycensored(
+      q, pdist,
+      pwindow = params$pwindow, L = params$L, D = params$D,
+      dprimary = dprimary, primary_args = primary_args, pprimary = pprimary,
+      ..., check = check
+    ),
+    error = function(e) rep(NaN, length(q))
   )
 }
 
-#' Get the pcens object for a likelihood evaluation
+#' Match observation settings to the evaluation points
 #'
-#' Builds a `pcens` object with [.build_pcens()], or, when `cache` already
-#' holds one, updates its delay parameters with [update()][update.pcens()]
-#' and `check = FALSE`.
-#'
-#' @inheritParams .dpcens
-#'
-#' @param cache Environment to keep the object in, or `NULL`.
-#'
-#' @param args Named list of delay distribution parameters.
-#'
-#' @return An environment with the `pcens` object in `obj`. This is `cache`
-#'   when it is not `NULL`.
-#'
-#' @keywords internal
-.fit_pcens_state <- function(cache, pdist, dprimary, primary_args, pprimary,
-                             args) {
-  if (!is.null(cache) && !is.null(cache$obj)) {
-    # Parameter names are fixed across a fit.
-    cache$obj <- do.call(
-      update, c(list(cache$obj), args, list(check = FALSE))
-    )
-    return(cache)
-  }
-  state <- cache
-  if (is.null(state)) {
-    state <- new.env(parent = emptyenv())
-  }
-  if (is.null(primary_args)) {
-    primary_args <- list()
-  }
-  state$obj <- .build_pcens(
-    pdist, dprimary, primary_args, pprimary, args,
-    pwindow = NULL, D = NULL, check = FALSE, n = 1L
-  )
-  state
-}
-
-#' Recycle observation settings to a given length
+#' fitdistrplus checks the density and CDF on short test vectors, so the
+#' settings are recycled to their length. A setting shared by every row is
+#' reduced to one value, which takes the faster path for a single value in
+#' [pcens_pmf()] and [pprimarycensored()].
 #'
 #' @param params A data frame of per-observation settings.
 #'
-#' @param n Number of rows to return.
+#' @param n Number of evaluation points.
 #'
-#' @return `params` with its rows recycled or cut to `n` rows.
+#' @return `params` as a list of settings, each of length 1 or `n`.
 #'
 #' @keywords internal
 .recycle_params <- function(params, n) {
-  params[rep_len(seq_len(nrow(params)), n), , drop = FALSE]
-}
-
-#' Reduce a setting shared by all rows to a single value
-#'
-#' Lets constant columns take the faster path for a single value in
-#' [pcens_pmf()] and [pprimarycensored()].
-#'
-#' @param setting A setting, of length 1 or one per row.
-#'
-#' @return `setting`, or its first value when all values are equal.
-#'
-#' @keywords internal
-.shared_value <- function(setting) {
-  if (length(setting) > 1L && all(setting == setting[[1L]])) {
-    return(setting[[1L]])
-  }
-  setting
+  lapply(params, function(setting) {
+    if (all(setting == setting[[1L]])) {
+      return(setting[[1L]])
+    }
+    rep_len(setting, n)
+  })
 }

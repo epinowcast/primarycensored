@@ -15,6 +15,10 @@
 
 ## New features
 
+- `fitdistdoublecens()` no longer needs `start` for parametric distributions.
+  Without it, gamma, lognormal, exponential, normal and logistic delays start from moment matching on the interval midpoints, Weibull delays from their coefficient of variation, and other distributions from `fitdistrplus::mledist()`.
+  Parameters fixed with `fix.arg` are left out, and the others keep their unconstrained starting values.
+  See #352.
 - `pcd_stan_compile_args()` gives the arguments rstan or cmdstanr need to compile Stan code that uses the C++ functions, for packages that build their own models, for example with brms.
   It works whether the code keeps the Stan bodies of these functions or declares them without a body.
   See #451 and #454.
@@ -74,6 +78,10 @@
 
 ## Performance
 
+- `dprimarycensored()`, `pprimarycensored()` and `qprimarycensored()` reuse the object they built on the previous call when only the delay parameters change, as in a fit.
+  Only the last object is kept, and it is reused only when the distribution functions and `primary_args` are identical, so results never change.
+  `fitdistdoublecens()` now calls `dprimarycensored()` and `pprimarycensored()` directly rather than keeping its own copy, with the same speed.
+  See #428.
 - The uniform primary log CDFs for lognormal, gamma and Weibull delays have C++ versions with closed-form gradients, used by `primarycensored_lpmf()`, `primarycensored_lcdf()` and `primarycensored_sone_pmf_vectorized()`.
   `pcd_cmdstan_model()` uses them by default, and the new `pcd_stan_header()` gives the header to compile other models with.
   See #362.
