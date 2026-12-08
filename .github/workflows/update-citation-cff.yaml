@@ -1,13 +1,12 @@
 # Workflow derived from https://github.com/r-lib/actions/tree/master/examples
 # The action runs when:
-# - A new release is published
-# - The DESCRIPTION or inst/CITATION are modified
+# - The DESCRIPTION or inst/CITATION are modified on main
 # - Can be run manually
 # For customizing the triggers, visit https://docs.github.com/en/actions/learn-github-actions/events-that-trigger-workflows
 on:
   push:
-    tags-ignore:
-      - '*'
+    branches:
+      - main
     paths:
       - DESCRIPTION
       - inst/CITATION
