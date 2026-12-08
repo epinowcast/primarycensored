@@ -558,3 +558,32 @@ test_that("C++ functions reject invalid arguments as Stan does", {
     pair_models(), data, c(800, log(0.5), 0.1), "shape must be positive finite"
   )
 })
+
+test_that("C++ and Stan lognormal tilt series are nan if unsettled", {
+  # With sdlog 1e300 the series terms overflow to nan, so at a positive tilt
+  # the lower transform cannot settle. Both versions give nan rather than
+  # throwing, so the callers use the ODE.
+  models <- compile_cpp_and_stan(
+    paste(
+      "generated quantities {",
+      "  vector[3] out = primarycensored_tilt_pair(2, 1, 0.5, {0, 1e300});",
+      "}",
+      sep = "\n"
+    ),
+    "pcdcpptiltnan"
+  )
+  outs <- lapply(models, function(model) {
+    fit <- model$sample(
+      fixed_param = TRUE, chains = 1, iter_sampling = 1, refresh = 0,
+      show_messages = FALSE, show_exceptions = FALSE
+    )
+    as.vector(fit$draws("out", format = "draws_matrix"))
+  })
+  for (out in outs) {
+    expect_true(is.nan(out[1]))
+    # CmdStan writes a draw of nan where generated quantities throw, so the
+    # upper transform and the loss show that the function returned
+    expect_identical(out[2:3], c(Inf, 0))
+  }
+  expect_identical(outs$cpp, outs$stan)
+})
