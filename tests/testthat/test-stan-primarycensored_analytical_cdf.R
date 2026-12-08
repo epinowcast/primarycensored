@@ -181,8 +181,8 @@ test_that(
 )
 
 test_that(
-  "Stan analytical generalised gamma matches the numeric CDF and the gamma and
-   Weibull analytical solutions",
+  "Stan analytical generalised gamma matches the R numerical CDF and the gamma
+   and Weibull analytical solutions",
   {
     skip_if_not_installed("flexsurv")
     q_values <- seq(0, 20, by = 1)
@@ -194,11 +194,13 @@ test_that(
         q, 5, c(1.5, 2, 0.8), pwindow, 0, Inf, 1, numeric(0)
       )
     }, numeric(1))
-    numeric <- vapply(q_values, function(q) {
-      primarycensored_cdf(
-        q, 5, c(1.5, 2, 0.8), pwindow, 0, Inf, 1, numeric(0)
-      )
-    }, numeric(1))
+    # Force the R numerical integral, which shares no code with the Stan
+    # solution. Stan's parameters are (shape, scale, k).
+    obj <- new_pcens(
+      flexsurv::pgengamma.orig, dunif, list(),
+      shape = 1.5, scale = 2, k = 0.8
+    )
+    numeric <- pcens_cdf(obj, q_values, pwindow, use_numeric = TRUE)
     expect_equal(analytical, numeric, tolerance = 1e-6)
 
     # shape = 1 is the gamma distribution with shape k and rate 1 / scale
