@@ -916,3 +916,32 @@ test_that("the numerical CDF is accurate for delays small against the window", {
     tolerance = 1e-6
   )
 })
+
+test_that("Gamma rate and scale together error on every path", {
+  # As pgamma(), which the numerical path calls
+  msg <- "specify 'rate' or 'scale' but not both"
+  both <- new_pcens(pgamma, dunif, list(), shape = 2, rate = 1, scale = 2)
+  expect_error(pcens_cdf(both, 5, 1), msg)
+  expect_error(pcens_cdf(both, 5, 1, use_numeric = TRUE), msg)
+  tilted <- new_pcens(
+    pgamma, dexpgrowth, list(r = 0.2),
+    shape = 2, rate = 1, scale = 2
+  )
+  expect_error(pcens_cdf(tilted, 5, 1), msg)
+})
+
+test_that("a consistent Gamma rate and scale warn once", {
+  q <- c(1, 5)
+  uniform <- new_pcens(pgamma, dunif, list(), shape = 2, rate = 2, scale = 0.5)
+  tilted <- new_pcens(
+    pgamma, dexpgrowth, list(r = 0.2),
+    shape = 2, rate = 2, scale = 0.5
+  )
+  for (obj in list(uniform, tilted)) {
+    expect_length(capture_warnings(pcens_cdf(obj, q, 1)), 1L)
+  }
+  rate_only <- new_pcens(pgamma, dunif, list(), shape = 2, rate = 2)
+  expect_identical(
+    suppressWarnings(pcens_cdf(uniform, q, 1)), pcens_cdf(rate_only, q, 1)
+  )
+})

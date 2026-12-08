@@ -140,6 +140,27 @@ NULL
   list(shape = shape, rate = rate)
 }
 
+#' Check that a Gamma delay is not given both a rate and a scale
+#'
+#' Errors as [stats::pgamma()] does, so the analytical and numerical paths
+#' agree, and warns where the two are consistent.
+#'
+#' @param rate,scale The rate and scale, `NULL` if not given.
+#'
+#' @return `NULL` invisibly. Called for its error or warning.
+#'
+#' @noRd
+.check_gamma_rate_scale <- function(rate, scale) {
+  if (is.null(rate) || is.null(scale)) {
+    return(invisible(NULL))
+  }
+  if (any(abs(rate * scale - 1) >= 1e-15)) {
+    stop("specify 'rate' or 'scale' but not both", call. = FALSE)
+  }
+  warning("specify 'rate' or 'scale' but not both", call. = FALSE)
+  invisible(NULL)
+}
+
 #' @exportS3Method
 .pcens_tilt_lower.pcens_pgamma <- function(object) {
   0

@@ -212,3 +212,9 @@ test_that(".fit_pcens_state updates the cached object without checks", {
   )
   expect_true("shap" %in% names(state$obj$args))
 })
+
+test_that("update() adding a Gamma scale to a rate errors in pcens_cdf()", {
+  o <- new_pcens(pgamma, dunif, primary_args = list(), shape = 2, rate = 1)
+  u <- update(o, scale = 2)
+  expect_error(pcens_cdf(u, 5, 1), "specify 'rate' or 'scale' but not both")
+})
