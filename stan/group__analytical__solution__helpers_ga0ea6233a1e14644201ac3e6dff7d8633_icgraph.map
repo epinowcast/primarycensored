@@ -1,10 +1,12 @@
 <map id="loglogistic_tau_integral" name="loglogistic_tau_integral">
-<area shape="rect" id="Node000001" title=" " alt="" coords="610,13,764,38"/>
-<area shape="rect" id="Node000002" href="$group__analytical__solution__helpers.html#ga31e1622bf00d7b8f3acc1a388e46009d" title=" " alt="" coords="235,5,368,46"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="595,28,369,28,369,23,595,23"/>
-<area shape="rect" id="Node000004" href="$group__analytical__solution__helpers.html#ga22668f50a4e725fa7d51ac7006ebe764" title=" " alt="" coords="416,38,562,64"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="596,40,563,44,562,39,595,35"/>
-<area shape="rect" id="Node000003" href="$group__analytical__solution__helpers.html#ga40b4067950c156932cf0fe154248a17f" title=" " alt="" coords="5,5,187,46"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="219,28,187,28,187,23,219,23"/>
-<area shape="poly" id="edge4_Node000004_Node000002" title=" " alt="" coords="401,42,368,37,369,32,401,36"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="610,46,764,72"/>
+<area shape="rect" id="Node000002" href="$group__analytical__solution__helpers.html#ga31e1622bf00d7b8f3acc1a388e46009d" title=" " alt="" coords="235,39,368,79"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="595,62,369,62,369,56,595,56"/>
+<area shape="rect" id="Node000005" href="$group__analytical__solution__helpers.html#ga22668f50a4e725fa7d51ac7006ebe764" title=" " alt="" coords="416,72,562,97"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="596,73,563,78,562,72,595,68"/>
+<area shape="rect" id="Node000003" href="$group__tilt__transforms.html#ga7af752de0e66c72467202adf9690e028" title=" " alt="" coords="5,5,187,46"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="219,48,187,43,188,38,220,43"/>
+<area shape="rect" id="Node000004" href="$group__analytical__solution__helpers.html#ga40b4067950c156932cf0fe154248a17f" title=" " alt="" coords="5,71,187,111"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="219,74,188,79,187,74,219,69"/>
+<area shape="poly" id="edge5_Node000005_Node000002" title=" " alt="" coords="401,75,368,71,369,65,401,70"/>
 </map>

@@ -1,5 +1,7 @@
 <map id="loglogistic_moment_ratio" name="loglogistic_moment_ratio">
-<area shape="rect" id="Node000001" title=" " alt="" coords="235,5,368,46"/>
-<area shape="rect" id="Node000002" href="$group__analytical__solution__helpers.html#ga40b4067950c156932cf0fe154248a17f" title=" " alt="" coords="5,5,187,46"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="219,28,187,28,187,23,219,23"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="235,39,368,79"/>
+<area shape="rect" id="Node000002" href="$group__tilt__transforms.html#ga7af752de0e66c72467202adf9690e028" title=" " alt="" coords="5,5,187,46"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="219,48,187,43,188,38,220,43"/>
+<area shape="rect" id="Node000003" href="$group__analytical__solution__helpers.html#ga40b4067950c156932cf0fe154248a17f" title=" " alt="" coords="5,71,187,111"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="219,74,188,79,187,74,219,69"/>
 </map>

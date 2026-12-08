@@ -1,9 +1,0 @@
-<map id="primarycensored_lognormal_tilt_panel" name="primarycensored_lognormal_tilt_panel">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,39,185,79"/>
-<area shape="rect" id="Node000002" href="$group__tilt__transforms.html#ga065e67901f7de4c574df7aaf8f6acc1a" title=" " alt="" coords="233,39,412,79"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="185,56,217,56,217,62,185,62"/>
-<area shape="rect" id="Node000003" href="$group__tilt__transforms.html#ga4ebe1a9b5c48c2d9363f23142e69eb9a" title=" " alt="" coords="460,5,618,46"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="412,43,444,38,445,43,413,48"/>
-<area shape="rect" id="Node000004" href="$group__tilt__transforms.html#ga811dec50f083887bd4a2c4ad66801aaa" title=" " alt="" coords="460,71,618,111"/>
-<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="413,70,445,74,444,80,412,75"/>
-</map>

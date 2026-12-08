@@ -1,7 +1,9 @@
 <map id="loglogistic_ratio_large" name="loglogistic_ratio_large">
-<area shape="rect" id="Node000001" title=" " alt="" coords="416,13,562,38"/>
-<area shape="rect" id="Node000002" href="$group__analytical__solution__helpers.html#ga31e1622bf00d7b8f3acc1a388e46009d" title=" " alt="" coords="235,5,368,46"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="400,28,368,28,368,23,400,23"/>
-<area shape="rect" id="Node000003" href="$group__analytical__solution__helpers.html#ga40b4067950c156932cf0fe154248a17f" title=" " alt="" coords="5,5,187,46"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="219,28,187,28,187,23,219,23"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="416,46,562,72"/>
+<area shape="rect" id="Node000002" href="$group__analytical__solution__helpers.html#ga31e1622bf00d7b8f3acc1a388e46009d" title=" " alt="" coords="235,39,368,79"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="400,62,368,62,368,56,400,56"/>
+<area shape="rect" id="Node000003" href="$group__tilt__transforms.html#ga7af752de0e66c72467202adf9690e028" title=" " alt="" coords="5,5,187,46"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="219,48,187,43,188,38,220,43"/>
+<area shape="rect" id="Node000004" href="$group__analytical__solution__helpers.html#ga40b4067950c156932cf0fe154248a17f" title=" " alt="" coords="5,71,187,111"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="219,74,188,79,187,74,219,69"/>
 </map>
