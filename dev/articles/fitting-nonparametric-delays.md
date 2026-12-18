@@ -486,6 +486,8 @@ delay_counts <- delay_data |>
 np_model <- pcd_cmdstan_model()
 ```
 
+    ## Note: this model has dependencies CmdStanR does not track: the user header includes other headers. If those files change, rebuild with force_recompile = TRUE.
+
 Priors flow through the regular `priors` argument, with semantics that
 depend on `dist_id`: for `dist_id = 26` the length-`K` `priors$scale` is
 the Dirichlet concentration; for `dist_id = 27` and `28` the length-`2`
