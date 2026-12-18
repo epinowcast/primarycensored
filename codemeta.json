@@ -8,13 +8,13 @@
   "codeRepository": "https://github.com/epinowcast/primarycensored",
   "issueTracker": "https://github.com/epinowcast/primarycensored/issues",
   "license": "https://spdx.org/licenses/MIT",
-  "version": "1.6.0",
+  "version": "1.6.0.1000",
   "programmingLanguage": {
     "@type": "ComputerLanguage",
     "name": "R",
     "url": "https://r-project.org"
   },
-  "runtimePlatform": "R version 4.6.1 (2026-06-24)",
+  "runtimePlatform": "R version 4.6.2 (2026-10-29)",
   "provider": {
     "@id": "https://cran.r-project.org",
     "@type": "Organization",
@@ -95,6 +95,18 @@
   "softwareSuggestions": [
     {
       "@type": "SoftwareApplication",
+      "identifier": "actuar",
+      "name": "actuar",
+      "provider": {
+        "@id": "https://cran.r-project.org",
+        "@type": "Organization",
+        "name": "Comprehensive R Archive Network (CRAN)",
+        "url": "https://cran.r-project.org"
+      },
+      "sameAs": "https://CRAN.R-project.org/package=actuar"
+    },
+    {
+      "@type": "SoftwareApplication",
       "identifier": "bookdown",
       "name": "bookdown",
       "provider": {
@@ -121,6 +133,18 @@
         "url": "https://cran.r-project.org"
       },
       "sameAs": "https://CRAN.R-project.org/package=dplyr"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "identifier": "extraDistr",
+      "name": "extraDistr",
+      "provider": {
+        "@id": "https://cran.r-project.org",
+        "@type": "Organization",
+        "name": "Comprehensive R Archive Network (CRAN)",
+        "url": "https://cran.r-project.org"
+      },
+      "sameAs": "https://CRAN.R-project.org/package=extraDistr"
     },
     {
       "@type": "SoftwareApplication",
@@ -253,7 +277,7 @@
     },
     "SystemRequirements": null
   },
-  "fileSize": "921.357KB",
+  "fileSize": "1703.73KB",
   "citation": [
     {
       "@type": "SoftwareSourceCode",
