@@ -1,43 +1,97 @@
-# --------------------------------------------
-# CITATION file created with {cffr} R package
+# ------------------------------------------------
+# CITATION.cff file created with {cffr} R package
 # See also: https://docs.ropensci.org/cffr/
-# --------------------------------------------
-
+# ------------------------------------------------
+ 
 cff-version: 1.2.0
 message: 'To cite package "primarycensored" in publications use:'
 type: software
 license: MIT
-title: 'primarycensored: Primary Event Censored Distributions in R and Stan'
-version: 1.6.0
+title: 'primarycensored: Primary Event Censored Distributions'
+version: 1.6.0.1000
 doi: 10.5281/zenodo.13632839
 identifiers:
-- type: url
-  value: https://github.com/epinowcast/primarycensored/
-abstract: This package provides both R functions for working with primary event censored
-  distributions and Stan implementations for use in Bayesian modeling. Primary event
-  censored distributions are useful for modeling delayed reporting scenarios in epidemiology
-  and other fields. It provides support for arbitrary delay distributions, a range
-  of common primary distributions, and allows for truncation and secondary event censoring
-  to be accounted for.
+- type: doi
+  value: 10.32614/CRAN.package.primarycensored
+abstract: Provides functions for working with primary event censored distributions
+  and 'Stan' implementations for use in Bayesian modeling. Primary event censored
+  distributions are useful for modeling delayed reporting scenarios in epidemiology
+  and other fields (Charniga et al. (2024) <https://doi.org/10.48550/arXiv.2405.08841>).
+  It also provides support for arbitrary delay distributions, a range of common primary
+  distributions, and allows for truncation and secondary event censoring to be accounted
+  for (Park et al. (2024) <https://doi.org/10.1101/2024.01.12.24301247>). A subset
+  of common distributions also have analytical solutions implemented, allowing for
+  faster computation. In addition, it provides multiple methods for fitting primary
+  event censored distributions to data via optional dependencies.
 authors:
-- name: Sam Abbott
+- family-names: Abbott
+  given-names: Sam
   email: contact@samabbott.co.uk
   orcid: https://orcid.org/0000-0001-8057-8037
+- family-names: Brand
+  given-names: Sam
+  email: usi1@cdc.gov
+  orcid: https://orcid.org/0000-0003-0645-5367
+- family-names: Azam
+  given-names: James Mba
+  email: james.azam@lshtm.ac.uk
+  orcid: https://orcid.org/0000-0001-5782-7330
+- family-names: Pearson
+  given-names: Carl
+  email: carl.ab.pearson@gmail.com
+  orcid: https://orcid.org/0000-0003-0701-7860
+- family-names: Funk
+  given-names: Sebastian
+  email: sebastian.funk@lshtm.ac.uk
+  orcid: https://orcid.org/0000-0002-2842-3406
+- family-names: Charniga
+  given-names: Kelly
+  email: kelly.charniga@gmail.com
+  orcid: https://orcid.org/0000-0002-7648-7041
 preferred-citation:
   type: manual
-  title: 'primarycensored: Primary Event Censored Distributions in R and Stan'
+  title: 'primarycensored: Primary Event Censored Distributions'
   authors:
-  - name: Sam Abbott
+  - family-names: Abbott
+    given-names: Sam
     email: contact@samabbott.co.uk
     orcid: https://orcid.org/0000-0001-8057-8037
-  year: '2024'
+  - family-names: Brand
+    given-names: Sam
+    email: usi1@cdc.gov
+    orcid: https://orcid.org/0000-0003-0645-5367
+  - family-names: Azam
+    given-names: James Mba
+    email: james.azam@lshtm.ac.uk
+    orcid: https://orcid.org/0000-0001-5782-7330
+  - family-names: Pearson
+    given-names: Carl
+    email: carl.ab.pearson@gmail.com
+    orcid: https://orcid.org/0000-0003-0701-7860
+  - family-names: Funk
+    given-names: Sebastian
+    email: sebastian.funk@lshtm.ac.uk
+    orcid: https://orcid.org/0000-0002-2842-3406
+  - family-names: Charniga
+    given-names: Kelly
+    email: kelly.charniga@gmail.com
+    orcid: https://orcid.org/0000-0002-7648-7041
+  year: '2026'
   doi: 10.5281/zenodo.13632839
-repository-code: https://github.com/epinowcast/primarycensored/issues/
+repository: https://CRAN.R-project.org/package=primarycensored
+repository-code: https://github.com/epinowcast/primarycensored
 url: https://primarycensored.epinowcast.org
 contact:
-- name: Sam Abbott
+- family-names: Abbott
+  given-names: Sam
   email: contact@samabbott.co.uk
   orcid: https://orcid.org/0000-0001-8057-8037
+keywords:
+- censoring
+- distributions
+- mc-stan
+- r-package
+- truncation
 references:
 - type: software
   title: 'R: A Language and Environment for Statistical Computing'
@@ -45,14 +99,59 @@ references:
   url: https://www.R-project.org/
   authors:
   - name: R Core Team
+    website: https://ror.org/02zz1nj61
   institution:
     name: R Foundation for Statistical Computing
+    website: https://ror.org/05qewa988
     address: Vienna, Austria
-  year: '2024'
+  year: '2026'
+  doi: 10.32614/R.manuals
   version: '>= 4.0.0'
 - type: software
-  title: bookdown
-  abstract: 'bookdown: Authoring Books and Technical Documents with R Markdown'
+  title: 'lifecycle: Manage the Life Cycle of your Package Functions'
+  notes: Imports
+  url: https://lifecycle.r-lib.org/
+  repository: https://CRAN.R-project.org/package=lifecycle
+  authors:
+  - family-names: Henry
+    given-names: Lionel
+    email: lionel@posit.co
+  - family-names: Wickham
+    given-names: Hadley
+    email: hadley@posit.co
+    orcid: https://orcid.org/0000-0003-4757-117X
+  year: '2026'
+  doi: 10.32614/CRAN.package.lifecycle
+- type: software
+  title: 'actuar: Actuarial Functions and Heavy Tailed Distributions'
+  notes: Suggests
+  url: https://gitlab.com/vigou3/actuar
+  repository: https://CRAN.R-project.org/package=actuar
+  authors:
+  - family-names: Goulet
+    given-names: Vincent
+    email: vincent.goulet@act.ulaval.ca
+    orcid: https://orcid.org/0000-0002-9315-5719
+  - family-names: Dutang
+    given-names: Christophe
+    email: dutang@ceremade.dauphine.fr
+    orcid: https://orcid.org/0000-0001-6732-1501
+  - family-names: Pigeon
+    given-names: Mathieu
+    email: pigeon.mathieu.2@uqam.ca
+  - family-names: Ryan
+    given-names: Jeffrey A.
+    email: jeff.a.ryan@gmail.com
+  - family-names: Gentleman
+    given-names: Robert
+  - family-names: Ihaka
+    given-names: Ross
+  - name: R Core Team
+  - name: R Foundation
+  year: '2026'
+  doi: 10.32614/CRAN.package.actuar
+- type: software
+  title: 'bookdown: Authoring Books and Technical Documents with R Markdown'
   notes: Suggests
   url: https://pkgs.rstudio.com/bookdown/
   repository: https://CRAN.R-project.org/package=bookdown
@@ -61,11 +160,10 @@ references:
     given-names: Yihui
     email: xie@yihui.name
     orcid: https://orcid.org/0000-0003-0645-5666
-  year: '2024'
+  year: '2026'
   doi: 10.32614/CRAN.package.bookdown
 - type: software
-  title: cmdstanr
-  abstract: 'cmdstanr: R Interface to ''CmdStan'''
+  title: 'cmdstanr: R Interface to ''CmdStan'''
   notes: Suggests
   url: https://mc-stan.org/cmdstanr/
   repository: https://stan-dev.r-universe.dev
@@ -82,11 +180,76 @@ references:
     orcid: https://orcid.org/0000-0001-7000-8065
   - family-names: Bronder
     given-names: Steve
-  year: '2024'
-  doi: 10.32614/CRAN.package.cmdstanr
+  year: '2025'
 - type: software
-  title: knitr
-  abstract: 'knitr: A General-Purpose Package for Dynamic Report Generation in R'
+  title: 'dplyr: A Grammar of Data Manipulation'
+  notes: Suggests
+  url: https://dplyr.tidyverse.org
+  repository: https://CRAN.R-project.org/package=dplyr
+  authors:
+  - family-names: Wickham
+    given-names: Hadley
+    email: hadley@posit.co
+    orcid: https://orcid.org/0000-0003-4757-117X
+  - family-names: François
+    given-names: Romain
+    orcid: https://orcid.org/0000-0002-2444-4226
+  - family-names: Henry
+    given-names: Lionel
+  - family-names: Müller
+    given-names: Kirill
+    orcid: https://orcid.org/0000-0002-1416-3412
+  - family-names: Vaughan
+    given-names: Davis
+    email: davis@posit.co
+    orcid: https://orcid.org/0000-0003-4777-038X
+  year: '2026'
+  doi: 10.32614/CRAN.package.dplyr
+- type: software
+  title: 'extraDistr: Additional Univariate and Multivariate Distributions'
+  notes: Suggests
+  url: https://github.com/sigbertklinke/extraDistr
+  repository: https://CRAN.R-project.org/package=extraDistr
+  authors:
+  - family-names: Wolodzko
+    given-names: Tymoteusz
+    email: twolodzko+extradistr@gmail.com
+  year: '2026'
+  doi: 10.32614/CRAN.package.extraDistr
+- type: software
+  title: 'fitdistrplus: Help to Fit of a Parametric Distribution to Non-Censored or
+    Censored Data'
+  notes: Suggests
+  url: https://lbbe-software.github.io/fitdistrplus/
+  repository: https://CRAN.R-project.org/package=fitdistrplus
+  authors:
+  - family-names: Delignette-Muller
+    given-names: Marie-Laure
+    email: marielaure.delignettemuller@vetagro-sup.fr
+    orcid: https://orcid.org/0000-0001-5453-3994
+  - family-names: Dutang
+    given-names: Christophe
+    email: christophe.dutang@ensimag.fr
+    orcid: https://orcid.org/0000-0001-6732-1501
+  - family-names: Siberchicot
+    given-names: Aurélie
+    email: aurelie.siberchicot@univ-lyon1.fr
+    orcid: https://orcid.org/0000-0002-7638-8318
+  year: '2026'
+  doi: 10.32614/CRAN.package.fitdistrplus
+- type: software
+  title: 'flexsurv: Flexible Parametric Survival and Multi-State Models'
+  notes: Suggests
+  url: http://chjackson.github.io/flexsurv/
+  repository: https://CRAN.R-project.org/package=flexsurv
+  authors:
+  - family-names: Jackson
+    given-names: Christopher
+    email: chris.jackson@mrc-bsu.cam.ac.uk
+  year: '2026'
+  doi: 10.32614/CRAN.package.flexsurv
+- type: software
+  title: 'knitr: A General-Purpose Package for Dynamic Report Generation in R'
   notes: Suggests
   url: https://yihui.org/knitr/
   repository: https://CRAN.R-project.org/package=knitr
@@ -95,11 +258,49 @@ references:
     given-names: Yihui
     email: xie@yihui.name
     orcid: https://orcid.org/0000-0003-0645-5666
-  year: '2024'
+  year: '2026'
   doi: 10.32614/CRAN.package.knitr
 - type: software
-  title: rmarkdown
-  abstract: 'rmarkdown: Dynamic Documents for R'
+  title: 'ggplot2: Create Elegant Data Visualisations Using the Grammar of Graphics'
+  notes: Suggests
+  url: https://ggplot2.tidyverse.org
+  repository: https://CRAN.R-project.org/package=ggplot2
+  authors:
+  - family-names: Wickham
+    given-names: Hadley
+    email: hadley@posit.co
+    orcid: https://orcid.org/0000-0003-4757-117X
+  - family-names: Chang
+    given-names: Winston
+    orcid: https://orcid.org/0000-0002-1576-2126
+  - family-names: Henry
+    given-names: Lionel
+  - family-names: Pedersen
+    given-names: Thomas Lin
+    email: thomas.pedersen@posit.co
+    orcid: https://orcid.org/0000-0002-5147-4711
+  - family-names: Takahashi
+    given-names: Kohske
+  - family-names: Wilke
+    given-names: Claus
+    orcid: https://orcid.org/0000-0002-7470-9261
+  - family-names: Woo
+    given-names: Kara
+    orcid: https://orcid.org/0000-0002-5125-4188
+  - family-names: Yutani
+    given-names: Hiroaki
+    orcid: https://orcid.org/0000-0002-3385-7233
+  - family-names: Dunnington
+    given-names: Dewey
+    orcid: https://orcid.org/0000-0002-9415-4582
+  - family-names: Brand
+    given-names: Teun
+    name-particle: van den
+    orcid: https://orcid.org/0000-0002-9335-7468
+  year: '2026'
+  doi: 10.32614/CRAN.package.ggplot2
+- type: software
+  title: 'rmarkdown: Dynamic Documents for R'
   notes: Suggests
   url: https://pkgs.rstudio.com/rmarkdown/
   repository: https://CRAN.R-project.org/package=rmarkdown
@@ -139,27 +340,25 @@ references:
     given-names: Richard
     email: rich@posit.co
     orcid: https://orcid.org/0000-0003-3925-190X
-  year: '2024'
+  year: '2026'
   doi: 10.32614/CRAN.package.rmarkdown
 - type: software
-  title: spelling
-  abstract: 'spelling: Tools for Spell Checking in R'
+  title: 'spelling: Tools for Spell Checking in R'
   notes: Suggests
   url: https://ropensci.r-universe.dev/spelling
   repository: https://CRAN.R-project.org/package=spelling
   authors:
   - family-names: Ooms
     given-names: Jeroen
-    email: jeroen@berkeley.edu
+    email: jeroenooms@gmail.com
     orcid: https://orcid.org/0000-0002-4035-0289
   - family-names: Hester
     given-names: Jim
     email: james.hester@rstudio.com
-  year: '2024'
+  year: '2025'
   doi: 10.32614/CRAN.package.spelling
 - type: software
-  title: testthat
-  abstract: 'testthat: Unit Testing for R'
+  title: 'testthat: Unit Testing for R'
   notes: Suggests
   url: https://testthat.r-lib.org
   repository: https://CRAN.R-project.org/package=testthat
@@ -167,12 +366,11 @@ references:
   - family-names: Wickham
     given-names: Hadley
     email: hadley@posit.co
-  year: '2024'
+  year: '2026'
   doi: 10.32614/CRAN.package.testthat
   version: '>= 3.1.9'
 - type: software
-  title: usethis
-  abstract: 'usethis: Automate Package and Project Setup'
+  title: 'usethis: Automate Package and Project Setup'
   notes: Suggests
   url: https://usethis.r-lib.org
   repository: https://CRAN.R-project.org/package=usethis
@@ -193,5 +391,30 @@ references:
     given-names: Andy
     email: andy.teucher@posit.co
     orcid: https://orcid.org/0000-0002-7840-692X
-  year: '2024'
+  year: '2026'
   doi: 10.32614/CRAN.package.usethis
+- type: software
+  title: 'withr: Run Code ''With'' Temporarily Modified Global State'
+  notes: Suggests
+  url: https://withr.r-lib.org
+  repository: https://CRAN.R-project.org/package=withr
+  authors:
+  - family-names: Hester
+    given-names: Jim
+  - family-names: Henry
+    given-names: Lionel
+    email: lionel@posit.co
+  - family-names: Müller
+    given-names: Kirill
+    email: krlmlr+r@mailbox.org
+  - family-names: Ushey
+    given-names: Kevin
+    email: kevinushey@gmail.com
+  - family-names: Wickham
+    given-names: Hadley
+    email: hadley@posit.co
+  - family-names: Chang
+    given-names: Winston
+  year: '2026'
+  doi: 10.32614/CRAN.package.withr
+
