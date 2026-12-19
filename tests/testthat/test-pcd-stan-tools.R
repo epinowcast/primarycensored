@@ -452,11 +452,7 @@ test_that("functions loaded with their dependencies pass the Stan syntax
     writeLines(
       c(code, "parameters { real x; } model { x ~ std_normal(); }"), path
     )
-    model <- cmdstanr::cmdstan_model(path, compile = FALSE)
-    expect_true(
-      suppressMessages(model$check_syntax(quiet = TRUE)),
-      info = fn
-    )
+    expect_true(suppressMessages(stan_check_syntax(path)), info = fn)
   }
 })
 

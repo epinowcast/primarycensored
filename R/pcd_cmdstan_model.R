@@ -35,9 +35,11 @@
 #' @family modelhelpers
 #'
 #' @examplesIf requireNamespace("cmdstanr", quietly = TRUE)
+#' \donttest{
 #' if (!is.null(cmdstanr::cmdstan_version(error_on_NA = FALSE))) {
-#'   model <- pcd_cmdstan_model(compile = FALSE)
+#'   model <- pcd_cmdstan_model()
 #'   model
+#' }
 #' }
 pcd_cmdstan_model <- function(
     include_paths = primarycensored::pcd_stan_path(),

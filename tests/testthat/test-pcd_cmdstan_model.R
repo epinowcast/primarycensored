@@ -25,7 +25,9 @@ test_that("pcd_cmdstan_model handles custom include paths", {
     include_paths = c(custom_path, pcd_stan_path()),
     force_recompile = TRUE
   )))
-  expect_true(custom_path %in% model$include_paths())
+  expect_true(
+    normalizePath(custom_path) %in% normalizePath(model$include_paths())
+  )
 })
 
 test_that("pcd_cmdstan_model recovers true values for simple lognormal data", {
