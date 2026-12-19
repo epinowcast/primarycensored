@@ -14,3 +14,22 @@ test_that("check_pdist throws error for invalid CDF", {
 test_that("check_pdist handles infinite D correctly", {
   expect_silent(check_pdist(pnorm, D = Inf))
 })
+
+test_that("check_pdist leaves the random number stream unchanged", {
+  set.seed(1)
+  seed <- .Random.seed
+  check_pdist(plnorm, D = 10, meanlog = 0.8, sdlog = 0.5)
+  expect_identical(.Random.seed, seed)
+  dpcens(0:5, plnorm, 1, 1, 0, 6, dunif, meanlog = 0.8, sdlog = 0.5)
+  expect_identical(.Random.seed, seed)
+})
+
+test_that("check_pdist rejects a density for finite and infinite D", {
+  for (D in c(10, Inf)) {
+    expect_error(
+      check_pdist(dlnorm, D = D),
+      "pdist is not a valid cumulative distribution function",
+      info = D
+    )
+  }
+})
