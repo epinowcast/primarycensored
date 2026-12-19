@@ -106,10 +106,12 @@ test_that("the Gumbel series is checked for the delay and parameters", {
   }
   # The lognormal, Weibull and generalised gamma series are slower than the
   # numerical path
-  for (dist_id in c(1L, 3L, 5L, 12L, 26L)) {
+  for (dist_id in c(1L, 3L, 5L, 12L)) {
     expect_identical(check_for_gumbel(dist_id, 4L), 0L)
     expect_identical(check_for_analytical(dist_id, 4L), 0L)
   }
+  # The step delay has its own exact solution for every primary
+  expect_identical(check_for_gumbel(26L, 4L), 0L)
   # As (delay params, mu, beta, expected): exp(mu / beta) above 15, a scale
   # that is not positive and a large rounding estimate from a wide delay
   # with a large mu / beta are not used
