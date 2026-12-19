@@ -274,6 +274,8 @@ test_that("fitdistdoublecens builds the pcens object once per fit", {
   )
   calls <- new.env(parent = emptyenv())
   calls$n <- 0L
+  # Drop the object kept by an earlier call
+  .pcens_last$key <- NULL
   build <- .new_pcens
   testthat::local_mocked_bindings(
     .new_pcens = function(...) {

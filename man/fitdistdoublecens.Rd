@@ -108,12 +108,13 @@ selects the IID logit random-effect transform
 \item{check}{Logical; if \code{TRUE} (the default) \code{pdist} is validated with
 \code{\link[=check_pdist]{check_pdist()}} and \code{dprimary} with \code{\link[=check_dprimary]{check_dprimary()}}. Neither changes
 across a fit, so validation runs on the first likelihood evaluation
-only rather than on every one. Set to \code{FALSE} to skip it entirely.
-For non-parametric distributions, \code{start} is required and determines
-the number of bins; pass \code{boundaries} here to override the
-default \code{0:K} unit-width bins.}
+only rather than on every one. Set to \code{FALSE} to skip it entirely.}
 
-\item{...}{Additional arguments to be passed to \code{\link[fitdistrplus:fitdist]{fitdistrplus::fitdist()}}.}
+\item{...}{Additional arguments to be passed to \code{\link[fitdistrplus:fitdist]{fitdistrplus::fitdist()}}.
+\code{start} is optional for parametric distributions, see Starting values.
+For non-parametric distributions, \code{start} is required and determines
+the number of bins; pass \code{boundaries} here to override the default
+\code{0:K} unit-width bins.}
 }
 \value{
 An object of class "fitdist" as returned by fitdistrplus::fitdist.
@@ -141,6 +142,17 @@ names. For example, gamma can be fitted with either
 Parameters can be held fixed by passing \code{fix.arg} to
 \code{\link[fitdistrplus:fitdist]{fitdistrplus::fitdist()}} through \code{...}, either as a named list or as a
 function of the delays returning one.
+}
+
+\subsection{Starting values}{
+
+Without \code{start}, starting values come from naive delays, the interval
+midpoints less half the primary window. Gamma, lognormal, exponential,
+normal and logistic delays use moment matching, and Weibull delays take
+the shape from the coefficient of variation. Other distributions use the
+estimates of \code{\link[fitdistrplus:mledist]{fitdistrplus::mledist()}} on the naive delays, which fails
+for distributions fitdistrplus has no default starting values for. Give
+\code{start} for those, such as distributions you define yourself.
 }
 
 \subsection{Non-parametric distributions}{
