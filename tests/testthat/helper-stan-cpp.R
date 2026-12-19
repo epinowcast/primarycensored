@@ -28,9 +28,18 @@ compile_cpp_and_stan <- function(model_code, name, fallback = FALSE) {
       model_args$user_header <- pcd_stan_header() # nolint: object_usage_linter.
     }
     if (variant == "fallback") {
-      model_args$cpp_options <- list(
-        "CXXFLAGS += -DPRIMARYCENSORED_STAN_DPDA"
+      # A user header that defines the macro, as cmdstanr >= 1.0.0 does not
+      # take makefile syntax such as `CXXFLAGS +=` in `cpp_options`
+      header <- file.path(model_dir, "fallback.hpp")
+      header_lines <- c(
+        "#define PRIMARYCENSORED_STAN_DPDA",
+        paste0("#include \"", model_args$user_header, "\"")
       )
+      if (!file.exists(header) ||
+            !identical(readLines(header), header_lines)) {
+        writeLines(header_lines, header)
+      }
+      model_args$user_header <- header
     }
     suppressMessages(suppressWarnings(
       do.call(cmdstanr::cmdstan_model, model_args)

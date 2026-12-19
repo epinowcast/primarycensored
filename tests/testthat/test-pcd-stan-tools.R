@@ -452,11 +452,22 @@ test_that("functions loaded with their dependencies pass the Stan syntax
     writeLines(
       c(code, "parameters { real x; } model { x ~ std_normal(); }"), path
     )
-    model <- cmdstanr::cmdstan_model(path, compile = FALSE)
-    expect_true(
-      suppressMessages(model$check_syntax(quiet = TRUE)),
-      info = fn
-    )
+    # cmdstanr >= 1.0.0 dropped `compile = FALSE` for check_syntax_stan_file()
+    if (exists("check_syntax_stan_file", asNamespace("cmdstanr"))) {
+      expect_no_error(
+        suppressMessages(
+          # nolint next: namespace_linter.
+          cmdstanr::check_syntax_stan_file(path, quiet = TRUE)
+        ),
+        message = fn
+      )
+    } else {
+      model <- cmdstanr::cmdstan_model(path, compile = FALSE)
+      expect_true(
+        suppressMessages(model$check_syntax(quiet = TRUE)),
+        info = fn
+      )
+    }
   }
 })
 

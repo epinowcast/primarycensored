@@ -36,7 +36,7 @@
 #'
 #' @examplesIf requireNamespace("cmdstanr", quietly = TRUE)
 #' if (!is.null(cmdstanr::cmdstan_version(error_on_NA = FALSE))) {
-#'   model <- pcd_cmdstan_model(compile = FALSE)
+#'   model <- pcd_cmdstan_model()
 #'   model
 #' }
 pcd_cmdstan_model <- function(

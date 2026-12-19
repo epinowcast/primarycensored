@@ -49,7 +49,7 @@ within chain parallelism).
 \examples{
 \dontshow{if (requireNamespace("cmdstanr", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 if (!is.null(cmdstanr::cmdstan_version(error_on_NA = FALSE))) {
-  model <- pcd_cmdstan_model(compile = FALSE)
+  model <- pcd_cmdstan_model()
   model
 }
 \dontshow{\}) # examplesIf}
