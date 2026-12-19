@@ -328,7 +328,7 @@ The R method for a pair is `pcens_cdf.pcens_p<delay>_d<primary>`, for example `p
 | Log-logistic | semi-analytic | semi-analytic | numerical method | numerical method |
 | Beta, chi-square | analytic | numerical method | numerical method | numerical method |
 | Inverse gamma, inverse chi-square, scaled inverse chi-square, Pareto | analytic, needing extraDistr in R | numerical method | numerical method | numerical method |
-| Step and hazard | exact | exact | exact | exact in R, numerical method in Stan |
+| Step and hazard | exact | exact | exact | exact |
 
 The logistic window needs the tilts $n / s$ and $-n / s$ up to the number of series terms.
 For $m \geq w_P$ it needs no positive tilt.

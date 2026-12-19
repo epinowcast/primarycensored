@@ -124,6 +124,21 @@ test_that("Stan analytic step CDF matches R pprimarycensored", {
   }
 })
 
+test_that("the analytic step CDF with a truncated Gumbel primary matches
+  the ODE path", {
+  d <- c(0.5, 1.5, 2.5, 4, 5.5)
+  analytic <- vapply(
+    d, primarycensored_cdf, numeric(1), 26L, packed_params, 3, 0, Inf, 4L,
+    c(1, 0.5)
+  )
+  ode <- vapply(
+    d, primarycensored_numeric_cdf, numeric(1), 26L, packed_params, 3, 4L,
+    c(1, 0.5)
+  )
+  # The step CDF has kinks, so the ODE path is accurate to about 1e-4
+  expect_lt(max(abs(analytic - ode)), 1e-4)
+})
+
 test_that("step and hazard delays are analytic for every primary", {
   for (dist_id in 26:28) {
     for (primary_id in 1:4) {
