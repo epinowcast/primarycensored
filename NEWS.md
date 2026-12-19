@@ -57,10 +57,6 @@
   They need a finite mean and otherwise use the numerical path.
   See #377.
 
-## Documentation
-
-- A new vignette, `vignette("analytical-gradients")`, explains with schematics how the C++ versions compute the gradients of the analytical solutions, how they are tested, how much faster they are, and how to use them in your own Stan code.
-
 ## Bug fixes
 
 - The Stan functions now use the exact solution for step and discrete hazard delays with a truncated Gumbel primary, as `pcens_cdf()` does, in place of numerical integration.
@@ -118,6 +114,7 @@
 
 ## Documentation
 
+- A new vignette, `vignette("analytical-gradients")`, explains with schematics how the C++ versions compute the gradients of the analytical solutions, how they are tested, how much faster they are, and how to use them in your own Stan code.
 - The "Analytic solutions" vignette now covers every primary event window and delay with an analytic solution, written as sums of transforms of the delay density.
   See #375.
 

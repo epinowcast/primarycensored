@@ -30,6 +30,9 @@ int check_for_uniform_terms(int dist_id, int primary_id) {
   * The log-logistic goes through primarycensored_loglogistic_uniform_lcdf()
   * and primarycensored_loglogistic_uniform_lcdf_vectorized(), which call
   * them and use the numerical CDF where the solution is ill conditioned.
+  * The beta delay stays in Stan: with integer delays and windows its terms
+  * are at 0 or past its support, so there is no special function to speed
+  * up.
   *
   * @param dist_id Distribution identifier for the delay distribution
   *
