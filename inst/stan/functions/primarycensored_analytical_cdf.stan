@@ -30,6 +30,9 @@ int check_for_uniform_terms(int dist_id, int primary_id) {
   * The log-logistic goes through primarycensored_loglogistic_uniform_lcdf()
   * and primarycensored_loglogistic_uniform_lcdf_vectorized(), which call
   * them and use the numerical CDF where the solution is ill conditioned.
+  * The beta delay stays in Stan: with integer delays and windows its terms
+  * are at 0 or past its support, so there is no special function to speed
+  * up.
   *
   * @param dist_id Distribution identifier for the delay distribution
   *
@@ -73,10 +76,11 @@ int check_uniform_terms_params(int dist_id, array[] real params) {
   *
   * The non-parametric step (26) and discrete-hazard (27, 28) delays are
   * analytic for every primary `primary_lcdf` currently supports, the uniform
-  * (1), exponential growth (2) and truncated logistic (3). That list is
-  * repeated by hand below, so adding a primary to `primary_lcdf` does not
-  * extend the analytic path on its own: without a matching update here the
-  * new primary silently falls back to numerical integration.
+  * (1), exponential growth (2), truncated logistic (3) and truncated Gumbel
+  * (4). That list is repeated by hand below, so adding a primary to
+  * `primary_lcdf` does not extend the analytic path on its own: without a
+  * matching update here the new primary silently falls back to numerical
+  * integration.
   *
   * @param dist_id Distribution identifier for the delay distribution
   * @param primary_id Distribution identifier for the primary distribution
@@ -89,7 +93,8 @@ int check_for_analytical(int dist_id, int primary_id) {
   if (check_for_uniform_terms(dist_id, primary_id)) return 1;
   // Keep this primary list in sync with `primary_lcdf`; see the note above.
   if (dist_id == 26 || dist_id == 27 || dist_id == 28) {
-    return primary_id == 1 || primary_id == 2 || primary_id == 3;
+    return primary_id == 1 || primary_id == 2 || primary_id == 3 ||
+      primary_id == 4;
   }
   return 0; // No analytical solution for other combinations
 }
