@@ -1143,8 +1143,7 @@ real primarycensored_analytical_lcdf_raw(data real d, int dist_id,
   // Far past the mean the terms cancel, but the survival function does not
   if (check_for_uniform_survival(dist_id, primary_id)
       && d > 1000 * pwindow
-      && q > exp(primarycensored_uniform_log_survival_integral(
-           0, dist_id, params))) {
+      && check_uniform_survival_delay(d, dist_id, params, pwindow)) {
     return log1m_exp(
       primarycensored_uniform_lccdf(d | dist_id, params, pwindow)
     );
@@ -1565,16 +1564,39 @@ real primarycensored_uniform_log_survival_integral(real t, data int dist_id,
 }
 
 /**
+  * Check if the uniform primary survival form applies at a delay
+  * @ingroup analytical_solution_helpers
+  *
+  * The window must start past the delay mean. Before it the integrated
+  * survival function is close to the mean and its difference cancels.
+  * Only for delays where check_for_uniform_survival() is 1.
+  *
+  * @param d Delay
+  * @param dist_id Distribution identifier
+  * @param params Array of distribution parameters
+  * @param pwindow Primary event window
+  *
+  * @return 1 if pwindow is positive and d - pwindow is above the delay mean,
+  * 0 otherwise
+  */
+int check_uniform_survival_delay(data real d, data int dist_id,
+                                 array[] real params, data real pwindow) {
+  return pwindow > 0 && d - pwindow > exp(
+    primarycensored_uniform_log_survival_integral(0, dist_id, params)
+  );
+}
+
+/**
   * Compute the uniform primary censored log survival function at a delay
   * @ingroup primary_event_analytical_distributions
   *
   * The survival function is (K(d - pwindow) - K(d)) / pwindow, see
   * primarycensored_uniform_log_survival_integral(). Far in the upper tail
   * it keeps its relative precision where one minus the log CDF does not.
-  * Only for delays where check_for_uniform_survival() is 1, and
-  * d >= pwindow.
+  * Only for delays where check_for_uniform_survival() is 1, and where
+  * check_uniform_survival_delay() is 1 at d.
   *
-  * @param d Delay, at least pwindow
+  * @param d Delay
   * @param dist_id Distribution identifier
   * @param params Array of distribution parameters
   * @param pwindow Primary event window
@@ -1600,7 +1622,8 @@ real primarycensored_uniform_lccdf(data real d, data int dist_id,
   * As primarycensored_uniform_lccdf() at each delay. With an integer
   * pwindow the integrated survival function is computed once per delay.
   *
-  * @param start First delay to compute, at least pwindow
+  * @param start First delay to compute, where
+  * check_uniform_survival_delay() is 1
   * @param n Last delay to compute, and the length of the result
   * @param dist_id Distribution identifier
   * @param params Array of distribution parameters

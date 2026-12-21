@@ -129,7 +129,7 @@ pcens_pmf.default <- function(
   # In the upper tail the CDF difference cancels, the survival one does not.
   # Elsewhere past the median the two are equal.
   ccdf <- attr(cdf, "ccdf")
-  upper_half <- cdf[[1]] > 0.5
+  upper_half <- which(cdf[[1]] > 0.5)
   result[upper_half] <- (ccdf[[1]] - ccdf[[2]])[upper_half]
   if (any(exact)) {
     pwindow <- rep_len(pwindow, n)

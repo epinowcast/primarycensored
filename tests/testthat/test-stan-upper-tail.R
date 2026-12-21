@@ -140,6 +140,24 @@ test_that("primarycensored_sone_pmf_vectorized matches the high precision
   expect_equal(lpmf[9:15], log(expected), tolerance = 1e-6)
 })
 
+test_that("Stan log PMFs match dprimarycensored() where the upper tail is
+   before the delay mean", {
+  # The survival function is below 1e-4 from delay 1, and the mean is exp(8)
+  params <- c(-42, 10)
+  expected <- dprimarycensored(
+    0:9, plnorm,
+    pwindow = 1, D = 10, meanlog = params[1], sdlog = params[2], log = TRUE
+  )
+  lpmf <- primarycensored_sone_lpmf_vectorized(
+    9, 0, 10, 1L, params, 1, 1L, numeric(0)
+  )
+  expect_equal(lpmf, expected, tolerance = 1e-8)
+  lpmf <- vapply(0:9, function(d) {
+    primarycensored_lpmf(d, 1L, params, 1, d + 1, 0, 10, 1L, numeric(0))
+  }, numeric(1))
+  expect_equal(lpmf, expected, tolerance = 1e-8)
+})
+
 test_that("primarycensored_lpmf keeps upper tail masses", {
   for (case in upper_tail_cases) {
     for (pwindow in c(1, 2.5)) {
