@@ -16,7 +16,8 @@ check_pdist <- function(pdist, D = Inf, ...) {
   if (is.infinite(D)) {
     D <- 1000
   }
-  test_values <- sort(runif(4, 0, D))
+  # Fixed points, so the check does not move the user's random number stream
+  test_values <- D * 10^(-3:0)
   test_results <- pdist(test_values, ...)
 
   if (
