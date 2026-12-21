@@ -949,3 +949,33 @@ test_that("the normal vectorised PMF is never NaN in the far upper tail", {
     }
   }
 })
+
+test_that("a rejection in a later uniform term rejects the proposal", {
+  testthat::skip_if_not_installed("cmdstanr")
+  testthat::skip_if(
+    is.null(cmdstanr::cmdstan_version(error_on_NA = FALSE))
+  )
+  functions <- pcd_load_stan_functions(
+    wrap_in_block = TRUE, write_to_file = FALSE, cpp = FALSE
+  )
+  code <- paste0(
+    functions, "\n",
+    "parameters {\n",
+    "  real shape;\n",
+    "}\n",
+    "model {\n",
+    "  target += sum(\n",
+    "    primarycensored_gengamma_uniform_terms(1, {shape, 1, 0.5})\n",
+    "  );\n",
+    "}\n"
+  )
+  path <- file.path(tempdir(), "pcd_uniform_terms_reject.stan")
+  writeLines(code, path)
+  model <- suppressMessages(suppressWarnings(cmdstanr::cmdstan_model(path)))
+  # k + 1 / shape is negative, so only the second term rejects
+  res <- stan_gradient_at( # nolint: object_usage_linter.
+    model,
+    data = list(), init = list(shape = -1)
+  )
+  expect_true(res$rejected)
+})
