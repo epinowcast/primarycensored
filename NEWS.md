@@ -59,6 +59,9 @@
 
 ## Bug fixes
 
+- The gamma, lognormal, Weibull and generalised gamma `pcens_cdf()` methods now use the numerical path for delay arguments they do not handle, such as `lower.tail`, as the other analytical methods do.
+  Before, they ignored these arguments and returned wrong values.
+  See #412.
 - `check_pdist()`, and the functions that call it with `check = TRUE`, no longer draw random numbers, so they leave the random number stream unchanged.
   See #477.
 - The Stan functions now use the exact solution for step and discrete hazard delays with a truncated Gumbel primary, as `pcens_cdf()` does, in place of numerical integration.

@@ -643,15 +643,13 @@ pcens_cdf.pcens_pgamma_dunif <- function(
   pwindow,
   use_numeric = FALSE
 ) {
-  if (isTRUE(use_numeric)) {
-    return(
-      pcens_cdf.default(object, q, pwindow, use_numeric)
-    )
+  delay_args <- .delay_args(object, c("shape", "rate", "scale"), use_numeric)
+  if (is.null(delay_args)) {
+    return(pcens_cdf.default(object, q, pwindow, use_numeric))
   }
-  # Extract Gamma distribution parameters
-  shape <- object$args$shape
-  scale <- object$args$scale
-  rate <- object$args$rate
+  shape <- delay_args$shape
+  scale <- delay_args$scale
+  rate <- delay_args$rate
   # if we don't have scale get from rate
   if (is.null(scale) && !is.null(rate)) {
     scale <- 1 / rate
@@ -698,15 +696,12 @@ pcens_cdf.pcens_plnorm_dunif <- function(
   pwindow,
   use_numeric = FALSE
 ) {
-  if (isTRUE(use_numeric)) {
-    return(
-      pcens_cdf.default(object, q, pwindow, use_numeric)
-    )
+  delay_args <- .delay_args(object, c("meanlog", "sdlog"), use_numeric)
+  if (is.null(delay_args)) {
+    return(pcens_cdf.default(object, q, pwindow, use_numeric))
   }
-
-  # Extract Log-Normal distribution parameters
-  mu <- object$args$meanlog
-  sigma <- object$args$sdlog
+  mu <- delay_args$meanlog
+  sigma <- delay_args$sdlog
   if (is.null(mu)) {
     stop(
       "meanlog parameter is required for Log-Normal distribution",
@@ -756,15 +751,12 @@ pcens_cdf.pcens_pweibull_dunif <- function(
   pwindow,
   use_numeric = FALSE
 ) {
-  if (isTRUE(use_numeric)) {
-    return(
-      pcens_cdf.default(object, q, pwindow, use_numeric)
-    )
+  delay_args <- .delay_args(object, c("shape", "scale"), use_numeric)
+  if (is.null(delay_args)) {
+    return(pcens_cdf.default(object, q, pwindow, use_numeric))
   }
-
-  # Extract Weibull distribution parameters
-  shape <- object$args$shape
-  scale <- object$args$scale
+  shape <- delay_args$shape
+  scale <- delay_args$scale
   if (is.null(shape)) {
     stop("shape parameter is required for Weibull distribution", call. = FALSE)
   }
@@ -838,16 +830,13 @@ pcens_cdf.pcens_pgengamma.orig_dunif <- function(
   pwindow,
   use_numeric = FALSE
 ) {
-  if (isTRUE(use_numeric)) {
-    return(
-      pcens_cdf.default(object, q, pwindow, use_numeric)
-    )
+  delay_args <- .delay_args(object, c("shape", "scale", "k"), use_numeric)
+  if (is.null(delay_args)) {
+    return(pcens_cdf.default(object, q, pwindow, use_numeric))
   }
-
-  # Extract generalised gamma (Stacy) distribution parameters
-  shape <- object$args$shape
-  scale <- object$args$scale
-  k <- object$args$k
+  shape <- delay_args$shape
+  scale <- delay_args$scale
+  k <- delay_args$k
   if (is.null(shape)) {
     stop(
       "shape parameter is required for generalised gamma distribution",
@@ -895,11 +884,10 @@ pcens_cdf.pcens_pgengamma_dunif <- function(
   pwindow,
   use_numeric = FALSE
 ) {
-  p <- .gengamma_stacy_params(object$args)
-  if (isTRUE(use_numeric) || is.null(p)) {
-    return(
-      pcens_cdf.default(object, q, pwindow, use_numeric)
-    )
+  delay_args <- .delay_args(object, c("mu", "sigma", "Q"), use_numeric)
+  p <- if (!is.null(delay_args)) .gengamma_stacy_params(delay_args)
+  if (is.null(p)) {
+    return(pcens_cdf.default(object, q, pwindow, use_numeric))
   }
 
   return(.pcens_cdf_gengamma_unif(
