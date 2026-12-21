@@ -862,6 +862,44 @@ test_that("pcens_cdf for the Prentice generalised gamma uses the analytical
   }
 })
 
+test_that("pcens_cdf for the Prentice generalised gamma is finite and
+   matches numeric integration for small Q", {
+  skip_if_not_installed("flexsurv")
+  # The Stacy scale exp(mu) * Q^(2 * sigma / Q) underflows for small Q
+  q_values <- c(0.5, 1, 3, 6, 10)
+  for (Q in c(3e-3, 1e-3, 1e-5)) {
+    obj <- new_pcens(
+      flexsurv::pgengamma, dunif, list(),
+      mu = 1, sigma = 0.6, Q = Q
+    )
+    analytical <- pcens_cdf(obj, q = q_values, pwindow = 1)
+    numeric <- pcens_cdf(obj, q = q_values, pwindow = 1, use_numeric = TRUE)
+    expect_true(all(is.finite(analytical)), info = paste("Q =", Q))
+    expect_equal(analytical, numeric, tolerance = 1e-6, info = paste("Q =", Q))
+    expect_false(identical(analytical, numeric))
+  }
+})
+
+test_that("pcens_cdf for the Prentice generalised gamma with small Q matches
+   Monte Carlo simulation", {
+  skip_if_not_installed("flexsurv")
+  set.seed(101)
+  n <- 1e5
+  pwindow <- 1
+  samples <- runif(n, 0, pwindow) +
+    flexsurv::rgengamma(n, mu = 1, sigma = 0.6, Q = 1e-3)
+  q_values <- c(1, 2, 3, 5, 8)
+  obj <- new_pcens(
+    flexsurv::pgengamma, dunif, list(),
+    mu = 1, sigma = 0.6, Q = 1e-3
+  )
+  expect_equal(
+    pcens_cdf(obj, q = q_values, pwindow = pwindow),
+    ecdf(samples)(q_values),
+    tolerance = 0.01
+  )
+})
+
 test_that("pprimarycensored and dprimarycensored work end to end with
    flexsurv::pgengamma.orig", {
   skip_if_not_installed("flexsurv")
