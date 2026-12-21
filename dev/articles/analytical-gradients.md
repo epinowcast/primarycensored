@@ -329,7 +329,10 @@ faster by a similar factor.
 C++ implementations are available for the uniform primary event time
 with lognormal, gamma, Weibull, exponential, generalised gamma,
 chi-square, inverse gamma, inverse chi-square, scaled inverse
-chi-square, normal, Pareto and log-logistic delays. The remaining
+chi-square, normal, Pareto and log-logistic delays. The exponentially
+tilted, truncated logistic and truncated Gumbel primaries use a C++
+version of the tilt transforms their series are built from, and Stan’s
+automatic differentiation for the rest of the series. The remaining
 analytical solutions use Stan’s automatic differentiation of their Stan
 implementations.
 

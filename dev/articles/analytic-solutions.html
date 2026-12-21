@@ -636,7 +636,7 @@ The R method for a pair is <code>pcens_cdf.pcens_p&lt;delay&gt;_d&lt;primary&gt;
 <td align="left">analytic if <span class="math inline">\(\lambda &gt; -\rho\)</span>
 </td>
 <td align="left">analytic if <span class="math inline">\(m \geq w_P\)</span> or <span class="math inline">\(\lambda\)</span> exceeds the largest tilt</td>
-<td align="left">numerical method</td>
+<td align="left">analytic if <span class="math inline">\(\lambda\)</span> exceeds the largest tilt</td>
 </tr>
 <tr class="even">
 <td align="left">Gamma</td>
@@ -644,7 +644,7 @@ The R method for a pair is <code>pcens_cdf.pcens_p&lt;delay&gt;_d&lt;primary&gt;
 <td align="left">analytic if <span class="math inline">\(\lambda &gt; -\rho\)</span>
 </td>
 <td align="left">analytic if <span class="math inline">\(m \geq w_P\)</span> or <span class="math inline">\(\lambda\)</span> exceeds the largest tilt</td>
-<td align="left">numerical method</td>
+<td align="left">analytic if <span class="math inline">\(\lambda\)</span> exceeds the largest tilt</td>
 </tr>
 <tr class="odd">
 <td align="left">Normal</td>
@@ -701,15 +701,18 @@ The R method for a pair is <code>pcens_cdf.pcens_p&lt;delay&gt;_d&lt;primary&gt;
 <td align="left">exact</td>
 <td align="left">exact</td>
 <td align="left">exact</td>
-<td align="left">exact in R, numerical method in Stan</td>
+<td align="left">exact</td>
 </tr>
 </tbody>
 </table>
 <p>The logistic window needs the tilts <span class="math inline">\(n / s\)</span> and <span class="math inline">\(-n / s\)</span> up to the number of series terms.
 For <span class="math inline">\(m \geq w_P\)</span> it needs no positive tilt.
 The Gumbel window needs the tilts <span class="math inline">\(n / \beta\)</span> for <span class="math inline">\(n = 0, \ldots, N\)</span>, with <span class="math inline">\(N\)</span> at least 2.
-The normal delay has a transform at every tilt, and is the only delay the package pairs with the Gumbel window.
-The Weibull, generalised gamma, lognormal and log-logistic delays have transforms, but no method pairs them with the logistic or Gumbel windows.</p>
+The normal delay has a transform at every tilt.
+The exponential and gamma delays have one where the rate <span class="math inline">\(\lambda\)</span> exceeds <span class="math inline">\(N / \beta\)</span>.
+The Weibull, generalised gamma and lognormal delays have transforms at these tilts, but their Gumbel series is slower than the numerical method in R and in Stan, so the package uses the numerical method for them.
+The log-logistic delay also has a transform, but no method pairs it with the Gumbel window.
+No method pairs these four delays with the logistic window.</p>
 </div>
 <div class="section level2" number="7">
 <h2 id="departures-from-the-transform-paper">

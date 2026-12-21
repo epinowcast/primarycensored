@@ -75,10 +75,9 @@
 <span>  <span class="va">params</span>,</span>
 <span>  <span class="va">pdist</span>,</span>
 <span>  <span class="va">dprimary</span>,</span>
-<span>  <span class="va">primary_args</span>,</span>
+<span>  primary_args <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  pprimary <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  check <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  pcens_cache <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -145,14 +144,6 @@ skip both when they have already been validated. <code><a href="check_pdist.html
 <code>pdist</code> at four points drawn with <code><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">stats::runif()</a></code>, so skipping it avoids
 that cost and leaves the random number stream untouched. Must be given by
 its full name, as it follows <code>...</code>.</p></dd>
-
-
-<dt id="arg-pcens-cache">pcens_cache<a class="anchor" aria-label="anchor" href="#arg-pcens-cache"></a></dt>
-<dd><p>Optional environment shared across calls with the same
-<code>params</code>, <code>pdist</code> and <code>dprimary</code>, as made by <code><a href="dot-build_pcens_closures.html">.build_pcens_closures()</a></code>.
-The <code>pcens</code> object is built on the first call and kept in it, and later
-calls only <a href="update.pcens.html">update()</a> the parameters. <code>NULL</code> (the
-default) builds it on every call.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>

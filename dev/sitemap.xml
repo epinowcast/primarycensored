@@ -24,12 +24,14 @@
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/dot-build_pcens.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/dot-build_pcens_closures.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/dot-canonical_name.html</loc></url>
+<url><loc>https://primarycensored.epinowcast.org/dev/reference/dot-check_fit_data.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/dot-check_named_list.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/dot-check_primary_names.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/dot-check_pwindow.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/dot-check_setting_lengths.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/dot-check_truncation_bounds.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/dot-check_truncation_bounds_df.html</loc></url>
+<url><loc>https://primarycensored.epinowcast.org/dev/reference/dot-default_start.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/dot-delay_args.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/dot-delay_cdf.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/dot-dist_name.html</loc></url>
@@ -46,7 +48,6 @@
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/dot-exptilt_tail_diff.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/dot-extract_function_name.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/dot-extract_stan_functions.html</loc></url>
-<url><loc>https://primarycensored.epinowcast.org/dev/reference/dot-fit_pcens_state.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/dot-format_class.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/dot-gamma_moments.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/dot-gamma_shape_rate.html</loc></url>
@@ -59,6 +60,7 @@
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/dot-lookup_ddist.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/dot-lookup_pprimary.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/dot-make_hazard_transform.html</loc></url>
+<url><loc>https://primarycensored.epinowcast.org/dev/reference/dot-mledist_start.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/dot-moments_from_partial.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/dot-narrow_window_cdf.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/dot-new_pcens.html</loc></url>
@@ -83,7 +85,6 @@
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/dot-row_object.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/dot-same_primary.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/dot-select_stan_overloads.html</loc></url>
-<url><loc>https://primarycensored.epinowcast.org/dev/reference/dot-shared_value.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/dot-sort_eps_names.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/dot-stan_def_text.html</loc></url>
 <url><loc>https://primarycensored.epinowcast.org/dev/reference/dot-stan_function_defs.html</loc></url>

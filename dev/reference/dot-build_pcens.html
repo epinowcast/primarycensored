@@ -162,6 +162,18 @@ its full name, as it follows <code>...</code>.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A <code>pcens</code> object. See <code><a href="new_pcens.html">new_pcens()</a></code>.</p>
     </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>The last object built is kept. A call with the same <code>pdist</code>,
+<code>dprimary</code>, <code>pprimary</code> and <code>primary_args</code> reuses it with the new <code>args</code>,
+as <a href="update.pcens.html">update()</a> does, rather than looking up the names and
+class again. Repeated calls that change only the delay parameters, as in
+<code><a href="fitdistdoublecens.html">fitdistdoublecens()</a></code>, then build the object once. <code>pdist</code> is resolved
+to its function first, and functions are compared as objects with
+<code><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical()</a></code>, so a different function with the same name is rebuilt.
+Primary distributions given by name are not reused. Only the last object
+is kept, and reuse never changes results.</p>
+    </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>

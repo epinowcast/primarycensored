@@ -114,7 +114,9 @@ handling censored distributions.
   [`pcens_cdf(`*`<pcens_pgengamma_dexpgrowth>`*`)`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf_exptilt.md)
   : Methods for delays with an exponentially tilted primary
 - [`pcens_cdf(`*`<pcens_pnorm_dtgumbel>`*`)`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf_gumbel.md)
-  : Method for a normal delay with a truncated Gumbel primary
+  [`pcens_cdf(`*`<pcens_pexp_dtgumbel>`*`)`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf_gumbel.md)
+  [`pcens_cdf(`*`<pcens_pgamma_dtgumbel>`*`)`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf_gumbel.md)
+  : Methods for delays with a truncated Gumbel primary
 - [`pcens_cdf(`*`<pcens_pllogis_dunif>`*`)`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf_loglogistic.md)
   : Methods for log-logistic delays
 - [`pcens_cdf(`*`<pcens_pexp_dtlogis>`*`)`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf_tlogis.md)

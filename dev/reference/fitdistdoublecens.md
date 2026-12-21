@@ -152,14 +152,16 @@ fitdistdoublecens(
   [`check_dprimary()`](https://primarycensored.epinowcast.org/dev/reference/check_dprimary.md).
   Neither changes across a fit, so validation runs on the first
   likelihood evaluation only rather than on every one. Set to `FALSE` to
-  skip it entirely. For non-parametric distributions, `start` is
-  required and determines the number of bins; pass `boundaries` here to
-  override the default `0:K` unit-width bins.
+  skip it entirely.
 
 - ...:
 
   Additional arguments to be passed to
   [`fitdistrplus::fitdist()`](https://lbbe-software.github.io/fitdistrplus/reference/fitdist.html).
+  `start` is optional for parametric distributions, see Starting values.
+  For non-parametric distributions, `start` is required and determines
+  the number of bins; pass `boundaries` here to override the default
+  `0:K` unit-width bins.
 
 ## Value
 
@@ -185,6 +187,18 @@ Parameters can be held fixed by passing `fix.arg` to
 [`fitdistrplus::fitdist()`](https://lbbe-software.github.io/fitdistrplus/reference/fitdist.html)
 through `...`, either as a named list or as a function of the delays
 returning one.
+
+### Starting values
+
+Without `start`, starting values come from naive delays, the interval
+midpoints less half the primary window. Gamma, lognormal, exponential,
+normal and logistic delays use moment matching, and Weibull delays take
+the shape from the coefficient of variation. Other distributions use the
+estimates of
+[`fitdistrplus::mledist()`](https://lbbe-software.github.io/fitdistrplus/reference/mledist.html)
+on the naive delays, which fails for distributions fitdistrplus has no
+default starting values for. Give `start` for those, such as
+distributions you define yourself.
 
 ### Non-parametric distributions
 

@@ -1,6 +1,11 @@
-# Recycle observation settings to a given length
+# Match observation settings to the evaluation points
 
-Recycle observation settings to a given length
+fitdistrplus checks the density and CDF on short test vectors, so the
+settings are recycled to their length. A setting shared by every row is
+reduced to one value, which takes the faster path for a single value in
+[`pcens_pmf()`](https://primarycensored.epinowcast.org/dev/reference/pcens_pmf.md)
+and
+[`pprimarycensored()`](https://primarycensored.epinowcast.org/dev/reference/pprimarycensored.md).
 
 ## Usage
 
@@ -16,8 +21,8 @@ Recycle observation settings to a given length
 
 - n:
 
-  Number of rows to return.
+  Number of evaluation points.
 
 ## Value
 
-`params` with its rows recycled or cut to `n` rows.
+`params` as a list of settings, each of length 1 or `n`.

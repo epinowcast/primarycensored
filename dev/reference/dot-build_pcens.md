@@ -105,3 +105,18 @@ CDF and the class.
 
 A `pcens` object. See
 [`new_pcens()`](https://primarycensored.epinowcast.org/dev/reference/new_pcens.md).
+
+## Details
+
+The last object built is kept. A call with the same `pdist`, `dprimary`,
+`pprimary` and `primary_args` reuses it with the new `args`, as
+[update()](https://primarycensored.epinowcast.org/dev/reference/update.pcens.md)
+does, rather than looking up the names and class again. Repeated calls
+that change only the delay parameters, as in
+[`fitdistdoublecens()`](https://primarycensored.epinowcast.org/dev/reference/fitdistdoublecens.md),
+then build the object once. `pdist` is resolved to its function first,
+and functions are compared as objects with
+[`identical()`](https://rdrr.io/r/base/identical.html), so a different
+function with the same name is rebuilt. Primary distributions given by
+name are not reused. Only the last object is kept, and reuse never
+changes results.

@@ -31,6 +31,15 @@
 
 ### New features
 
+- [`fitdistdoublecens()`](https://primarycensored.epinowcast.org/dev/reference/fitdistdoublecens.md)
+  no longer needs `start` for parametric distributions. Without it,
+  gamma, lognormal, exponential, normal and logistic delays start from
+  moment matching on the interval midpoints, Weibull delays from their
+  coefficient of variation, and other distributions from
+  [`fitdistrplus::mledist()`](https://lbbe-software.github.io/fitdistrplus/reference/mledist.html).
+  Parameters fixed with `fix.arg` are left out, and the others keep
+  their unconstrained starting values. See
+  [\#352](https://github.com/epinowcast/primarycensored/issues/352).
 - [`pcd_stan_compile_args()`](https://primarycensored.epinowcast.org/dev/reference/pcd_stan_compile_args.md)
   gives the arguments rstan or cmdstanr need to compile Stan code that
   uses the C++ functions, for packages that build their own models, for
@@ -93,12 +102,18 @@
   [`ptgumbel()`](https://primarycensored.epinowcast.org/dev/reference/tgumbel.md)
   and
   [`rtgumbel()`](https://primarycensored.epinowcast.org/dev/reference/tgumbel.md),
-  Stan primary distribution 4). Normal delays have a series solution in
-  R and Stan, and other delays use a numerical path that resolves a
-  narrow window density, see
+  Stan primary distribution 4). Normal delays, and exponential and gamma
+  delays whose rate exceeds the largest tilt of the series, have a
+  series solution in R and Stan, see
   [`?pcens_cdf_gumbel`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf_gumbel.md).
-  See [\#371](https://github.com/epinowcast/primarycensored/issues/371)
-  and [\#414](https://github.com/epinowcast/primarycensored/issues/414).
+  Other delays use a numerical path that resolves a narrow window
+  density. For Weibull, generalised gamma and lognormal delays the
+  series is slower than this numerical path, so it is not used. In Stan
+  the series gives a log CDF of 0 where it is within 1e-300 of 0, as the
+  numerical path does, so the log PMF far in the upper tail is `-inf`
+  rather than a very small value. See
+  [\#371](https://github.com/epinowcast/primarycensored/issues/371) and
+  [\#414](https://github.com/epinowcast/primarycensored/issues/414).
 - In Stan the truncated logistic and truncated Gumbel series use the C++
   tilt transforms when compiled with the header from
   [`pcd_stan_header()`](https://primarycensored.epinowcast.org/dev/reference/pcd_stan_header.md).
@@ -122,16 +137,16 @@
   and otherwise use the numerical path. See
   [\#377](https://github.com/epinowcast/primarycensored/issues/377).
 
-### Documentation
-
-- A new vignette,
-  [`vignette("analytical-gradients")`](https://primarycensored.epinowcast.org/dev/articles/analytical-gradients.md),
-  explains with schematics how the C++ versions compute the gradients of
-  the analytical solutions, how they are tested, how much faster they
-  are, and how to use them in your own Stan code.
-
 ### Bug fixes
 
+- [`check_pdist()`](https://primarycensored.epinowcast.org/dev/reference/check_pdist.md),
+  and the functions that call it with `check = TRUE`, no longer draw
+  random numbers, so they leave the random number stream unchanged. See
+  [\#477](https://github.com/epinowcast/primarycensored/issues/477).
+- The Stan functions now use the exact solution for step and discrete
+  hazard delays with a truncated Gumbel primary, as
+  [`pcens_cdf()`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.md)
+  does, in place of numerical integration.
 - [`pcens_cdf()`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.md)
   now errors for a Gamma delay given both `rate` and `scale` on the
   analytical paths, as
@@ -141,6 +156,17 @@
   [`update()`](https://rdrr.io/r/stats/update.html) to have both, gave a
   value from the analytical path and an error from the numerical one.
   See [\#382](https://github.com/epinowcast/primarycensored/issues/382).
+- The numerical path of
+  [`pcens_cdf()`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.md)
+  no longer errors with “roundoff error is detected in the extrapolation
+  table” when a delay falls within rounding of a break point of a narrow
+  truncated logistic primary. Break points that differ only by rounding
+  are now merged. See
+  [\#416](https://github.com/epinowcast/primarycensored/issues/416).
+- The Stan gradient of the uniform primary log CDF with respect to the
+  Weibull shape is now accurate for small shapes such as 0.05. The C++
+  path was already accurate
+  ([\#393](https://github.com/epinowcast/primarycensored/issues/393)).
 - [`pcd_as_stan_data()`](https://primarycensored.epinowcast.org/dev/reference/pcd_as_stan_data.md)
   now gives the discrete hazard models the same default prior on
   `log_sigma` as
@@ -179,6 +205,21 @@
 
 ### Performance
 
+- [`dprimarycensored()`](https://primarycensored.epinowcast.org/dev/reference/dprimarycensored.md),
+  [`pprimarycensored()`](https://primarycensored.epinowcast.org/dev/reference/pprimarycensored.md)
+  and
+  [`qprimarycensored()`](https://primarycensored.epinowcast.org/dev/reference/qprimarycensored.md)
+  reuse the object they built on the previous call when only the delay
+  parameters change, as in a fit. Only the last object is kept, and it
+  is reused only when the distribution functions and `primary_args` are
+  identical, so results never change.
+  [`fitdistdoublecens()`](https://primarycensored.epinowcast.org/dev/reference/fitdistdoublecens.md)
+  now calls
+  [`dprimarycensored()`](https://primarycensored.epinowcast.org/dev/reference/dprimarycensored.md)
+  and
+  [`pprimarycensored()`](https://primarycensored.epinowcast.org/dev/reference/pprimarycensored.md)
+  directly rather than keeping its own copy, with the same speed. See
+  [\#428](https://github.com/epinowcast/primarycensored/issues/428).
 - The uniform primary log CDFs for lognormal, gamma and Weibull delays
   have C++ versions with closed-form gradients, used by
   `primarycensored_lpmf()`, `primarycensored_lcdf()` and
@@ -239,6 +280,11 @@
 
 ### Documentation
 
+- A new vignette,
+  [`vignette("analytical-gradients")`](https://primarycensored.epinowcast.org/dev/articles/analytical-gradients.md),
+  explains with schematics how the C++ versions compute the gradients of
+  the analytical solutions, how they are tested, how much faster they
+  are, and how to use them in your own Stan code.
 - The “Analytic solutions” vignette now covers every primary event
   window and delay with an analytic solution, written as sums of
   transforms of the delay density. See
