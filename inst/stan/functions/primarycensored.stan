@@ -23,6 +23,22 @@ real primarycensored_log_cdf_diff(real log_cdf_upper, real log_cdf_lower) {
 }
 
 /**
+  * Check if a log CDF is in the upper tail
+  * @ingroup truncation_helpers
+  *
+  * There the survival function is below 1e-4, and a difference of CDFs
+  * loses more than 1e-12 of its relative precision per unit of delay, so
+  * masses are taken from the survival function where it is available.
+  *
+  * @param log_cdf Log CDF
+  *
+  * @return 1 if the CDF is above 1 - 1e-4, 0 otherwise
+  */
+int primarycensored_in_upper_tail(real log_cdf) {
+  return log_cdf > log1m(1e-4);
+}
+
+/**
   * Compute the log normalizer for truncation: log(F(D) - F(L))
   * @ingroup truncation_helpers
   *
@@ -416,11 +432,11 @@ real primarycensored_lpmf(data int d, data int dist_id, array[] real params,
     );
   }
 
-  // Past the median the log CDFs round towards 0 and their difference
+  // In the upper tail the log CDFs round towards 0 and their difference
   // cancels, unlike that of the log survival functions
   real log_mass;
   if (check_for_uniform_survival(dist_id, primary_id) && d >= pwindow
-      && log_cdf_lower > log(0.5)) {
+      && primarycensored_in_upper_tail(log_cdf_lower)) {
     log_mass = primarycensored_log_cdf_diff(
       primarycensored_uniform_lccdf(d | dist_id, params, pwindow),
       primarycensored_uniform_lccdf(d_upper | dist_id, params, pwindow)
@@ -676,13 +692,13 @@ vector primarycensored_sone_lpmf_vectorized(
 
   log_normalizer = primarycensored_log_normalizer(log_cdf_D, log_cdf_L, L);
 
-  // Past the median the log CDFs round towards 0 and their difference
+  // In the upper tail the log CDFs round towards 0 and their difference
   // cancels, so the log PMF there is taken from the log survival function
   int tail_start = upper_interval + 1;
   vector[upper_interval] log_ccdfs;
   if (check_for_uniform_survival(dist_id, primary_id)) {
     for (d in max(start_idx, to_int(ceil(pwindow))):upper_interval) {
-      if (log_cdfs[d] > log(0.5)) {
+      if (primarycensored_in_upper_tail(log_cdfs[d])) {
         tail_start = d;
         break;
       }
@@ -846,13 +862,14 @@ real primarycensored_lpmf(data array[] int n, data array[] real points,
       positive_infinity(), primary_id, primary_params
     );
   }
-  // Past the median the mass is taken from the log survival function, as in
-  // the per-delay overload
+  // In the upper tail the mass is taken from the log survival function, as
+  // in the per-delay overload
   array[n_points] int tail = rep_array(0, n_points);
   vector[n_points] log_ccdfs;
   if (check_for_uniform_survival(dist_id, primary_id)) {
     for (k in 1:n_points) {
-      if (points[k] >= pwindow && log_cdfs[k] > log(0.5)) {
+      if (points[k] >= pwindow
+          && primarycensored_in_upper_tail(log_cdfs[k])) {
         tail[k] = 1;
         log_ccdfs[k] = primarycensored_uniform_lccdf(
           points[k] | dist_id, params, pwindow
