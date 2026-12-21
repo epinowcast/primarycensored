@@ -133,12 +133,12 @@ pcens_pmf.default <- function(
   result[upper_half] <- (ccdf[[1]] - ccdf[[2]])[upper_half]
   if (any(exact)) {
     pwindow <- rep_len(pwindow, n)
-    args <- .row_args(object, n)
-    keys <- lapply(unname(unlist(args, recursive = FALSE)), `[`, exact)
+    row_args <- .row_args(object, n)
+    keys <- lapply(unname(unlist(row_args, recursive = FALSE)), `[`, exact)
     for (rows in do.call(.row_groups, c(list(pwindow[exact]), keys))) {
       rows <- which(exact)[rows]
       result[rows] <- .pcens_density(
-        .row_object(object, args, rows[1]), x[rows], pwindow[rows[1]]
+        .row_object(object, row_args, rows[1]), x[rows], pwindow[rows[1]]
       )
     }
   }
@@ -183,8 +183,8 @@ pcens_pmf.default <- function(
 .pcens_cdf_pooled <- function(object, points, pwindow,
                               use_numeric = FALSE, survival = FALSE) {
   n <- max(lengths(c(points, list(pwindow))))
-  args <- .row_args(object, n)
-  keys <- unname(unlist(args, recursive = FALSE))
+  row_args <- .row_args(object, n)
+  keys <- unname(unlist(row_args, recursive = FALSE))
   if (length(pwindow) > 1L || length(keys) > 0L) {
     pwindow <- rep_len(pwindow, n)
     # Single points, such as L and D, are kept as they are in every batch
@@ -196,7 +196,7 @@ pcens_pmf.default <- function(
       batch <- points
       batch[vary] <- lapply(points[vary], `[`, rows)
       batch <- .pcens_cdf_pooled(
-        .row_object(object, args, rows[[1L]]), batch,
+        .row_object(object, row_args, rows[[1L]]), batch,
         pwindow[[rows[[1L]]]], use_numeric, survival
       )
       for (k in seq_along(cdf)) {
@@ -283,7 +283,7 @@ pcens_pmf.default <- function(
 #' @keywords internal
 .row_args <- function(object, n) {
   sets <- list(args = object$pdist, primary_args = object$dprimary)
-  lapply(stats::setNames(nm = names(sets)), function(set) {
+  lapply(setNames(nm = names(sets)), function(set) {
     x <- object[[set]]
     if (n <= 1L || length(x) == 0L ||
           !is.null(attr(sets[[set]], "vector_param"))) {
