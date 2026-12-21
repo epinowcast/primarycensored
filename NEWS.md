@@ -59,6 +59,11 @@
 
 ## Bug fixes
 
+- `dprimarycensored()` and the Stan log PMFs now keep upper tail masses below about 1e-16, which were lost as a difference of two CDFs close to 1.
+  Where the survival function is below 1e-4, the mass is taken as a difference of survival functions from the integrated delay survival function.
+  In R this covers the uniform primary analytical solutions, and in Stan lognormal, gamma and Weibull delays with a uniform primary.
+  The Stan analytical log CDF for these delays uses the same form far past the delay mean, where it was wrong by up to 5e-3 or `-inf`.
+  See #436, #437 and #392.
 - The Stan functions now use the exact solution for step and discrete hazard delays with a truncated Gumbel primary, as `pcens_cdf()` does, in place of numerical integration.
 - `pcens_cdf()` now errors for a Gamma delay given both `rate` and `scale` on the analytical paths, as `pgamma()` and the numerical path do, and warns where the two agree.
   Before, an object built with both, or updated with `update()` to have both, gave a value from the analytical path and an error from the numerical one.
