@@ -139,6 +139,11 @@
 
 ### Bug fixes
 
+- The Stan uniform primary solutions for Weibull, generalised gamma,
+  beta and inverse gamma delays now reject a bad proposal rather than
+  crash the sampler. An error raised while building their return vector
+  aborted CmdStan. See
+  [\#432](https://github.com/epinowcast/primarycensored/issues/432).
 - [`check_pdist()`](https://primarycensored.epinowcast.org/dev/reference/check_pdist.md),
   and the functions that call it with `check = TRUE`, no longer draw
   random numbers, so they leave the random number stream unchanged. See

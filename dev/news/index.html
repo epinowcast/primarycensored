@@ -92,7 +92,8 @@
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
-<ul><li>
+<ul><li>The Stan uniform primary solutions for Weibull, generalised gamma, beta and inverse gamma delays now reject a bad proposal rather than crash the sampler. An error raised while building their return vector aborted CmdStan. See <a href="https://github.com/epinowcast/primarycensored/issues/432" class="external-link">#432</a>.</li>
+<li>
 <code><a href="../reference/check_pdist.html">check_pdist()</a></code>, and the functions that call it with <code>check = TRUE</code>, no longer draw random numbers, so they leave the random number stream unchanged. See <a href="https://github.com/epinowcast/primarycensored/issues/477" class="external-link">#477</a>.</li>
 <li>The Stan functions now use the exact solution for step and discrete hazard delays with a truncated Gumbel primary, as <code><a href="../reference/pcens_cdf.html">pcens_cdf()</a></code> does, in place of numerical integration.</li>
 <li>
