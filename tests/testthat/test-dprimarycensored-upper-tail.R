@@ -102,7 +102,7 @@ test_that("dprimarycensored upper tail masses match the survival form for
           c(
             list(x, case$pdist, pwindow = setting[1], swindow = setting[2]),
             args,
-            log = TRUE, check = FALSE
+            log = TRUE
           )
         )
         expected <- do.call(
