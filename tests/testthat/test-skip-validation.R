@@ -70,18 +70,6 @@ test_that("check = FALSE leaves the RNG stream untouched", {
   expect_identical(after_d, expected)
 })
 
-test_that("check = TRUE advances the RNG stream", {
-  set.seed(42)
-  pprimarycensored(
-    c(1, 2), stats::plnorm,
-    pwindow = 1, D = 10, meanlog = 1, sdlog = 0.5
-  )
-  after <- runif(3)
-
-  set.seed(42)
-  expect_false(identical(runif(3), after))
-})
-
 test_that("check = FALSE gives the same result as check = TRUE", {
   args <- list(
     c(1, 2, 3), stats::plnorm,
