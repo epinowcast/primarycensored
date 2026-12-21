@@ -29,6 +29,29 @@ tail_delays <- function(pdist, args) {
   x[log_s < -20 & log_s > -600]
 }
 
+# Delay survival functions that keep their relative precision in the upper
+# tail, where flexsurv and extraDistr take one minus the CDF
+reference_pdist <- function(case) {
+  # nolint start: object_name_linter.
+  switch(case$name,
+    gengamma = function(q, shape, scale, k, lower.tail, log.p) {
+      pgamma((q / scale)^shape, k, lower.tail = lower.tail, log.p = log.p)
+    },
+    pareto = function(q, a, b, lower.tail, log.p) {
+      a * (log(b) - log(q))
+    },
+    "inverse gamma" = function(q, alpha, beta, lower.tail, log.p) {
+      pgamma(beta / q, alpha, log.p = log.p)
+    },
+    "inverse chi-square" = function(q, nu, tau = 1 / nu, lower.tail,
+                                    log.p) {
+      pgamma(nu * tau / (2 * q), nu / 2, log.p = log.p)
+    },
+    case$pdist
+  )
+  # nolint end
+}
+
 test_that("dprimarycensored keeps upper tail masses for a gamma delay", {
   shape <- 1.5883901752433618
   rate <- 4.3731605878353275
@@ -67,7 +90,7 @@ test_that("dprimarycensored upper tail masses match the survival form for
     # The beta delay has no mass past 1
     if (case$name == "beta") next
     for (args in case$grid) {
-      x <- tail_delays(case$pdist, args)
+      x <- tail_delays(reference_pdist(case), args)
       if (length(x) == 0) next
       for (setting in list(c(1, 1), c(3, 1), c(1, 0.5))) {
         label <- sprintf(
@@ -79,12 +102,12 @@ test_that("dprimarycensored upper tail masses match the survival form for
           c(
             list(x, case$pdist, pwindow = setting[1], swindow = setting[2]),
             args,
-            log = TRUE
+            log = TRUE, check = FALSE
           )
         )
         expected <- do.call(
           tail_log_mass_reference,
-          c(list(case$pdist, x, setting[1], setting[2]), args)
+          c(list(reference_pdist(case), x, setting[1], setting[2]), args)
         )
         expect_true(all(is.finite(log_pmf)), info = label)
         expect_lte(

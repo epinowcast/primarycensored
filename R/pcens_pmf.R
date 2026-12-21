@@ -121,8 +121,17 @@ pcens_pmf.default <- function(
     lower[exact] <- -Inf
     upper[exact] <- -Inf
   }
-  cdf <- .pcens_cdf_pooled(object, list(lower, upper, L, D), pwindow)
+  cdf <- .pcens_cdf_pooled(
+    object, list(lower, upper, L, D), pwindow,
+    survival = TRUE
+  )
   result <- cdf[[2]] - cdf[[1]]
+  # Past the median the CDF difference cancels, the survival one does not
+  ccdf <- attr(cdf, "ccdf")
+  if (!is.null(ccdf)) {
+    upper_half <- cdf[[1]] > 0.5
+    result[upper_half] <- (ccdf[[1]] - ccdf[[2]])[upper_half]
+  }
   if (any(exact)) {
     pwindow <- rep_len(pwindow, n)
     args <- .row_args(object, n)
@@ -163,12 +172,17 @@ pcens_pmf.default <- function(
 #'
 #' @inheritParams pcens_cdf
 #'
+#' @param survival Whether to also return the survival function where the
+#'   method has a form that keeps its precision in the upper tail.
+#'
 #' @return A list like `points` of CDF values, which are 0 at `-Inf` and 1
-#'   at `Inf`.
+#'   at `Inf`. With `survival = TRUE`, and where every method used has such
+#'   a form, a list like it of survival function values is in its `"ccdf"`
+#'   attribute.
 #'
 #' @keywords internal
 .pcens_cdf_pooled <- function(object, points, pwindow,
-                              use_numeric = FALSE) {
+                              use_numeric = FALSE, survival = FALSE) {
   n <- max(lengths(c(points, list(pwindow))))
   args <- .row_args(object, n)
   keys <- unname(unlist(args, recursive = FALSE))
@@ -178,17 +192,26 @@ pcens_pmf.default <- function(
     vary <- lengths(points) > 1L
     points[vary] <- lapply(points[vary], rep_len, n)
     cdf <- rep(list(numeric(n)), length(points))
+    ccdf <- if (survival) cdf
     for (rows in do.call(.row_groups, c(list(pwindow), keys))) {
       batch <- points
       batch[vary] <- lapply(points[vary], `[`, rows)
       batch <- .pcens_cdf_pooled(
         .row_object(object, args, rows[[1L]]), batch,
-        pwindow[[rows[[1L]]]], use_numeric
+        pwindow[[rows[[1L]]]], use_numeric, survival
       )
+      batch_ccdf <- attr(batch, "ccdf")
+      if (is.null(batch_ccdf)) {
+        ccdf <- NULL
+      }
       for (k in seq_along(cdf)) {
         cdf[[k]][rows] <- batch[[k]]
+        if (!is.null(ccdf)) {
+          ccdf[[k]][rows] <- batch_ccdf[[k]]
+        }
       }
     }
+    attr(cdf, "ccdf") <- ccdf
     return(cdf)
   }
   all_points <- unlist(points, use.names = FALSE)
@@ -196,20 +219,49 @@ pcens_pmf.default <- function(
   # Infinite points are not evaluated, as some analytical methods give NaN
   finite <- !is.infinite(pts)
   cdf <- as.numeric(pts == Inf)
+  ccdf <- if (survival) 1 - cdf
   if (any(finite)) {
-    cdf[finite] <- pcens_cdf(object, pts[finite], pwindow, use_numeric)
+    if (survival) {
+      object$survival <- TRUE
+    }
+    values <- pcens_cdf(object, pts[finite], pwindow, use_numeric)
+    cdf[finite] <- values
+    if (is.null(attr(values, "ccdf"))) {
+      ccdf <- NULL
+    } else {
+      ccdf[finite] <- attr(values, "ccdf")
+    }
   }
   if (length(pts) < length(all_points)) {
-    cdf <- cdf[match(all_points, pts)]
+    index <- match(all_points, pts)
+    cdf <- cdf[index]
+    ccdf <- ccdf[index]
   }
-  if (length(all_points) == length(points)) {
-    return(as.list(cdf))
+  result <- .split_points(cdf, points)
+  if (!is.null(ccdf)) {
+    attr(result, "ccdf") <- .split_points(ccdf, points)
   }
-  # Split back into the elements of `points`
+  result
+}
+
+#' Split values back into a list like the points they were computed at
+#'
+#' @param values Numeric vector with one value per element of
+#'   `unlist(points)`.
+#'
+#' @param points List of numeric vectors of points.
+#'
+#' @return A list like `points` of the values.
+#'
+#' @keywords internal
+.split_points <- function(values, points) {
+  if (length(values) == length(points)) {
+    return(as.list(values))
+  }
   done <- 0
   for (k in seq_along(points)) {
     len <- length(points[[k]])
-    points[[k]] <- cdf[done + seq_len(len)]
+    points[[k]] <- values[done + seq_len(len)]
     done <- done + len
   }
   points
