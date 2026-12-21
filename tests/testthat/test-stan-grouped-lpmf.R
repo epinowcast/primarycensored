@@ -86,6 +86,24 @@ test_that("grouped primarycensored_lpmf matches the summed per-row one", {
   }
 })
 
+test_that("grouped primarycensored_lpmf keeps upper tail masses", {
+  rows <- data.frame(
+    d = c(1, 8, 9, 9, 12), swindow = c(1, 1, 1, 2, 1), n = c(2, 1, 3, 1, 2)
+  )
+  shape <- 1.5883901752433618
+  rate <- 4.3731605878353275
+  for (b in list(c(-Inf, Inf), c(0, 15))) {
+    args <- list(rows, 2L, c(shape, rate), 1, b[1], b[2])
+    expected <- sum(rows$n * dprimarycensored(
+      rows$d, pgamma,
+      pwindow = 1, swindow = rows$swindow, L = b[1], D = b[2],
+      shape = shape, rate = rate, log = TRUE
+    ))
+    expect_true(is.finite(do.call(grouped_lpmf, args)))
+    expect_equal(do.call(grouped_lpmf, args), expected, tolerance = 1e-8)
+  }
+})
+
 test_that("grouped primarycensored_lpmf matches for a delay on the reals", {
   rows <- data.frame(d = c(-2, -1, -1, 0, 3), swindow = c(1, 1, 1, 2, 1),
                      n = c(1, 2, 3, 4, 5))
