@@ -66,7 +66,23 @@ gumbel_families <- function() {
 }
 
 # The families with a series solution
-gumbel_series_families <- function() gumbel_families()[4:5]
+gumbel_series_families <- function() {
+  c(
+    gumbel_families()[4:5],
+    list(
+      # Rates above the tilts n / beta of the series for beta = 1
+      list(
+        label = "exponential rate 60", pdist = pexp, args = list(rate = 60),
+        q = c(0.005, 0.02, 0.1, 0.5, 1, 2.5), positive = TRUE
+      ),
+      list(
+        label = "gamma shape 3 rate 80", pdist = pgamma,
+        args = list(shape = 3, rate = 80),
+        q = c(0.01, 0.05, 0.1, 0.5, 1, 2.5), positive = TRUE
+      )
+    )
+  )
+}
 
 gumbel_cdf <- function(family) {
   function(x) do.call(family$pdist, c(list(x), family$args))

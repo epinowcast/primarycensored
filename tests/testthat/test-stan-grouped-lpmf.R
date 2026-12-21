@@ -122,8 +122,8 @@ simulate_delays <- function(n_rows) {
   delays
 }
 
-# The package model with model methods, compiled from a copy so it does not
-# replace the executable used by pcd_cmdstan_model()
+# The package model, compiled from a copy so it does not replace the
+# executable used by pcd_cmdstan_model()
 model_path <- file.path(tempdir(), "pcensgrouped.stan")
 file.copy(
   system.file("stan", "pcens_model.stan", package = "primarycensored"),
@@ -131,10 +131,7 @@ file.copy(
   overwrite = TRUE
 )
 pcens_test_model <- suppressMessages(suppressWarnings(
-  cmdstanr::cmdstan_model(
-    model_path,
-    include_paths = pcd_stan_path(), compile_model_methods = TRUE
-  )
+  cmdstanr::cmdstan_model(model_path, include_paths = pcd_stan_path())
 ))
 
 expect_matches_per_row <- function(delays, case) {

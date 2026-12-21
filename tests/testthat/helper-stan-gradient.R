@@ -34,8 +34,7 @@ stan_gradient_at <- function(model, data, init, epsilon = 1e-6) {
   )
 }
 
-# Returns the log density at `init`. `model` must be compiled with
-# `compile_model_methods = TRUE`. Not named stan_log_prob(), which
+# Returns the log density at `init`. Not named stan_log_prob(), which
 # helper-stan-cpp.R defines for models that need the C++ header.
 stan_model_log_prob <- function(model, data, init) {
   fit <- suppressMessages(suppressWarnings(model$sample(
@@ -44,4 +43,14 @@ stan_model_log_prob <- function(model, data, init) {
   )))
   fit$init_model_methods(verbose = FALSE)
   fit$log_prob(fit$unconstrain_variables(init))
+}
+
+# Checks the syntax of the Stan file at `path` without compiling it, with
+# cmdstanr before and from 1.0.0.
+stan_check_syntax <- function(path) {
+  if (utils::packageVersion("cmdstanr") >= "1.0.0") {
+    check <- utils::getFromNamespace("check_syntax_stan_file", "cmdstanr")
+    return(check(path, quiet = TRUE))
+  }
+  cmdstanr::cmdstan_model(path, compile = FALSE)$check_syntax(quiet = TRUE)
 }
