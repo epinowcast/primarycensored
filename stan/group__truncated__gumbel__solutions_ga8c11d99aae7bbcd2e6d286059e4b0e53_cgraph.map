@@ -1,7 +1,9 @@
 <map id="check_for_gumbel_params" name="check_for_gumbel_params">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,31,183,56"/>
-<area shape="rect" id="Node000002" href="$group__truncated__gumbel__solutions.html#gaa8558ba000a69d2574f04c8f706e8667" title=" " alt="" coords="231,5,358,31"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="183,30,215,25,216,31,184,35"/>
-<area shape="rect" id="Node000003" href="$group__truncated__gumbel__solutions.html#ga739c61b3ef954e9d1b358ddf31cb049f" title=" " alt="" coords="236,55,353,80"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="184,52,221,56,220,61,183,57"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,55,183,80"/>
+<area shape="rect" id="Node000002" href="$group__truncated__gumbel__solutions.html#gaa8558ba000a69d2574f04c8f706e8667" title=" " alt="" coords="248,5,375,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="153,51,236,32,237,38,155,57"/>
+<area shape="rect" id="Node000003" href="$group__tilt__transforms.html#ga29759e590fe46011b7e05c91dac623cb" title=" " alt="" coords="231,55,392,80"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="183,65,215,65,215,70,183,70"/>
+<area shape="rect" id="Node000004" href="$group__truncated__gumbel__solutions.html#ga739c61b3ef954e9d1b358ddf31cb049f" title=" " alt="" coords="253,104,370,130"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="155,78,238,98,237,103,153,84"/>
 </map>

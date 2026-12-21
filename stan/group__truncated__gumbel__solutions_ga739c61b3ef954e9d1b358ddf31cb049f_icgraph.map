@@ -1,9 +1,13 @@
 <map id="gumbel_n_terms" name="gumbel_n_terms">
-<area shape="rect" id="Node000001" title=" " alt="" coords="1427,153,1544,178"/>
-<area shape="rect" id="Node000002" href="$group__truncated__gumbel__solutions.html#ga8c11d99aae7bbcd2e6d286059e4b0e53" title=" " alt="" coords="1201,153,1379,178"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1411,168,1379,168,1379,163,1411,163"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="1443,202,1560,228"/>
+<area shape="rect" id="Node000002" href="$group__truncated__gumbel__solutions.html#ga8c11d99aae7bbcd2e6d286059e4b0e53" title=" " alt="" coords="1209,153,1387,178"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1430,200,1353,182,1355,177,1431,195"/>
+<area shape="rect" id="Node000013" href="$group__truncated__gumbel__solutions.html#ga3c9ca2b478f5ba42b57baf08fa58b722" title=" " alt="" coords="1201,202,1395,228"/>
+<area shape="poly" id="edge19_Node000001_Node000013" title=" " alt="" coords="1427,218,1395,218,1395,212,1427,212"/>
+<area shape="rect" id="Node000014" href="$group__truncated__gumbel__solutions.html#ga8abb5bda7a8bbc5e8678b6c30b2a6089" title=" " alt="" coords="1215,252,1381,293"/>
+<area shape="poly" id="edge20_Node000001_Node000014" title=" " alt="" coords="1439,235,1374,254,1372,249,1438,230"/>
 <area shape="rect" id="Node000003" href="$group__analytical__solution__helpers.html#ga4314f21c1eec021d9d505b4ce56bb110" title=" " alt="" coords="1014,145,1153,186"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="1186,168,1153,168,1153,163,1186,163"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="1194,168,1154,168,1154,163,1194,163"/>
 <area shape="rect" id="Node000004" href="$group__primary__censored__single.html#ga1c048ace7a520e3d45670e4e4c14f585" title=" " alt="" coords="825,178,966,204"/>
 <area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="999,180,967,184,966,179,998,174"/>
 <area shape="rect" id="Node000005" href="$group__primary__censored__single.html#ga9e88f6f30a8f32d8e4771826bf72e463" title=" " alt="" coords="632,128,777,153"/>

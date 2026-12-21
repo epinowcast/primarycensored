@@ -195,7 +195,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>Check if an analytical solution exists for the given distribution combination</p>
-<p>The non-parametric step (26) and discrete-hazard (27, 28) delays are analytic for every primary <code>primary_lcdf</code> currently supports, the uniform (1), exponential growth (2) and truncated logistic (3). That list is repeated by hand below, so adding a primary to <code>primary_lcdf</code> does not extend the analytic path on its own: without a matching update here the new primary silently falls back to numerical integration.</p>
+<p>The non-parametric step (26) and discrete-hazard (27, 28) delays are analytic for every primary <code>primary_lcdf</code> currently supports, the uniform (1), exponential growth (2), truncated logistic (3) and truncated Gumbel (4). That list is repeated by hand below, so adding a primary to <code>primary_lcdf</code> does not extend the analytic path on its own: without a matching update here the new primary silently falls back to numerical integration.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">dist_id</td><td>Distribution identifier for the delay distribution </td></tr>
@@ -205,7 +205,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>1 if an analytical solution exists, 0 otherwise </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00086">86</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00090">90</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -301,7 +301,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>1 if the analytical solution applies, 0 if the numerical path is needed </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00120">120</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00125">125</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -312,42 +312,43 @@ Here is the call graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="84,172,125,107,155,71,191,40,198,36,201,40,194,44,159,74,129,110,89,175"/>
 <area shape="rect" href="group__exponential__tilt__solutions.html#ga44126871eb041af96622c1338605cef8" title=" " alt="" coords="222,55,341,80"/>
 <area shape="poly" title=" " alt="" coords="96,171,138,134,191,97,219,84,222,89,194,102,141,138,99,175"/>
-<area shape="rect" href="group__truncated__gumbel__solutions.html#gaa8558ba000a69d2574f04c8f706e8667" title=" " alt="" coords="438,105,566,131"/>
-<area shape="poly" title=" " alt="" coords="114,171,151,154,192,141,252,129,313,121,423,115,423,120,313,126,253,134,193,146,153,159,117,176"/>
+<area shape="rect" href="group__truncated__gumbel__solutions.html#gaa8558ba000a69d2574f04c8f706e8667" title=" " alt="" coords="438,56,566,82"/>
+<area shape="poly" title=" " alt="" coords="118,171,192,141,312,106,422,81,424,86,314,111,194,146,120,176"/>
 <area shape="rect" href="group__truncated__gumbel__solutions.html#ga8c11d99aae7bbcd2e6d286059e4b0e53" title=" " alt="" coords="193,156,370,182"/>
 <area shape="poly" title=" " alt="" coords="145,183,177,179,177,184,146,188"/>
-<area shape="rect" href="group__tilt__transforms.html#ga29759e590fe46011b7e05c91dac623cb" title=" " alt="" coords="634,204,796,230"/>
-<area shape="poly" title=" " alt="" coords="145,194,618,211,618,216,145,199"/>
-<area shape="rect" href="group__truncated__logistic__solutions.html#ga968f249e10fad15369df4985c528efb6" title=" " alt="" coords="223,307,340,332"/>
-<area shape="poly" title=" " alt="" coords="97,213,139,254,165,275,194,293,209,300,207,305,191,298,162,279,135,258,93,217"/>
-<area shape="rect" href="group__truncated__logistic__solutions.html#gaa297932072c61e83d6cff72358b4a96c" title=" " alt="" coords="198,257,364,283"/>
+<area shape="rect" href="group__tilt__transforms.html#ga29759e590fe46011b7e05c91dac623cb" title=" " alt="" coords="634,200,796,226"/>
+<area shape="poly" title=" " alt="" coords="145,194,618,207,618,213,145,199"/>
+<area shape="rect" href="group__truncated__logistic__solutions.html#ga968f249e10fad15369df4985c528efb6" title=" " alt="" coords="223,257,340,283"/>
 <area shape="poly" title=" " alt="" coords="132,213,194,236,230,249,228,254,192,241,130,218"/>
+<area shape="rect" href="group__truncated__logistic__solutions.html#gaa297932072c61e83d6cff72358b4a96c" title=" " alt="" coords="198,307,364,332"/>
+<area shape="poly" title=" " alt="" coords="97,213,139,254,165,275,194,293,205,298,202,303,191,298,162,279,135,258,93,217"/>
 <area shape="rect" href="group__analytical__solution__helpers.html#ga33ffd426f455e48192a00c25d4ff6fe2" title=" " alt="" coords="208,356,354,397"/>
 <area shape="poly" title=" " alt="" coords="89,213,130,277,160,312,194,343,200,346,197,351,191,347,156,316,126,280,85,216"/>
 <area shape="rect" href="group__analytical__solution__helpers.html#ga63328e760e16acbc3020f24fd5bc50de" title=" " alt="" coords="418,5,586,31"/>
 <area shape="poly" title=" " alt="" coords="351,16,403,16,403,21,351,21"/>
+<area shape="poly" title=" " alt="" coords="328,153,369,135,383,124,392,113,402,102,417,91,427,86,429,90,419,95,405,106,396,116,386,128,371,139,331,158"/>
+<area shape="poly" title=" " alt="" coords="371,175,619,200,619,206,370,180"/>
+<area shape="rect" href="group__truncated__gumbel__solutions.html#ga739c61b3ef954e9d1b358ddf31cb049f" title=" " alt="" coords="444,105,561,131"/>
 <area shape="poly" title=" " alt="" coords="340,153,428,132,429,138,341,158"/>
-<area shape="rect" href="group__truncated__gumbel__solutions.html#ga739c61b3ef954e9d1b358ddf31cb049f" title=" " alt="" coords="444,156,561,182"/>
-<area shape="poly" title=" " alt="" coords="370,166,428,166,428,172,370,172"/>
 <area shape="rect" href="group__truncated__logistic__solutions.html#ga6b93fb4dc9199c70423a7178652288d7" title=" " alt="" coords="450,307,554,332"/>
-<area shape="poly" title=" " alt="" coords="343,281,436,302,435,307,342,286"/>
-<area shape="rect" href="group__truncated__logistic__distributions.html#gab7514f0cb30d15f8de7428ea37592d7c" title=" " alt="" coords="444,359,560,384"/>
-<area shape="poly" title=" " alt="" coords="348,281,371,292,387,305,396,318,405,330,420,343,433,350,431,355,416,347,401,334,392,321,383,308,369,296,346,286"/>
-<area shape="rect" href="group__truncated__logistic__solutions.html#ga33e061b425cbf7e4d2b6630b42f58209" title=" " alt="" coords="460,412,544,438"/>
-<area shape="poly" title=" " alt="" coords="355,281,372,292,384,305,391,318,397,345,403,370,409,383,420,395,447,411,444,415,416,399,405,386,398,372,392,346,386,320,379,308,368,296,352,286"/>
+<area shape="poly" title=" " alt="" coords="365,317,435,317,435,322,365,322"/>
+<area shape="rect" href="group__truncated__logistic__distributions.html#gab7514f0cb30d15f8de7428ea37592d7c" title=" " alt="" coords="444,356,560,382"/>
+<area shape="poly" title=" " alt="" coords="343,330,430,350,429,355,342,336"/>
+<area shape="rect" href="group__truncated__logistic__solutions.html#ga33e061b425cbf7e4d2b6630b42f58209" title=" " alt="" coords="460,409,544,435"/>
+<area shape="poly" title=" " alt="" coords="345,330,371,343,387,355,396,368,405,380,419,392,447,405,444,410,417,396,401,384,392,371,383,359,369,347,343,335"/>
 <area shape="rect" href="group__truncated__logistic__solutions.html#ga621bf196f404054a5f771ad48be230a2" title=" " alt="" coords="436,257,568,283"/>
-<area shape="poly" title=" " alt="" coords="365,268,421,268,421,273,365,273"/>
-<area shape="rect" href="group__tilt__transforms.html#ga5bbaba6c79d115bbc657266cc90fe5df" title=" " alt="" coords="645,352,785,393"/>
-<area shape="poly" title=" " alt="" coords="560,369,629,370,629,375,560,375"/>
-<area shape="rect" href="group__truncated__logistic__solutions.html#gac592e31aa1317b307bb5ca583a5f9344" title=" " alt="" coords="648,417,782,443"/>
-<area shape="poly" title=" " alt="" coords="544,423,632,425,632,431,544,429"/>
-<area shape="rect" href="group__truncated__logistic__solutions.html#ga6a7d567dc3bb43e1c373cbb6d6978aaa" title=" " alt="" coords="844,417,962,443"/>
-<area shape="poly" title=" " alt="" coords="783,428,828,428,828,433,783,433"/>
-<area shape="poly" title=" " alt="" coords="556,254,645,231,647,237,557,259"/>
-<area shape="rect" href="group__truncated__logistic__solutions.html#ga010ce112b5e50ee62ef7ccad45f15f81" title=" " alt="" coords="668,253,762,279"/>
-<area shape="poly" title=" " alt="" coords="568,266,652,265,652,270,568,272"/>
-<area shape="rect" href="group__truncated__logistic__solutions.html#ga881f77d25458ff82fdd7d9addb106ff2" title=" " alt="" coords="668,303,762,328"/>
-<area shape="poly" title=" " alt="" coords="567,281,653,300,652,305,565,286"/>
+<area shape="poly" title=" " alt="" coords="342,303,426,284,427,290,343,309"/>
+<area shape="rect" href="group__tilt__transforms.html#ga5bbaba6c79d115bbc657266cc90fe5df" title=" " alt="" coords="645,348,785,389"/>
+<area shape="poly" title=" " alt="" coords="560,366,629,366,629,372,560,372"/>
+<area shape="rect" href="group__truncated__logistic__solutions.html#gac592e31aa1317b307bb5ca583a5f9344" title=" " alt="" coords="648,413,782,439"/>
+<area shape="poly" title=" " alt="" coords="544,420,632,422,632,427,544,426"/>
+<area shape="rect" href="group__truncated__logistic__solutions.html#ga6a7d567dc3bb43e1c373cbb6d6978aaa" title=" " alt="" coords="844,413,962,439"/>
+<area shape="poly" title=" " alt="" coords="783,424,828,424,828,429,783,429"/>
+<area shape="poly" title=" " alt="" coords="552,254,649,228,650,233,553,259"/>
+<area shape="rect" href="group__truncated__logistic__solutions.html#ga010ce112b5e50ee62ef7ccad45f15f81" title=" " alt="" coords="668,299,762,324"/>
+<area shape="poly" title=" " alt="" coords="569,280,653,297,652,302,568,286"/>
+<area shape="rect" href="group__truncated__logistic__solutions.html#ga881f77d25458ff82fdd7d9addb106ff2" title=" " alt="" coords="668,249,762,275"/>
+<area shape="poly" title=" " alt="" coords="568,265,652,262,653,267,568,270"/>
 </map>
 </div>
 <div class="dynheader">
@@ -421,7 +422,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>1 if the vectorised analytical solution applies, 0 otherwise </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01259">1259</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01262">1262</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -454,7 +455,7 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 <p>Check if the uniform primary log CDF has a C++ version</p>
-<p>These delays use <a class="el" href="group__primary__event__analytical__distributions.html#gaf3549df611c158eaccee850975a1e260">primarycensored_uniform_lcdf()</a> and <a class="el" href="group__primary__event__analytical__distributions.html#ga4946ab57836f3150e1e4dd69ed0f9d99">primarycensored_uniform_lcdf_vectorized()</a>, which have C++ versions. The log-logistic goes through <a class="el" href="group__primary__event__analytical__distributions.html#ga195c8b93bab1c5299e6ebfadd32c8dc2">primarycensored_loglogistic_uniform_lcdf()</a> and <a class="el" href="group__primary__event__analytical__distributions.html#ga25fc62e1e0d4fd08c40727d72d0c82cc">primarycensored_loglogistic_uniform_lcdf_vectorized()</a>, which call them and use the numerical CDF where the solution is ill conditioned.</p>
+<p>These delays use <a class="el" href="group__primary__event__analytical__distributions.html#gaf3549df611c158eaccee850975a1e260">primarycensored_uniform_lcdf()</a> and <a class="el" href="group__primary__event__analytical__distributions.html#ga4946ab57836f3150e1e4dd69ed0f9d99">primarycensored_uniform_lcdf_vectorized()</a>, which have C++ versions. The log-logistic goes through <a class="el" href="group__primary__event__analytical__distributions.html#ga195c8b93bab1c5299e6ebfadd32c8dc2">primarycensored_loglogistic_uniform_lcdf()</a> and <a class="el" href="group__primary__event__analytical__distributions.html#ga25fc62e1e0d4fd08c40727d72d0c82cc">primarycensored_loglogistic_uniform_lcdf_vectorized()</a>, which call them and use the numerical CDF where the solution is ill conditioned. The beta delay stays in Stan: with integer delays and windows its terms are at 0 or past its support, so there is no special function to speed up.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">dist_id</td><td>Distribution identifier for the delay distribution</td></tr>
@@ -463,7 +464,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>1 for lognormal (1), gamma (2), Weibull (3), exponential (4), generalised gamma (5), chi-square (13), inverse gamma (16), normal (18), inverse chi-square (19), Pareto (21), scaled inverse chi-square (22) and log-logistic (29) delays, 0 otherwise </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00041">41</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00044">44</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 
 </div>
 </div>
@@ -566,7 +567,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>1 if the uniform primary terms are valid for the parameters, 0 otherwise </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00062">62</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00065">65</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -640,7 +641,17 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Log of g(t; λ, k) = γ(1 + 1/k, (t/λ)^k) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00257">257</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00262">262</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="group__analytical__solution__helpers_ga2cc78a10c9ffbc81af20655c206acfc4_cgraph.png" border="0" usemap="#agroup__analytical__solution__helpers_ga2cc78a10c9ffbc81af20655c206acfc4_cgraph" alt=""/></div>
+<map name="agroup__analytical__solution__helpers_ga2cc78a10c9ffbc81af20655c206acfc4_cgraph" id="agroup__analytical__solution__helpers_ga2cc78a10c9ffbc81af20655c206acfc4_cgraph">
+<area shape="rect" title=" " alt="" coords="5,5,105,31"/>
+<area shape="rect" href="group__delay__log__cdfs.html#gab7c377752c0162278bf6de74a13ea644" title=" " alt="" coords="153,5,275,31"/>
+<area shape="poly" title=" " alt="" coords="105,16,137,16,137,21,105,21"/>
+</map>
+</div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -677,7 +688,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>x + log(1 + |x|), <code>-inf</code> for <code>-inf</code> </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00517">517</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00520">520</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -720,7 +731,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>log(t F(t)), <code>-inf</code> for t &lt;= 0 </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00659">659</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00662">662</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -768,7 +779,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>r_a(A), at most 1 / (a + 1) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00495">495</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00498">498</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -839,7 +850,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Log of the numerical primary event censored CDF with a uniform primary, at most 0, <code>-inf</code> for d &lt;= 0 </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00620">620</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00623">623</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -881,7 +892,7 @@ Here is the call graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>M_a(1) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00392">392</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00395">395</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -936,7 +947,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>r_a(A) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00466">466</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00469">469</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -1002,7 +1013,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>r_a(A) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00370">370</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00373">373</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -1061,7 +1072,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The term </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00440">440</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00443">443</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -1116,7 +1127,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>M_a(A) - M_a(1) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00410">410</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00413">413</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -1184,7 +1195,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>1 if the numerical CDF is needed, 0 otherwise </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00542">542</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00545">545</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -1229,7 +1240,7 @@ Here is the call graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Vector [log(t * F_T(t)), log(E * tilde F_T(t))], both <code>-inf</code> for t &lt;= 0 </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00775">775</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00778">778</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 
 </div>
 </div>
@@ -1262,7 +1273,7 @@ Here is the call graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Vector [log G(t), -inf], both <code>-inf</code> for t &lt;= 0 </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00705">705</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00708">708</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 
 </div>
 </div>
@@ -1295,7 +1306,7 @@ Here is the call graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Vector [log(t * F_T(t; k)), log(E * F_T(t; k + 1))], both <code>-inf</code> for t &lt;= 0 </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00193">193</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00198">198</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -1364,7 +1375,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Vector [log(t * F_T(t)), log(E * tilde F_T(t))], both <code>-inf</code> for t &lt;= 0 </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00309">309</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00312">312</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 
 </div>
 </div>
@@ -1397,7 +1408,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Vector [log(t * F_T(t)), log(E * tilde F_T(t))], both <code>-inf</code> for t &lt;= 0 </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00875">875</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00878">878</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 
 </div>
 </div>
@@ -1430,7 +1441,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Vector [log(t * F_T(t)), log(E * tilde F_T(t))], both <code>-inf</code> for t &lt;= 0 </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00678">678</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00681">681</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -1487,7 +1498,7 @@ Here is the call graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Vector [log(t * F_T(t)), log(E * tilde F_T(t))] </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00227">227</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00232">232</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 
 </div>
 </div>
@@ -1520,7 +1531,7 @@ Here is the call graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Vector [log G(t), -inf] </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00740">740</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00743">743</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 
 </div>
 </div>
@@ -1553,7 +1564,7 @@ Here is the call graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Vector [log G(t), -inf], both <code>-inf</code> for t &lt;= y_min </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00903">903</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00906">906</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 
 </div>
 </div>
@@ -1593,7 +1604,7 @@ Here is the call graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Log of the primary event censored CDF at d </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00162">162</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00167">167</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 
 </div>
 </div>
@@ -1631,7 +1642,7 @@ Here is the call graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Vector of the two terms at t, see <a class="el" href="#gaccd010f51a29cc10b7f603b8fe9fd6ee">primarycensored_uniform_lcdf_from_terms()</a> </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00948">948</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00951">951</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 
 </div>
 </div>
@@ -1664,7 +1675,7 @@ Here is the call graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Vector [log(t * F_T(t)), log(scale * g(t; lambda, k))], both <code>-inf</code> for t &lt;= 0 </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00279">279</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00282">282</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -1673,6 +1684,8 @@ Here is the call graph for this function:</div>
 <area shape="rect" title=" " alt="" coords="5,5,169,46"/>
 <area shape="rect" href="group__analytical__solution__helpers.html#ga2cc78a10c9ffbc81af20655c206acfc4" title=" " alt="" coords="217,13,316,38"/>
 <area shape="poly" title=" " alt="" coords="169,23,201,23,201,28,169,28"/>
+<area shape="rect" href="group__delay__log__cdfs.html#gab7c377752c0162278bf6de74a13ea644" title=" " alt="" coords="364,13,486,38"/>
+<area shape="poly" title=" " alt="" coords="317,23,348,23,348,28,317,28"/>
 </map>
 </div>
 
