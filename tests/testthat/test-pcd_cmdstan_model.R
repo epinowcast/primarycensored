@@ -77,6 +77,9 @@ test_that("pcd_cmdstan_model recovers true values for simple lognormal data", {
     # Own output_dir per fit: same-seed fits can otherwise reuse CSV names.
     output_dir = withr::local_tempdir(),
     seed = 123,
+    # Inits far in the upper tail have steep gradients that can take a chain
+    # to very large sdlog, where the lognormal gradient is inaccurate
+    init = 0.5,
     chains = 4,
     parallel_chains = 4,
     refresh = 0,
