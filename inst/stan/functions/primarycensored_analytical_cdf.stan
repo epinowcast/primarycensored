@@ -286,10 +286,10 @@ vector primarycensored_weibull_uniform_terms(real t,
   }
   real shape = params[1];
   real scale = params[2];
-  return [
-    log(t) + weibull_lcdf(t | shape, scale),
-    log(scale) + log_weibull_g(t, shape, scale)
-  ]';
+  // Outside the vector literal, as these can reject
+  real log_t_F_T = log(t) + weibull_lcdf(t | shape, scale);
+  real log_E_tF_T = log(scale) + log_weibull_g(t, shape, scale);
+  return [log_t_F_T, log_E_tF_T]';
 }
 
 /**
@@ -319,10 +319,10 @@ vector primarycensored_gengamma_uniform_terms(real t,
   real k = params[3];
   real k_shift = k + inv(shape);
   real log_E = log(scale) + lgamma(k_shift) - lgamma(k);
-  return [
-    log(t) + gengamma_lcdf(t | shape, scale, k),
-    log_E + gengamma_lcdf(t | shape, scale, k_shift)
-  ]';
+  // Outside the vector literal, as these can reject
+  real log_t_F_T = log(t) + gengamma_lcdf(t | shape, scale, k);
+  real log_E_tF_T = log_E + gengamma_lcdf(t | shape, scale, k_shift);
+  return [log_t_F_T, log_E_tF_T]';
 }
 
 // Log-logistic delay. With scale s and shape k, F(x) = 1 / (1 + (x / s)^(-k))
@@ -785,10 +785,10 @@ vector primarycensored_beta_uniform_terms(real t, array[] real params) {
   if (t >= 1) {
     return [log(t), log_E]';
   }
-  return [
-    log(t) + beta_lcdf(t | a, b),
-    log_E + beta_lcdf(t | a + 1, b)
-  ]';
+  // Outside the vector literal, as these can reject
+  real log_t_F_T = log(t) + beta_lcdf(t | a, b);
+  real log_E_tF_T = log_E + beta_lcdf(t | a + 1, b);
+  return [log_t_F_T, log_E_tF_T]';
 }
 
 /**
@@ -882,10 +882,11 @@ vector primarycensored_invgamma_uniform_terms(real t, array[] real params) {
     return rep_vector(negative_infinity(), 2);
   }
   real log_E = log(beta) - log(alpha - 1);
-  return [
-    log(t) + primarycensored_inv_gamma_lcdf(t | alpha, beta),
-    log_E + primarycensored_inv_gamma_lcdf(t | alpha - 1, beta)
-  ]';
+  // Outside the vector literal, as these can reject
+  real log_t_F_T = log(t) + primarycensored_inv_gamma_lcdf(t | alpha, beta);
+  real log_E_tF_T = log_E
+                    + primarycensored_inv_gamma_lcdf(t | alpha - 1, beta);
+  return [log_t_F_T, log_E_tF_T]';
 }
 
 /**
