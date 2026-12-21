@@ -126,12 +126,11 @@ pcens_pmf.default <- function(
     survival = TRUE
   )
   result <- cdf[[2]] - cdf[[1]]
-  # Past the median the CDF difference cancels, the survival one does not
+  # In the upper tail the CDF difference cancels, the survival one does not.
+  # Elsewhere past the median the two are equal.
   ccdf <- attr(cdf, "ccdf")
-  if (!is.null(ccdf)) {
-    upper_half <- cdf[[1]] > 0.5
-    result[upper_half] <- (ccdf[[1]] - ccdf[[2]])[upper_half]
-  }
+  upper_half <- cdf[[1]] > 0.5
+  result[upper_half] <- (ccdf[[1]] - ccdf[[2]])[upper_half]
   if (any(exact)) {
     pwindow <- rep_len(pwindow, n)
     args <- .row_args(object, n)
@@ -172,13 +171,13 @@ pcens_pmf.default <- function(
 #'
 #' @inheritParams pcens_cdf
 #'
-#' @param survival Whether to also return the survival function where the
-#'   method has a form that keeps its precision in the upper tail.
+#' @param survival Whether to also return the survival function. It keeps
+#'   its relative precision in the upper tail where the method has such a
+#'   form, and is one minus the CDF otherwise.
 #'
 #' @return A list like `points` of CDF values, which are 0 at `-Inf` and 1
-#'   at `Inf`. With `survival = TRUE`, and where every method used has such
-#'   a form, a list like it of survival function values is in its `"ccdf"`
-#'   attribute.
+#'   at `Inf`. With `survival = TRUE` a list like it of survival function
+#'   values is in its `"ccdf"` attribute.
 #'
 #' @keywords internal
 .pcens_cdf_pooled <- function(object, points, pwindow,
@@ -200,14 +199,10 @@ pcens_pmf.default <- function(
         .row_object(object, args, rows[[1L]]), batch,
         pwindow[[rows[[1L]]]], use_numeric, survival
       )
-      batch_ccdf <- attr(batch, "ccdf")
-      if (is.null(batch_ccdf)) {
-        ccdf <- NULL
-      }
       for (k in seq_along(cdf)) {
         cdf[[k]][rows] <- batch[[k]]
-        if (!is.null(ccdf)) {
-          ccdf[[k]][rows] <- batch_ccdf[[k]]
+        if (survival) {
+          ccdf[[k]][rows] <- attr(batch, "ccdf")[[k]]
         }
       }
     }
@@ -226,10 +221,12 @@ pcens_pmf.default <- function(
     }
     values <- pcens_cdf(object, pts[finite], pwindow, use_numeric)
     cdf[finite] <- values
-    if (is.null(attr(values, "ccdf"))) {
-      ccdf <- NULL
-    } else {
-      ccdf[finite] <- attr(values, "ccdf")
+    if (survival) {
+      ccdf[finite] <- if (is.null(attr(values, "ccdf"))) {
+        1 - values
+      } else {
+        attr(values, "ccdf")
+      }
     }
   }
   if (length(pts) < length(all_points)) {
@@ -238,7 +235,7 @@ pcens_pmf.default <- function(
     ccdf <- ccdf[index]
   }
   result <- .split_points(cdf, points)
-  if (!is.null(ccdf)) {
+  if (survival) {
     attr(result, "ccdf") <- .split_points(ccdf, points)
   }
   result

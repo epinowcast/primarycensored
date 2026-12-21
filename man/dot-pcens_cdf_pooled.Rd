@@ -24,14 +24,14 @@ even for distributions with analytical solutions. This is primarily
 useful for testing purposes or for settings where the analytical solution
 breaks down.}
 
-\item{survival}{Whether to also return the survival function where the
-method has a form that keeps its precision in the upper tail.}
+\item{survival}{Whether to also return the survival function. It keeps
+its relative precision in the upper tail where the method has such a
+form, and is one minus the CDF otherwise.}
 }
 \value{
 A list like \code{points} of CDF values, which are 0 at \code{-Inf} and 1
-at \code{Inf}. With \code{survival = TRUE}, and where every method used has such
-a form, a list like it of survival function values is in its \code{"ccdf"}
-attribute.
+at \code{Inf}. With \code{survival = TRUE} a list like it of survival function
+values is in its \code{"ccdf"} attribute.
 }
 \description{
 Evaluates \code{\link[=pcens_cdf]{pcens_cdf()}} once at the unique finite points of each set of

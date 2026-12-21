@@ -2,7 +2,7 @@
 % Please edit documentation in R/pcens_cdf.R
 \name{.uniform_window_ccdf}
 \alias{.uniform_window_ccdf}
-\title{Uniform primary survival function past the median}
+\title{Uniform primary survival function in the upper tail}
 \usage{
 .uniform_window_ccdf(d, w, upper_fn, params, share, lower, cdf)
 }
@@ -31,8 +31,9 @@ a delay on the reals.}
 Numeric vector of survival function values, one per delay.
 }
 \description{
-Where the CDF is above 0.5 and the window starts above the delay mean,
-the survival function is \eqn{(H(d) - H(d - w)) / w}, which keeps its
-relative precision in the upper tail. Elsewhere it is one minus the CDF.
+Where the survival function is below 1e-4 and the window starts above
+the delay mean, the survival function is \eqn{(H(d) - H(d - w)) / w},
+which keeps its relative precision in the upper tail. Elsewhere it is one
+minus the CDF.
 }
 \keyword{internal}

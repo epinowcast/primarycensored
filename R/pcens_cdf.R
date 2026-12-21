@@ -484,11 +484,12 @@ pcens_cdf.pcens_pdiscretehazard <- function(
   result
 }
 
-#' Uniform primary survival function past the median
+#' Uniform primary survival function in the upper tail
 #'
-#' Where the CDF is above 0.5 and the window starts above the delay mean,
-#' the survival function is \eqn{(H(d) - H(d - w)) / w}, which keeps its
-#' relative precision in the upper tail. Elsewhere it is one minus the CDF.
+#' Where the survival function is below 1e-4 and the window starts above
+#' the delay mean, the survival function is \eqn{(H(d) - H(d - w)) / w},
+#' which keeps its relative precision in the upper tail. Elsewhere it is one
+#' minus the CDF.
 #'
 #' @inheritParams .uniform_window_cdf
 #'
@@ -504,7 +505,7 @@ pcens_cdf.pcens_pdiscretehazard <- function(
 .uniform_window_ccdf <- function(d, w, upper_fn, params, share, lower, cdf) {
   ccdf <- 1 - cdf
   lo <- d - w
-  upper <- cdf > 0.5 & lo > lower & lo > params$mean & w > 0 &
+  upper <- cdf > 1 - .survival_tail & lo > lower & lo > params$mean & w > 0 &
     d <= .narrow_window_ratio * w
   if (any(upper)) {
     ccdf[upper] <- pmax.int(0, .uniform_endpoint_diff(
@@ -551,6 +552,10 @@ pcens_cdf.pcens_pdiscretehazard <- function(
 .upper_tail_ratio <- 1e3
 # Delays more than this many windows wide use the mean of the delay CDF
 .narrow_window_ratio <- 1e6
+# Below this survival function masses are taken from the survival form, as
+# a difference of CDFs loses more than 1e-12 of its relative precision per
+# unit of delay
+.survival_tail <- 1e-4
 
 #' Uniform primary CDF for finite delays and positive windows
 #'
