@@ -151,7 +151,7 @@ test_that("a custom primary without a CDF matches a new_pcens object", {
   )
 })
 
-test_that("fitdistdoublecens gives the same fit when rebuilding per call", {
+test_that("the fitdistdoublecens likelihood is the dprimarycensored one", {
   skip_if_not_installed("fitdistrplus")
   withr::local_seed(101)
   n <- 100
@@ -172,16 +172,13 @@ test_that("fitdistdoublecens gives the same fit when rebuilding per call", {
       start = list(shape = 1, scale = 1), truncation_check_multiplier = NULL
     )
   }
-  cached <- fit()
+  fitted <- fit()
 
-  # Drop the cache so every evaluation builds a new object and groups
-  fit_state <- .fit_pcens_state
-  testthat::local_mocked_bindings(
-    .fit_pcens_state = function(cache, ...) fit_state(NULL, ...)
-  )
-  rebuilt <- fit()
-
-  expect_identical(cached$estimate, rebuilt$estimate)
-  expect_identical(cached$loglik, rebuilt$loglik)
-  expect_identical(cached$vcov, rebuilt$vcov)
+  # The fit's likelihood is the sum of dprimarycensored() log densities
+  loglik <- sum(log(dprimarycensored(
+    censdata$left, pgamma,
+    pwindow = censdata$pwindow, swindow = 1, D = censdata$D,
+    shape = fitted$estimate[["shape"]], scale = fitted$estimate[["scale"]]
+  )))
+  expect_equal(fitted$loglik, loglik, tolerance = 1e-12)
 })

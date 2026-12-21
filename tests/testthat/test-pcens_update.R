@@ -191,28 +191,6 @@ test_that("update.pcens with check = FALSE skips validation", {
   expect_identical(update(obj, 2, check = FALSE)$args, obj$args)
 })
 
-test_that(".fit_pcens_state updates the cached object without checks", {
-  cache <- new.env(parent = emptyenv())
-  state <- .fit_pcens_state(
-    cache, pgamma, dunif, list(), NULL, list(shape = 1.5, scale = 2)
-  )
-  expect_identical(state$obj$args, list(shape = 1.5, scale = 2))
-  state <- .fit_pcens_state(
-    cache, pgamma, dunif, list(), NULL, list(shape = 3, scale = 0.7)
-  )
-  expect_identical(state$obj$args, list(shape = 3, scale = 0.7))
-  fresh <- new_pcens(pgamma, dunif, list(), shape = 3, scale = 0.7)
-  expect_identical(
-    pcens_cdf(state$obj, q = c(1, 5), pwindow = 1),
-    pcens_cdf(fresh, q = c(1, 5), pwindow = 1)
-  )
-  # An unchecked update accepts a name that update() would reject
-  state <- .fit_pcens_state(
-    cache, pgamma, dunif, list(), NULL, list(shap = 3)
-  )
-  expect_true("shap" %in% names(state$obj$args))
-})
-
 test_that("update() adding a Gamma scale to a rate errors in pcens_cdf()", {
   o <- new_pcens(pgamma, dunif, primary_args = list(), shape = 2, rate = 1)
   u <- update(o, scale = 2)

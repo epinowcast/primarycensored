@@ -105,6 +105,49 @@ test_that("Stan analytic step CDF matches R pprimarycensored", {
       info = sprintf("expgrowth mismatch at d = %s", d)
     )
   }
+
+  # Truncated Gumbel primary, pwindow = 3, mu = 1, beta = 0.5
+  for (d in d_vals) {
+    stan_val <- primarycensored_cdf(
+      d, 26L, packed_params, 3.0, 0, Inf, 4L, c(1, 0.5)
+    )
+    r_ref <- pprimarycensored(
+      d, pdiscretestep,
+      dprimary = dtgumbel, primary_args = list(mu = 1, beta = 0.5),
+      pwindow = 3.0,
+      boundaries = boundaries_vals, pmf = pmf_vals
+    )
+    expect_equal(stan_val, r_ref,
+      tolerance = 1e-6,
+      info = sprintf("tgumbel mismatch at d = %s", d)
+    )
+  }
+})
+
+test_that("the analytic step CDF with a truncated Gumbel primary matches
+  the ODE path", {
+  d <- c(0.5, 1.5, 2.5, 4, 5.5)
+  analytic <- vapply(
+    d, primarycensored_cdf, numeric(1), 26L, packed_params, 3, 0, Inf, 4L,
+    c(1, 0.5)
+  )
+  ode <- vapply(
+    d, primarycensored_numeric_cdf, numeric(1), 26L, packed_params, 3, 4L,
+    c(1, 0.5)
+  )
+  # The step CDF has kinks, so the ODE path is accurate to about 1e-4
+  expect_lt(max(abs(analytic - ode)), 1e-4)
+})
+
+test_that("step and hazard delays are analytic for every primary", {
+  for (dist_id in 26:28) {
+    for (primary_id in 1:4) {
+      expect_identical(
+        check_for_analytical(dist_id, primary_id), 1L,
+        info = sprintf("dist_id = %d, primary_id = %d", dist_id, primary_id)
+      )
+    }
+  }
 })
 
 test_that(

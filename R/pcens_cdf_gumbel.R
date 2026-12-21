@@ -1,24 +1,26 @@
-#' Method for a normal delay with a truncated Gumbel primary
+#' Methods for delays with a truncated Gumbel primary
 #'
-#' Analytical primary event censored CDF for a normal delay distribution with
-#' a truncated Gumbel primary event window, the [dtgumbel()] primary
-#' distribution. It honours `use_numeric`, and uses a numerical method where
-#' the series below is not accurate.
+#' Analytical primary event censored CDFs for normal, exponential and gamma
+#' delay distributions with a truncated Gumbel primary event window, the
+#' [dtgumbel()] primary distribution. They honour `use_numeric`, and use a
+#' numerical method where the series below is not accurate.
 #'
 #' @inheritParams pcens_cdf
 #'
 #' @details
-#' For a normal delay the CDF is a series of the transforms of
-#' [pcens_cdf_exptilt] at the tilts \eqn{n / \beta}, derived in
-#' `vignette("analytic-solutions")`.
+#' The CDF is a series of the transforms of [pcens_cdf_exptilt] at the tilts
+#' \eqn{n / \beta}, derived in `vignette("analytic-solutions")`.
 #' The relative error of the series is estimated for each `q`, and the
 #' numerical method is used for that `q` where the estimate is above 1e-8.
 #' It is also used for every `q` where \eqn{\mu / \beta} is above `log(15)`
-#' or the window is narrow relative to \eqn{\beta}.
+#' or the window is narrow relative to \eqn{\beta}, and for exponential and
+#' gamma delays whose rate is not above the largest tilt.
 #'
 #' Other delays use the numerical method of [pcens_cdf.default()], which
 #' integrates this primary in a variable in which the integrand is smooth, so
 #' it also resolves a window density that is a narrow spike.
+#' For lognormal, Weibull and generalised gamma delays the series is slower
+#' than the numerical method, so it is not used.
 #'
 #' @inherit pcens_cdf return
 #'
@@ -32,6 +34,13 @@
 #'   primary_args = list(mu = 0.5, beta = 0.5), mean = 3, sd = 2
 #' )
 #' pcens_cdf(pnorm_obj, q = c(-1, 3, 8), pwindow = 2)
+#'
+#' # Gamma delay with a rate above the largest tilt of the series
+#' pgamma_obj <- new_pcens(
+#'   pdist = pgamma, dprimary = dtgumbel,
+#'   primary_args = list(mu = 0, beta = 3), shape = 20, rate = 8
+#' )
+#' pcens_cdf(pgamma_obj, q = c(1, 2.5, 4), pwindow = 1)
 NULL
 
 #' @rdname pcens_cdf_gumbel
@@ -42,6 +51,41 @@ pcens_cdf.pcens_pnorm_dtgumbel <- function(
   pwindow,
   use_numeric = FALSE
 ) {
+  .pcens_cdf_gumbel(object, q, pwindow, use_numeric)
+}
+
+#' @rdname pcens_cdf_gumbel
+#' @export
+pcens_cdf.pcens_pexp_dtgumbel <- function(
+  object,
+  q,
+  pwindow,
+  use_numeric = FALSE
+) {
+  .pcens_cdf_gumbel(object, q, pwindow, use_numeric)
+}
+
+#' @rdname pcens_cdf_gumbel
+#' @export
+pcens_cdf.pcens_pgamma_dtgumbel <- function(
+  object,
+  q,
+  pwindow,
+  use_numeric = FALSE
+) {
+  .pcens_cdf_gumbel(object, q, pwindow, use_numeric)
+}
+
+#' Primary event censored CDF for a delay with a truncated Gumbel series
+#'
+#' Shared implementation of the [pcens_cdf_gumbel] methods.
+#'
+#' @inheritParams pcens_cdf
+#'
+#' @return Vector of computed primary event censored CDFs.
+#'
+#' @noRd
+.pcens_cdf_gumbel <- function(object, q, pwindow, use_numeric = FALSE) {
   primary <- .gumbel_primary_args(object)
   if (length(pwindow) != 1L || !is.finite(pwindow) || pwindow <= 0) {
     return(pcens_cdf.default(object, q, pwindow, use_numeric))
@@ -135,10 +179,37 @@ pcens_cdf.pcens_pnorm_dtgumbel <- function(
     return(FALSE)
   }
   xi <- .gumbel_n_terms(log_s0) / beta
+  if (!.pcens_tilt_available(object, xi)) {
+    return(FALSE)
+  }
+  log(.Machine$double.eps) + log1p(.gumbel_log_size(object, xi)) +
+    exp(log_s0) <= log(.gumbel_screen_tol)
+}
+
+#' Size of the log transform at the largest tilt of the Gumbel series
+#'
+#' The log of the moment generating function at `xi`, which bounds the log
+#' transforms of the series.
+#'
+#' @inheritParams pcens_cdf
+#'
+#' @param xi The largest tilt, below the rate for exponential and gamma
+#'   delays.
+#'
+#' @return The size, non-negative.
+#'
+#' @noRd
+.gumbel_log_size <- function(object, xi) {
+  if (inherits(object, "pcens_pexp")) {
+    rate <- .exp_rate(object)
+    return(log(rate) - log(rate - xi))
+  }
+  if (inherits(object, "pcens_pgamma")) {
+    p <- .gamma_shape_rate(object)
+    return(p$shape * (log(p$rate) - log(p$rate - xi)))
+  }
   p <- .norm_mean_sd(object)
-  size <- xi * abs(p$mean) + 0.5 * (xi * p$sd)^2
-  log(.Machine$double.eps) + log1p(size) + exp(log_s0) <=
-    log(.gumbel_screen_tol)
+  xi * abs(p$mean) + 0.5 * (xi * p$sd)^2
 }
 
 #' Truncated Gumbel primary censored CDF for a finite positive window

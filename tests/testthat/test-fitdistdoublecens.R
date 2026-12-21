@@ -161,6 +161,16 @@ test_that(".build_pcens_closures reads parameter names when start is NULL", {
   expect_true(all(c("shape", "rate") %in% names(formals(closures$dpcens_dist))))
 })
 
+test_that("fitdistdoublecens reports a missing D column before using it", {
+  expect_error(
+    fitdistdoublecens(
+      data.frame(left = 1:3, right = 2:4, pwindow = 1),
+      distr = "gamma", start = list(shape = 1, rate = 1)
+    ),
+    "Missing required columns: D"
+  )
+})
+
 test_that("fitdistdoublecens handles errors correctly", {
   # Test with missing columns
   expect_error(

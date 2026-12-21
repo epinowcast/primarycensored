@@ -276,15 +276,15 @@ inline Node weibull_node(double t, double k, double lambda, bool grad) {
   if (t <= 0) {
     return nd;
   }
-  // As pow(t * inv(scale), shape) in Stan, so the values match exactly
-  const double x = std::pow(t * (1 / lambda), k);
+  // As log_weibull_g() in Stan, so the values match exactly
+  const double log_x = k * (std::log(t) - std::log(lambda));
   const double a = 1 + 1 / k;
-  const double log_P_a = stan::math::gamma_lcdf(x, a, 1.0);
+  const double log_P_a = gamma_lcdf_logx(log_x, a);
   nd.log_tF = std::log(t) + stan::math::weibull_lcdf(t, k, lambda);
   nd.log_M = std::log(lambda) + (log_P_a + stan::math::lgamma(a));
   if (grad) {
     const double r = std::exp(nd.log_M - nd.log_tF);
-    const double L_a = dlogP_da(a, std::log(x), log_P_a);
+    const double L_a = dlogP_da(a, log_x, log_P_a);
     nd.dG[0] = r * (L_a + stan::math::digamma(a)) / (k * k);
     nd.dG[1] = -r / lambda;
   }

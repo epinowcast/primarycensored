@@ -7,17 +7,26 @@ pwindows <- c(1, 2)
 series_tol <- 1e-8
 public_tol <- 1e-5
 
-test_that("only normal delays use the series", {
+test_that("normal, exponential and gamma delays use the series", {
   local_mocked_bindings(
     .gumbel_lcdf = function(...) stop("series used", call. = FALSE)
   )
-  for (family in families) {
+  for (family in gumbel_series_families()) {
     obj <- gumbel_object(family, 0, 1)
-    if (identical(family$pdist, pnorm)) {
-      expect_error(pcens_cdf(obj, 3, 2), "series used", info = family$label)
-    } else {
-      expect_no_error(pcens_cdf(obj, 3, 2))
-    }
+    expect_error(pcens_cdf(obj, 0.5, 2), "series used", info = family$label)
+  }
+  # Rates below the largest tilt, and delays whose series is slower than
+  # the numerical method
+  others <- c(
+    families[1:3],
+    list(
+      list(pdist = pweibull, args = list(shape = 1.5, scale = 3)),
+      list(pdist = plnorm, args = list(meanlog = 1, sdlog = 0.5))
+    )
+  )
+  for (family in others) {
+    obj <- gumbel_object(family, 0, 1)
+    expect_no_error(pcens_cdf(obj, 0.5, 2))
   }
 })
 
@@ -134,7 +143,32 @@ test_that("a large window value falls back to the numerical path", {
   expect_identical(pcens_cdf(obj, q, 1), pcens_cdf.default(obj, q, 1))
 })
 
-test_that("exponential and gamma delays use the numerical path", {
+test_that("exponential and gamma series around the rate threshold", {
+  # mu = 0 and beta = 1 need tilts up to N / beta = 20
+  xi <- .gumbel_n_terms(0) / 1
+  q <- c(0.01, 0.05, 0.1, 0.3, 1, 2)
+  cases <- list(
+    list(pdist = pexp, args = list(rate = xi + 0.5), series = TRUE),
+    list(pdist = pexp, args = list(rate = xi - 0.5), series = FALSE),
+    list(pdist = pgamma, args = list(shape = 2, rate = xi + 0.5),
+         series = TRUE),
+    list(pdist = pgamma, args = list(shape = 2, rate = xi - 0.5),
+         series = FALSE)
+  )
+  for (case in cases) {
+    obj <- gumbel_object(case, 0, 1)
+    label <- paste(deparse(case$args), "series", case$series)
+    expect_identical(.gumbel_available(obj, 0, 1), case$series, label = label)
+    expected <- gumbel_reference(q, 1, 0, 1, gumbel_cdf(case), TRUE)
+    expect_lt(
+      max_rel_diff(pcens_cdf(obj, q, 1), expected), series_tol,
+      label = label
+    )
+  }
+})
+
+test_that("exponential and gamma delays with low rates use the numerical
+  path", {
   q <- c(0.5, 3, 8)
   for (family in families[1:2]) {
     obj <- gumbel_object(family, 0, 1)

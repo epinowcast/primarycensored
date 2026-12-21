@@ -64,12 +64,14 @@ jobs:
           # however it may be correct enougth to compile but still contain
           # soft depreciated syntax and so we check the syntax again below
           # and test the output.
+          # The functions with a C++ version are declared without a body.
+          # cmdstanr from 1.0.0 always allows that and rejects the option.
+          stanc_options <- list()
+          if (utils::packageVersion("cmdstanr") < "1.0.0") {
+            stanc_options <- list("allow-undefined")
+          }
           message <- capture.output(
-            model$check_syntax(
-              pedantic = TRUE,
-              # The functions with a C++ version are declared without a body
-              stanc_options = list("allow-undefined")
-            ),
+            model$check_syntax(pedantic = TRUE, stanc_options = stanc_options),
             type = "message"
           )
           message

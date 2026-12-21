@@ -2,19 +2,22 @@
 % Please edit documentation in R/fitdistdoublecens.R
 \name{.recycle_params}
 \alias{.recycle_params}
-\title{Recycle observation settings to a given length}
+\title{Match observation settings to the evaluation points}
 \usage{
 .recycle_params(params, n)
 }
 \arguments{
 \item{params}{A data frame of per-observation settings.}
 
-\item{n}{Number of rows to return.}
+\item{n}{Number of evaluation points.}
 }
 \value{
-\code{params} with its rows recycled or cut to \code{n} rows.
+\code{params} as a list of settings, each of length 1 or \code{n}.
 }
 \description{
-Recycle observation settings to a given length
+fitdistrplus checks the density and CDF on short test vectors, so the
+settings are recycled to their length. A setting shared by every row is
+reduced to one value, which takes the faster path for a single value in
+\code{\link[=pcens_pmf]{pcens_pmf()}} and \code{\link[=pprimarycensored]{pprimarycensored()}}.
 }
 \keyword{internal}
