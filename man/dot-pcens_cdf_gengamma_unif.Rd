@@ -4,7 +4,7 @@
 \alias{.pcens_cdf_gengamma_unif}
 \title{Analytical primary event censored CDF for the generalised gamma}
 \usage{
-.pcens_cdf_gengamma_unif(q, pwindow, shape, scale, k)
+.pcens_cdf_gengamma_unif(q, pwindow, shape, scale, k, log_scale = log(scale))
 }
 \arguments{
 \item{q}{Vector of quantiles}
@@ -14,6 +14,8 @@ observed primary event, in which case the delay CDF is used directly.}
 
 \item{shape, scale, k}{Generalised gamma parameters in the Stacy
 parameterisation of \code{flexsurv::pgengamma.orig()}.}
+
+\item{log_scale}{Log of \code{scale}, for scales that underflow.}
 }
 \value{
 Vector of computed primary event censored CDFs

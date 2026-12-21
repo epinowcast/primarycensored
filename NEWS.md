@@ -59,6 +59,9 @@
 
 ## Bug fixes
 
+- `pcens_cdf()` no longer returns NaN for a `flexsurv::pgengamma()` delay with a uniform primary and a small `Q`, such as `Q = 1e-3`.
+  The analytical solution now works with the log of the generalised gamma scale, which underflows to 0 for small `Q`.
+  See #415.
 - The Stan functions now use the exact solution for step and discrete hazard delays with a truncated Gumbel primary, as `pcens_cdf()` does, in place of numerical integration.
 - `pcens_cdf()` now errors for a Gamma delay given both `rate` and `scale` on the analytical paths, as `pgamma()` and the numerical path do, and warns where the two agree.
   Before, an object built with both, or updated with `update()` to have both, gave a value from the analytical path and an error from the numerical one.
