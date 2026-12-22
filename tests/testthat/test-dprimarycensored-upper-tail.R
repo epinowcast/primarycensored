@@ -148,3 +148,22 @@ test_that("dprimarycensored matches the CDF difference in the bulk", {
   )
   expect_equal(pmf, diff(cdf), tolerance = 1e-12)
 })
+
+test_that("dprimarycensored keeps generalised gamma tail masses at small Q", {
+  skip_if_not_installed("flexsurv")
+  delays <- c(5, 20, 80)
+  surv <- function(t) {
+    flexsurv::pgengamma(t, 1, 0.6, 1e-3, lower.tail = FALSE)
+  }
+  expected <- vapply(delays, function(d) {
+    integrate(
+      function(p) surv(d - p) - surv(d + 1 - p), 0, 1,
+      rel.tol = 1e-10, abs.tol = 0
+    )$value
+  }, numeric(1))
+  masses <- dprimarycensored(
+    delays, flexsurv::pgengamma,
+    mu = 1, sigma = 0.6, Q = 1e-3
+  )
+  expect_equal(masses / expected, rep(1, 3), tolerance = 1e-9)
+})
