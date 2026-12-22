@@ -522,6 +522,75 @@ test_that("the exponential, normal, chi-square and beta methods use the
   )
 })
 
+test_that("the gamma, lognormal, Weibull and generalised gamma methods use
+  the numerical path for arguments they do not handle", {
+  q <- c(0.5, 2, 6)
+  objs <- list(
+    new_pcens(pgamma, dunif, list(), shape = 2, rate = 1, lower.tail = FALSE),
+    new_pcens(pgamma, dunif, list(), shape = 2, scale = 1, lower.tail = FALSE),
+    new_pcens(
+      plnorm, dunif, list(), meanlog = 0.5, sdlog = 0.6, lower.tail = FALSE
+    ),
+    new_pcens(
+      pweibull, dunif, list(), shape = 1.5, scale = 2, lower.tail = FALSE
+    )
+  )
+  if (requireNamespace("flexsurv", quietly = TRUE)) {
+    objs <- c(objs, list(
+      new_pcens(
+        flexsurv::pgengamma.orig, dunif, list(),
+        shape = 1.5, scale = 2, k = 0.8, lower.tail = FALSE
+      ),
+      new_pcens(
+        flexsurv::pgengamma, dunif, list(),
+        mu = 1, sigma = 0.6, Q = 0.5, lower.tail = FALSE
+      )
+    ))
+  }
+  for (obj in objs) {
+    expect_identical(
+      pcens_cdf(obj, q, 1), pcens_cdf(obj, q, 1, use_numeric = TRUE),
+      info = paste(class(obj)[1], toString(names(obj$args)))
+    )
+  }
+  # The upper tail is one minus the CDF from numerical integration
+  expect_equal(
+    pcens_cdf(objs[[1]], q, 1),
+    vapply(q, function(x) {
+      1 - integrate(function(p) pgamma(x - p, 2, 1), 0, 1)$value
+    }, numeric(1)),
+    tolerance = 1e-6
+  )
+})
+
+test_that("an upper tail delay gives one minus the empirical CDF of
+  rprimarycensored samples", {
+  set.seed(412)
+  n <- 1e5
+  cases <- list(
+    list(pgamma, rgamma, list(shape = 2, rate = 1)),
+    list(plnorm, rlnorm, list(meanlog = 0.5, sdlog = 0.6)),
+    list(pweibull, rweibull, list(shape = 1.5, scale = 2))
+  )
+  for (case in cases) {
+    draws <- do.call(
+      rprimarycensored,
+      c(list(n, case[[2]], pwindow = 1, swindow = 0), case[[3]])
+    )
+    q <- stats::quantile(draws, c(0.1, 0.5, 0.9))
+    obj <- do.call(
+      new_pcens,
+      c(list(case[[1]], dunif, list(), lower.tail = FALSE), case[[3]])
+    )
+    # Within five standard errors of the empirical survival function
+    expect_close(
+      unname(pcens_cdf(obj, q, 1)),
+      vapply(q, function(x) mean(draws > x), numeric(1)),
+      rtol = 0, atol = 8e-3, info = class(obj)[1]
+    )
+  }
+})
+
 test_that("the normal method evaluates vector means per point and is
   centred on the mean", {
   q <- c(-3, 0.5, 2, 6)
