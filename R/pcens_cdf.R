@@ -904,7 +904,8 @@ pcens_cdf.pcens_pgengamma.orig_dunif <- function(
   }
 
   return(.pcens_cdf_gengamma_unif(
-    q, pwindow, shape, scale, k, isTRUE(object$survival)
+    q, pwindow, shape, scale, k,
+    survival = isTRUE(object$survival)
   ))
 }
 
@@ -941,7 +942,7 @@ pcens_cdf.pcens_pgengamma_dunif <- function(
 
   return(.pcens_cdf_gengamma_unif(
     q, pwindow,
-    shape = p$shape, scale = p$scale, k = p$k,
+    shape = p$shape, scale = p$scale, k = p$k, log_scale = p$log_scale,
     survival = isTRUE(object$survival)
   ))
 }
@@ -956,31 +957,36 @@ pcens_cdf.pcens_pgengamma_dunif <- function(
 #' @param shape,scale,k Generalised gamma parameters in the Stacy
 #'  parameterisation of `flexsurv::pgengamma.orig()`.
 #'
+#' @param log_scale Log of `scale`, for scales that underflow.
+#'
 #' @inheritParams .pcens_cdf_uniform
 #'
 #' @inherit pcens_cdf return
 #'
 #' @keywords internal
 .pcens_cdf_gengamma_unif <- function(q, pwindow, shape, scale, k,
+                                     log_scale = log(scale),
                                      survival = FALSE) {
+  # On the log scale as the scale can underflow when k is large
+  stacy_x <- function(t, p) exp(p$shape * (log(t) - p$log_scale))
   # The partial expectation distribution has shape k + 1 / shape
   terms_fn <- function(t, p) {
-    x <- (t / p$scale)^p$shape
+    x <- stacy_x(t, p)
     t * pgamma(x, p$k) - p$mean * pgamma(x, p$k_shift)
   }
   upper_fn <- function(t, p) {
-    x <- (t / p$scale)^p$shape
+    x <- stacy_x(t, p)
     t * pgamma(x, p$k, lower.tail = FALSE) -
       p$mean * pgamma(x, p$k_shift, lower.tail = FALSE)
   }
-  delay_cdf <- function(t, p) pgamma((t / p$scale)^p$shape, p$k)
+  delay_cdf <- function(t, p) pgamma(stacy_x(t, p), p$k)
 
   k_shift <- k + 1 / shape
   .pcens_cdf_uniform(
     q, pwindow, terms_fn, upper_fn, delay_cdf,
     list(
-      shape = shape, scale = scale, k = k, k_shift = k_shift,
-      mean = scale * exp(lgamma(k_shift) - lgamma(k))
+      shape = shape, log_scale = log_scale, k = k, k_shift = k_shift,
+      mean = exp(log_scale + lgamma(1 / shape) - lbeta(k, 1 / shape))
     ),
     survival = survival
   )
