@@ -121,16 +121,24 @@ pcens_pmf.default <- function(
     lower[exact] <- -Inf
     upper[exact] <- -Inf
   }
-  cdf <- .pcens_cdf_pooled(object, list(lower, upper, L, D), pwindow)
+  cdf <- .pcens_cdf_pooled(
+    object, list(lower, upper, L, D), pwindow,
+    survival = TRUE
+  )
   result <- cdf[[2]] - cdf[[1]]
+  # In the upper tail the CDF difference cancels, the survival one does not.
+  # Elsewhere past the median the two are equal.
+  ccdf <- attr(cdf, "ccdf")
+  upper_half <- which(cdf[[1]] > 0.5)
+  result[upper_half] <- (ccdf[[1]] - ccdf[[2]])[upper_half]
   if (any(exact)) {
     pwindow <- rep_len(pwindow, n)
-    args <- .row_args(object, n)
-    keys <- lapply(unname(unlist(args, recursive = FALSE)), `[`, exact)
+    row_args <- .row_args(object, n)
+    keys <- lapply(unname(unlist(row_args, recursive = FALSE)), `[`, exact)
     for (rows in do.call(.row_groups, c(list(pwindow[exact]), keys))) {
       rows <- which(exact)[rows]
       result[rows] <- .pcens_density(
-        .row_object(object, args, rows[1]), x[rows], pwindow[rows[1]]
+        .row_object(object, row_args, rows[1]), x[rows], pwindow[rows[1]]
       )
     }
   }
@@ -163,32 +171,42 @@ pcens_pmf.default <- function(
 #'
 #' @inheritParams pcens_cdf
 #'
+#' @param survival Whether to also return the survival function. It keeps
+#'   its relative precision in the upper tail where the method has such a
+#'   form, and is one minus the CDF otherwise.
+#'
 #' @return A list like `points` of CDF values, which are 0 at `-Inf` and 1
-#'   at `Inf`.
+#'   at `Inf`. With `survival = TRUE` a list like it of survival function
+#'   values is in its `"ccdf"` attribute.
 #'
 #' @keywords internal
 .pcens_cdf_pooled <- function(object, points, pwindow,
-                              use_numeric = FALSE) {
+                              use_numeric = FALSE, survival = FALSE) {
   n <- max(lengths(c(points, list(pwindow))))
-  args <- .row_args(object, n)
-  keys <- unname(unlist(args, recursive = FALSE))
+  row_args <- .row_args(object, n)
+  keys <- unname(unlist(row_args, recursive = FALSE))
   if (length(pwindow) > 1L || length(keys) > 0L) {
     pwindow <- rep_len(pwindow, n)
     # Single points, such as L and D, are kept as they are in every batch
     vary <- lengths(points) > 1L
     points[vary] <- lapply(points[vary], rep_len, n)
     cdf <- rep(list(numeric(n)), length(points))
+    ccdf <- if (survival) cdf
     for (rows in do.call(.row_groups, c(list(pwindow), keys))) {
       batch <- points
       batch[vary] <- lapply(points[vary], `[`, rows)
       batch <- .pcens_cdf_pooled(
-        .row_object(object, args, rows[[1L]]), batch,
-        pwindow[[rows[[1L]]]], use_numeric
+        .row_object(object, row_args, rows[[1L]]), batch,
+        pwindow[[rows[[1L]]]], use_numeric, survival
       )
       for (k in seq_along(cdf)) {
         cdf[[k]][rows] <- batch[[k]]
+        if (survival) {
+          ccdf[[k]][rows] <- attr(batch, "ccdf")[[k]]
+        }
       }
     }
+    attr(cdf, "ccdf") <- ccdf
     return(cdf)
   }
   all_points <- unlist(points, use.names = FALSE)
@@ -196,20 +214,51 @@ pcens_pmf.default <- function(
   # Infinite points are not evaluated, as some analytical methods give NaN
   finite <- !is.infinite(pts)
   cdf <- as.numeric(pts == Inf)
+  ccdf <- if (survival) 1 - cdf
   if (any(finite)) {
-    cdf[finite] <- pcens_cdf(object, pts[finite], pwindow, use_numeric)
+    if (survival) {
+      object$survival <- TRUE
+    }
+    values <- pcens_cdf(object, pts[finite], pwindow, use_numeric)
+    cdf[finite] <- values
+    if (survival) {
+      ccdf[finite] <- if (is.null(attr(values, "ccdf"))) {
+        1 - values
+      } else {
+        attr(values, "ccdf")
+      }
+    }
   }
   if (length(pts) < length(all_points)) {
-    cdf <- cdf[match(all_points, pts)]
+    index <- match(all_points, pts)
+    cdf <- cdf[index]
+    ccdf <- ccdf[index]
   }
-  if (length(all_points) == length(points)) {
-    return(as.list(cdf))
+  result <- .split_points(cdf, points)
+  if (survival) {
+    attr(result, "ccdf") <- .split_points(ccdf, points)
   }
-  # Split back into the elements of `points`
+  result
+}
+
+#' Split values back into a list like the points they were computed at
+#'
+#' @param values Numeric vector with one value per element of
+#'   `unlist(points)`.
+#'
+#' @param points List of numeric vectors of points.
+#'
+#' @return A list like `points` of the values.
+#'
+#' @keywords internal
+.split_points <- function(values, points) {
+  if (length(values) == length(points)) {
+    return(as.list(values))
+  }
   done <- 0
   for (k in seq_along(points)) {
     len <- length(points[[k]])
-    points[[k]] <- cdf[done + seq_len(len)]
+    points[[k]] <- values[done + seq_len(len)]
     done <- done + len
   }
   points
@@ -234,7 +283,7 @@ pcens_pmf.default <- function(
 #' @keywords internal
 .row_args <- function(object, n) {
   sets <- list(args = object$pdist, primary_args = object$dprimary)
-  lapply(stats::setNames(nm = names(sets)), function(set) {
+  lapply(setNames(nm = names(sets)), function(set) {
     x <- object[[set]]
     if (n <= 1L || length(x) == 0L ||
           !is.null(attr(sets[[set]], "vector_param"))) {

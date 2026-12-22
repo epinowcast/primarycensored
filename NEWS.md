@@ -62,6 +62,11 @@
 - The Stan uniform primary solutions for Weibull, generalised gamma, beta and inverse gamma delays now reject a bad proposal rather than crash the sampler.
   An error raised while building their return vector aborted CmdStan.
   See #432.
+- `dprimarycensored()` and the Stan log PMFs now keep upper tail masses below about 1e-16, which were lost as a difference of two CDFs close to 1.
+  Where the survival function is below 1e-4, the mass is taken as a difference of survival functions from the integrated delay survival function.
+  In R this covers the uniform primary analytical solutions, and in Stan lognormal, gamma and Weibull delays with a uniform primary.
+  The Stan analytical log CDF for these delays uses the same form far past the delay mean, where it was wrong by up to 5e-3 or `-inf`.
+  See #436, #437 and #392.
 - `check_pdist()`, and the functions that call it with `check = TRUE`, no longer draw random numbers, so they leave the random number stream unchanged.
   See #477.
 - The Stan functions now use the exact solution for step and discrete hazard delays with a truncated Gumbel primary, as `pcens_cdf()` does, in place of numerical integration.

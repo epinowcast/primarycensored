@@ -195,7 +195,9 @@ test_that("pprimarycensored and dprimarycensored agree on a lattice where
     p_up <- do.call(
       pprimarycensored, c(list(q = x + 1, L = 0, D = 81), args)
     )
-    expect_equal(d, p_up - p_lo, tolerance = 1e-12, info = case$name)
+    # The CDF difference is off by rounding in the upper tail, where the
+    # masses come from the survival function
+    expect_lte(max(abs(d - (p_up - p_lo))), 1e-13, label = case$name)
   }
 })
 

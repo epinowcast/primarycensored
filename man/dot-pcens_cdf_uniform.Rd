@@ -11,7 +11,8 @@
   upper_fn,
   delay_cdf,
   params,
-  lower = 0
+  lower = 0,
+  survival = FALSE
 )
 }
 \arguments{
@@ -34,9 +35,13 @@ observed primary event, in which case the delay CDF is used directly.}
 
 \item{lower}{Lower end of the delay support, \eqn{L}: 0, or \code{-Inf} for
 a delay on the reals.}
+
+\item{survival}{Whether to also return the survival function, see
+\code{\link[=.uniform_window_ccdf]{.uniform_window_ccdf()}}.}
 }
 \value{
-Numeric vector of CDF values in [0, 1].
+Numeric vector of CDF values in [0, 1]. With
+\code{survival = TRUE} the survival function is in its \code{"ccdf"} attribute.
 }
 \description{
 For a delay with mean \eqn{E} and a uniform primary event window of width
