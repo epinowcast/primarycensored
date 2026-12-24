@@ -18,6 +18,8 @@ var searchData=
   ['check_5ffor_5ftlogis_15',['check_for_tlogis',['../group__truncated__logistic__solutions.html#ga968f249e10fad15369df4985c528efb6',1,'primarycensored_tlogis.stan']]],
   ['check_5ffor_5ftlogis_5fparams_16',['check_for_tlogis_params',['../group__truncated__logistic__solutions.html#gaa297932072c61e83d6cff72358b4a96c',1,'primarycensored_tlogis.stan']]],
   ['check_5ffor_5ftlogis_5fvectorized_17',['check_for_tlogis_vectorized',['../group__truncated__logistic__solutions.html#ga90e2ef0320824605e2f76d91cf9609f9',1,'primarycensored_tlogis.stan']]],
-  ['check_5ffor_5funiform_5fterms_18',['check_for_uniform_terms',['../group__analytical__solution__helpers.html#ga63328e760e16acbc3020f24fd5bc50de',1,'primarycensored_analytical_cdf.stan']]],
-  ['check_5funiform_5fterms_5fparams_19',['check_uniform_terms_params',['../group__analytical__solution__helpers.html#ga33ffd426f455e48192a00c25d4ff6fe2',1,'primarycensored_analytical_cdf.stan']]]
+  ['check_5ffor_5funiform_5fsurvival_18',['check_for_uniform_survival',['../group__analytical__solution__helpers.html#ga84abf86c0885dbe5f89b944e09fdbe39',1,'primarycensored_analytical_cdf.stan']]],
+  ['check_5ffor_5funiform_5fterms_19',['check_for_uniform_terms',['../group__analytical__solution__helpers.html#ga63328e760e16acbc3020f24fd5bc50de',1,'primarycensored_analytical_cdf.stan']]],
+  ['check_5funiform_5fsurvival_5fdelay_20',['check_uniform_survival_delay',['../group__analytical__solution__helpers.html#gae422406255d212e8c929997226224e21',1,'primarycensored_analytical_cdf.stan']]],
+  ['check_5funiform_5fterms_5fparams_21',['check_uniform_terms_params',['../group__analytical__solution__helpers.html#ga33ffd426f455e48192a00c25d4ff6fe2',1,'primarycensored_analytical_cdf.stan']]]
 ];

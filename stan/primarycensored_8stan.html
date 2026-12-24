@@ -108,6 +108,8 @@ $(function(){ initResizable(false); });
 Functions in this File</h2></td></tr>
 <tr class="memitem:ae1d86b1a736b37951f85209433da14a3" id="r_ae1d86b1a736b37951f85209433da14a3"><td class="memItemLeft" align="right" valign="top">real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae1d86b1a736b37951f85209433da14a3">primarycensored_log_cdf_diff</a> (real log_cdf_upper, real log_cdf_lower)</td></tr>
 <tr class="separator:ae1d86b1a736b37951f85209433da14a3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acb32ba9f37f8a50f67d7d45570574f37" id="r_acb32ba9f37f8a50f67d7d45570574f37"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acb32ba9f37f8a50f67d7d45570574f37">primarycensored_in_upper_tail</a> (real log_cdf)</td></tr>
+<tr class="separator:acb32ba9f37f8a50f67d7d45570574f37"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a265a7a4cb9d9f28774aa815d74570f47" id="r_a265a7a4cb9d9f28774aa815d74570f47"><td class="memItemLeft" align="right" valign="top">real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a265a7a4cb9d9f28774aa815d74570f47">primarycensored_log_normalizer</a> (real log_cdf_D, real log_cdf_L, real L)</td></tr>
 <tr class="separator:a265a7a4cb9d9f28774aa815d74570f47"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1bd5e1e0fb7c8162729c535d4e1175d1" id="r_a1bd5e1e0fb7c8162729c535d4e1175d1"><td class="memItemLeft" align="right" valign="top">real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1bd5e1e0fb7c8162729c535d4e1175d1">primarycensored_apply_truncation</a> (real log_cdf, real log_cdf_L, real log_normalizer, real L)</td></tr>
@@ -175,7 +177,7 @@ Functions in this File</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Normalized log CDF value </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored_8stan_source.html#l00058">58</a> of file <a class="el" href="primarycensored_8stan_source.html">primarycensored.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored_8stan_source.html#l00074">74</a> of file <a class="el" href="primarycensored_8stan_source.html">primarycensored.stan</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -205,6 +207,52 @@ Here is the caller graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="600,236,824,233,824,238,600,242"/>
 <area shape="poly" title=" " alt="" coords="556,213,631,192,632,197,558,218"/>
 <area shape="poly" title=" " alt="" coords="389,223,350,216,351,210,390,218"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="acb32ba9f37f8a50f67d7d45570574f37" name="acb32ba9f37f8a50f67d7d45570574f37"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acb32ba9f37f8a50f67d7d45570574f37">&#9670;&#160;</a></span>primarycensored_in_upper_tail()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int primarycensored_in_upper_tail </td>
+          <td>(</td>
+          <td class="paramtype">real</td>          <td class="paramname"><span class="paramname"><em>log_cdf</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Check if a log CDF is in the upper tail</p>
+<p>There the survival function is below 1e-4, and a difference of CDFs loses more than 1e-12 of its relative precision per unit of delay, so masses are taken from the survival function where it is available.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">log_cdf</td><td>Log CDF</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>1 if the CDF is above 1 - 1e-4, 0 otherwise </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="primarycensored_8stan_source.html#l00037">37</a> of file <a class="el" href="primarycensored_8stan_source.html">primarycensored.stan</a>.</p>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="primarycensored_8stan_acb32ba9f37f8a50f67d7d45570574f37_icgraph.png" border="0" usemap="#aprimarycensored_8stan_acb32ba9f37f8a50f67d7d45570574f37_icgraph" alt=""/></div>
+<map name="aprimarycensored_8stan_acb32ba9f37f8a50f67d7d45570574f37_icgraph" id="aprimarycensored_8stan_acb32ba9f37f8a50f67d7d45570574f37_icgraph">
+<area shape="rect" title=" " alt="" coords="404,47,537,88"/>
+<area shape="rect" href="group__primary__censored__vectorized.html#ga32896c0db5b991b56e15c8d204f0763d" title=" " alt="" coords="206,5,354,31"/>
+<area shape="poly" title=" " alt="" coords="389,49,332,34,333,29,390,44"/>
+<area shape="rect" href="group__primary__censored__single.html#ga9dd889406826dfe58ea658440784c9a7" title=" " alt="" coords="206,55,354,80"/>
+<area shape="poly" title=" " alt="" coords="389,70,355,70,355,65,389,65"/>
+<area shape="rect" href="group__primary__censored__vectorized.html#ga11d79d0886e7c1828c78e68aa74e67dc" title=" " alt="" coords="205,104,356,145"/>
+<area shape="poly" title=" " alt="" coords="390,95,351,106,349,101,388,89"/>
+<area shape="rect" href="group__primary__censored__single.html#ga2a1155a9ec8b2007be790fafd45bf0c9" title=" " alt="" coords="8,55,154,80"/>
+<area shape="poly" title=" " alt="" coords="191,70,154,70,154,65,191,65"/>
+<area shape="rect" href="group__primary__censored__vectorized.html#ga7bf306228dadd0b06abc4a583439cdc9" title=" " alt="" coords="5,104,157,145"/>
+<area shape="poly" title=" " alt="" coords="189,128,157,128,157,122,189,122"/>
 </map>
 </div>
 
@@ -295,7 +343,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Log normalizer for truncation </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored_8stan_source.html#l00036">36</a> of file <a class="el" href="primarycensored_8stan_source.html">primarycensored.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored_8stan_source.html#l00052">52</a> of file <a class="el" href="primarycensored_8stan_source.html">primarycensored.stan</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -392,7 +440,7 @@ Here is the caller graph for this function:</div>
 <dl class="section return"><dt>Returns</dt><dd>2-element vector: [log_cdf_L, log_cdf_D]</dd></dl>
 <dl class="section note"><dt>Note</dt><dd>F(L) for finite L is computed via primarycensored_lcdf with internal bounds <code>[0, +inf]</code> for distributions with non-negative support and <code>[-inf, +inf]</code> for distributions with support on the reals, controlled by <code>dist_has_positive_support(dist_id)</code>. The positive-support branch lets the <code>d &lt;= L</code> early-exit short-circuit <code>F(L) = 0</code> for <code>L &lt;= 0</code>, while the real-support branch evaluates the underlying CDF directly so F(L) is non-zero for negative L. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored_8stan_source.html#l00089">89</a> of file <a class="el" href="primarycensored_8stan_source.html">primarycensored.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored_8stan_source.html#l00105">105</a> of file <a class="el" href="primarycensored_8stan_source.html">primarycensored.stan</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">

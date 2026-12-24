@@ -172,6 +172,12 @@ Functions</h2></td></tr>
 <tr class="separator:gac9d640b5a0f8a90df6442a87ccb7270c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga8849f96b10a4044e1e2dfbc40d2e5174" id="r_ga8849f96b10a4044e1e2dfbc40d2e5174"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga8849f96b10a4044e1e2dfbc40d2e5174">check_for_analytical_vectorized</a> (int dist_id, int primary_id, data real pwindow)</td></tr>
 <tr class="separator:ga8849f96b10a4044e1e2dfbc40d2e5174"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga84abf86c0885dbe5f89b944e09fdbe39" id="r_ga84abf86c0885dbe5f89b944e09fdbe39"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga84abf86c0885dbe5f89b944e09fdbe39">check_for_uniform_survival</a> (int dist_id, int primary_id)</td></tr>
+<tr class="separator:ga84abf86c0885dbe5f89b944e09fdbe39"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gada055f543473127b64fca2054e4cc95a" id="r_gada055f543473127b64fca2054e4cc95a"><td class="memItemLeft" align="right" valign="top">real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gada055f543473127b64fca2054e4cc95a">primarycensored_uniform_log_survival_integral</a> (real t, data int dist_id, array[] real params)</td></tr>
+<tr class="separator:gada055f543473127b64fca2054e4cc95a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gae422406255d212e8c929997226224e21" id="r_gae422406255d212e8c929997226224e21"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gae422406255d212e8c929997226224e21">check_uniform_survival_delay</a> (data real d, data int dist_id, array[] real params, data real pwindow)</td></tr>
+<tr class="separator:gae422406255d212e8c929997226224e21"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Description</h2>
 <p>Helper functions for analytical solutions. </p>
@@ -422,7 +428,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>1 if the vectorised analytical solution applies, 0 otherwise </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01263">1263</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01271">1271</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -465,6 +471,56 @@ Here is the caller graph for this function:</div>
 <dl class="section return"><dt>Returns</dt><dd>1 for lognormal (1), gamma (2), Weibull (3), exponential (4), generalised gamma (5), chi-square (13), inverse gamma (16), normal (18), inverse chi-square (19), Pareto (21), scaled inverse chi-square (22) and log-logistic (29) delays, 0 otherwise </dd></dl>
 
 <p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00044">44</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+
+</div>
+</div>
+<a id="ga84abf86c0885dbe5f89b944e09fdbe39" name="ga84abf86c0885dbe5f89b944e09fdbe39"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga84abf86c0885dbe5f89b944e09fdbe39">&#9670;&#160;</a></span>check_for_uniform_survival()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int check_for_uniform_survival </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>dist_id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>primary_id</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Check if the uniform primary solution has a survival form</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">dist_id</td><td>Distribution identifier for the delay distribution </td></tr>
+    <tr><td class="paramname">primary_id</td><td>Distribution identifier for the primary distribution</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>1 for lognormal (1), gamma (2) and Weibull (3) delays with a uniform primary (1), 0 otherwise </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01499">1499</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="group__analytical__solution__helpers_ga84abf86c0885dbe5f89b944e09fdbe39_icgraph.png" border="0" usemap="#agroup__analytical__solution__helpers_ga84abf86c0885dbe5f89b944e09fdbe39_icgraph" alt=""/></div>
+<map name="agroup__analytical__solution__helpers_ga84abf86c0885dbe5f89b944e09fdbe39_icgraph" id="agroup__analytical__solution__helpers_ga84abf86c0885dbe5f89b944e09fdbe39_icgraph">
+<area shape="rect" title=" " alt="" coords="404,55,584,80"/>
+<area shape="rect" href="group__primary__censored__vectorized.html#ga32896c0db5b991b56e15c8d204f0763d" title=" " alt="" coords="206,5,354,31"/>
+<area shape="poly" title=" " alt="" coords="420,53,339,34,340,29,421,48"/>
+<area shape="rect" href="group__primary__censored__single.html#ga9dd889406826dfe58ea658440784c9a7" title=" " alt="" coords="206,55,354,80"/>
+<area shape="poly" title=" " alt="" coords="389,70,355,70,355,65,389,65"/>
+<area shape="rect" href="group__primary__censored__vectorized.html#ga11d79d0886e7c1828c78e68aa74e67dc" title=" " alt="" coords="205,104,356,145"/>
+<area shape="poly" title=" " alt="" coords="430,87,357,107,356,102,428,82"/>
+<area shape="rect" href="group__primary__censored__single.html#ga2a1155a9ec8b2007be790fafd45bf0c9" title=" " alt="" coords="8,55,154,80"/>
+<area shape="poly" title=" " alt="" coords="191,70,154,70,154,65,191,65"/>
+<area shape="rect" href="group__primary__censored__vectorized.html#ga7bf306228dadd0b06abc4a583439cdc9" title=" " alt="" coords="5,104,157,145"/>
+<area shape="poly" title=" " alt="" coords="189,128,157,128,157,122,189,122"/>
+</map>
+</div>
 
 </div>
 </div>
@@ -533,6 +589,69 @@ Here is the caller graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="600,188,824,188,824,194,600,194"/>
 <area shape="poly" title=" " alt="" coords="563,163,631,147,632,152,564,169"/>
 <area shape="poly" title=" " alt="" coords="388,181,354,177,355,172,389,176"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="gae422406255d212e8c929997226224e21" name="gae422406255d212e8c929997226224e21"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gae422406255d212e8c929997226224e21">&#9670;&#160;</a></span>check_uniform_survival_delay()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int check_uniform_survival_delay </td>
+          <td>(</td>
+          <td class="paramtype">data real</td>          <td class="paramname"><span class="paramname"><em>d</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">data int</td>          <td class="paramname"><span class="paramname"><em>dist_id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">array[]real</td>          <td class="paramname"><span class="paramname"><em>params</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">data real</td>          <td class="paramname"><span class="paramname"><em>pwindow</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Check if the uniform primary survival form applies at a delay</p>
+<p>The window must start past the delay mean. Before it the integrated survival function is close to the mean and its difference cancels. Only for delays where <a class="el" href="#ga84abf86c0885dbe5f89b944e09fdbe39">check_for_uniform_survival()</a> is 1.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">d</td><td>Delay </td></tr>
+    <tr><td class="paramname">dist_id</td><td>Distribution identifier </td></tr>
+    <tr><td class="paramname">params</td><td>Array of distribution parameters </td></tr>
+    <tr><td class="paramname">pwindow</td><td>Primary event window</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>1 if pwindow is positive and d - pwindow is above the delay mean, 0 otherwise </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01583">1583</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="group__analytical__solution__helpers_gae422406255d212e8c929997226224e21_icgraph.png" border="0" usemap="#agroup__analytical__solution__helpers_gae422406255d212e8c929997226224e21_icgraph" alt=""/></div>
+<map name="agroup__analytical__solution__helpers_gae422406255d212e8c929997226224e21_icgraph" id="agroup__analytical__solution__helpers_gae422406255d212e8c929997226224e21_icgraph">
+<area shape="rect" title=" " alt="" coords="404,47,562,88"/>
+<area shape="rect" href="group__primary__censored__vectorized.html#ga32896c0db5b991b56e15c8d204f0763d" title=" " alt="" coords="206,5,354,31"/>
+<area shape="poly" title=" " alt="" coords="389,47,336,34,337,29,390,42"/>
+<area shape="rect" href="group__primary__censored__single.html#ga9dd889406826dfe58ea658440784c9a7" title=" " alt="" coords="206,55,354,80"/>
+<area shape="poly" title=" " alt="" coords="389,70,355,70,355,65,389,65"/>
+<area shape="rect" href="group__primary__censored__vectorized.html#ga11d79d0886e7c1828c78e68aa74e67dc" title=" " alt="" coords="205,104,356,145"/>
+<area shape="poly" title=" " alt="" coords="395,95,356,106,354,101,394,90"/>
+<area shape="rect" href="group__primary__censored__single.html#ga2a1155a9ec8b2007be790fafd45bf0c9" title=" " alt="" coords="8,55,154,80"/>
+<area shape="poly" title=" " alt="" coords="191,70,154,70,154,65,191,65"/>
+<area shape="rect" href="group__primary__censored__vectorized.html#ga7bf306228dadd0b06abc4a583439cdc9" title=" " alt="" coords="5,104,157,145"/>
+<area shape="poly" title=" " alt="" coords="189,128,157,128,157,122,189,122"/>
 </map>
 </div>
 
@@ -1605,6 +1724,45 @@ Here is the call graph for this function:</div>
 <dl class="section return"><dt>Returns</dt><dd>Log of the primary event censored CDF at d </dd></dl>
 
 <p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l00167">167</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+
+</div>
+</div>
+<a id="gada055f543473127b64fca2054e4cc95a" name="gada055f543473127b64fca2054e4cc95a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gada055f543473127b64fca2054e4cc95a">&#9670;&#160;</a></span>primarycensored_uniform_log_survival_integral()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">real primarycensored_uniform_log_survival_integral </td>
+          <td>(</td>
+          <td class="paramtype">real</td>          <td class="paramname"><span class="paramname"><em>t</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">data int</td>          <td class="paramname"><span class="paramname"><em>dist_id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">array[]real</td>          <td class="paramname"><span class="paramname"><em>params</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Compute the log of the integrated delay survival function</p>
+<p>K(t) = int_t^inf S_T(x) dx = E tilde S_T(t) - t S_T(t), the upper tail counterpart of the uniform primary terms. It is the delay mean E at t &lt;= 0. For a gamma delay with y = rate * t, rate K(t) = y^k e^{-y} / Gamma(k) + (k - y) Q(k, y), and for a Weibull delay K(t) = scale Gamma(1 + 1/k) Q(1/k, (t / scale)^k), with Q the regularised upper incomplete gamma function. Only for delays where <a class="el" href="#ga84abf86c0885dbe5f89b944e09fdbe39">check_for_uniform_survival()</a> is 1.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">t</td><td>Time </td></tr>
+    <tr><td class="paramname">dist_id</td><td>Distribution identifier </td></tr>
+    <tr><td class="paramname">params</td><td>Array of distribution parameters</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>log K(t) </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01521">1521</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 
 </div>
 </div>

@@ -163,6 +163,10 @@ Functions</h2></td></tr>
 <tr class="separator:gaf3549df611c158eaccee850975a1e260"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga4946ab57836f3150e1e4dd69ed0f9d99" id="r_ga4946ab57836f3150e1e4dd69ed0f9d99"><td class="memItemLeft" align="right" valign="top">vector&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga4946ab57836f3150e1e4dd69ed0f9d99">primarycensored_uniform_lcdf_vectorized</a> (data int start, data int n, data int dist_id, array[] real params, data real pwindow)</td></tr>
 <tr class="separator:ga4946ab57836f3150e1e4dd69ed0f9d99"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gab0ee4fbb0cf84730408c9e72fd0b1087" id="r_gab0ee4fbb0cf84730408c9e72fd0b1087"><td class="memItemLeft" align="right" valign="top">real&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gab0ee4fbb0cf84730408c9e72fd0b1087">primarycensored_uniform_lccdf</a> (data real d, data int dist_id, array[] real params, data real pwindow)</td></tr>
+<tr class="separator:gab0ee4fbb0cf84730408c9e72fd0b1087"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga31942d92b992583697d35bf2633b057f" id="r_ga31942d92b992583697d35bf2633b057f"><td class="memItemLeft" align="right" valign="top">vector&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga31942d92b992583697d35bf2633b057f">primarycensored_uniform_lccdf_vectorized</a> (data int start, data int n, data int dist_id, array[] real params, data real pwindow)</td></tr>
+<tr class="separator:ga31942d92b992583697d35bf2633b057f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Description</h2>
 <p>Core functions for computing analytical solutions. </p>
@@ -231,7 +235,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Primary event censored CDF, normalized over [L, D] if truncation is applied </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01236">1236</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01244">1244</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -329,7 +333,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Primary event censored log CDF, normalized over [L, D] if truncation is applied </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01191">1191</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01199">1199</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -466,7 +470,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Vector whose element d is the log CDF at d, for d in start:n. Elements before start are not computed. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01298">1298</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01306">1306</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -657,7 +661,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Vector whose element d is the log CDF at d, for d in start:n. Elements before start are not computed. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01393">1393</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01401">1401</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 
 </div>
 </div>
@@ -705,6 +709,128 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
+<a id="gab0ee4fbb0cf84730408c9e72fd0b1087" name="gab0ee4fbb0cf84730408c9e72fd0b1087"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gab0ee4fbb0cf84730408c9e72fd0b1087">&#9670;&#160;</a></span>primarycensored_uniform_lccdf()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">real primarycensored_uniform_lccdf </td>
+          <td>(</td>
+          <td class="paramtype">data real</td>          <td class="paramname"><span class="paramname"><em>d</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">data int</td>          <td class="paramname"><span class="paramname"><em>dist_id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">array[]real</td>          <td class="paramname"><span class="paramname"><em>params</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">data real</td>          <td class="paramname"><span class="paramname"><em>pwindow</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Compute the uniform primary censored log survival function at a delay</p>
+<p>The survival function is (K(d - pwindow) - K(d)) / pwindow, see <a class="el" href="group__analytical__solution__helpers.html#gada055f543473127b64fca2054e4cc95a">primarycensored_uniform_log_survival_integral()</a>. Far in the upper tail it keeps its relative precision where one minus the log CDF does not. Only for delays where <a class="el" href="group__analytical__solution__helpers.html#ga84abf86c0885dbe5f89b944e09fdbe39">check_for_uniform_survival()</a> is 1, and where <a class="el" href="group__analytical__solution__helpers.html#gae422406255d212e8c929997226224e21">check_uniform_survival_delay()</a> is 1 at d.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">d</td><td>Delay </td></tr>
+    <tr><td class="paramname">dist_id</td><td>Distribution identifier </td></tr>
+    <tr><td class="paramname">params</td><td>Array of distribution parameters </td></tr>
+    <tr><td class="paramname">pwindow</td><td>Primary event window</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Log of the primary event censored survival function at d, without truncation </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01608">1608</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="group__primary__event__analytical__distributions_gab0ee4fbb0cf84730408c9e72fd0b1087_icgraph.png" border="0" usemap="#agroup__primary__event__analytical__distributions_gab0ee4fbb0cf84730408c9e72fd0b1087_icgraph" alt=""/></div>
+<map name="agroup__primary__event__analytical__distributions_gab0ee4fbb0cf84730408c9e72fd0b1087_icgraph" id="agroup__primary__event__analytical__distributions_gab0ee4fbb0cf84730408c9e72fd0b1087_icgraph">
+<area shape="rect" title=" " alt="" coords="395,23,561,64"/>
+<area shape="rect" href="group__primary__censored__vectorized.html#ga32896c0db5b991b56e15c8d204f0763d" title=" " alt="" coords="199,5,347,31"/>
+<area shape="poly" title=" " alt="" coords="379,34,347,30,348,25,380,29"/>
+<area shape="rect" href="group__primary__censored__single.html#ga9dd889406826dfe58ea658440784c9a7" title=" " alt="" coords="199,55,347,80"/>
+<area shape="poly" title=" " alt="" coords="380,58,348,61,347,56,379,52"/>
+<area shape="rect" href="group__primary__censored__single.html#ga2a1155a9ec8b2007be790fafd45bf0c9" title=" " alt="" coords="5,55,151,80"/>
+<area shape="poly" title=" " alt="" coords="183,70,151,70,151,65,183,65"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="ga31942d92b992583697d35bf2633b057f" name="ga31942d92b992583697d35bf2633b057f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga31942d92b992583697d35bf2633b057f">&#9670;&#160;</a></span>primarycensored_uniform_lccdf_vectorized()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">vector primarycensored_uniform_lccdf_vectorized </td>
+          <td>(</td>
+          <td class="paramtype">data int</td>          <td class="paramname"><span class="paramname"><em>start</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">data int</td>          <td class="paramname"><span class="paramname"><em>n</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">data int</td>          <td class="paramname"><span class="paramname"><em>dist_id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">array[]real</td>          <td class="paramname"><span class="paramname"><em>params</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">data real</td>          <td class="paramname"><span class="paramname"><em>pwindow</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Compute the uniform primary censored log survival function at integer delays</p>
+<p>As <a class="el" href="#gab0ee4fbb0cf84730408c9e72fd0b1087">primarycensored_uniform_lccdf()</a> at each delay. With an integer pwindow the integrated survival function is computed once per delay.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">start</td><td>First delay to compute, where <a class="el" href="group__analytical__solution__helpers.html#gae422406255d212e8c929997226224e21">check_uniform_survival_delay()</a> is 1 </td></tr>
+    <tr><td class="paramname">n</td><td>Last delay to compute, and the length of the result </td></tr>
+    <tr><td class="paramname">dist_id</td><td>Distribution identifier </td></tr>
+    <tr><td class="paramname">params</td><td>Array of distribution parameters </td></tr>
+    <tr><td class="paramname">pwindow</td><td>Primary event window</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Vector whose element d is the log survival function at d, for d in start:n. Elements before start are not computed. </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01636">1636</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="group__primary__event__analytical__distributions_ga31942d92b992583697d35bf2633b057f_icgraph.png" border="0" usemap="#agroup__primary__event__analytical__distributions_ga31942d92b992583697d35bf2633b057f_icgraph" alt=""/></div>
+<map name="agroup__primary__event__analytical__distributions_ga31942d92b992583697d35bf2633b057f_icgraph" id="agroup__primary__event__analytical__distributions_ga31942d92b992583697d35bf2633b057f_icgraph">
+<area shape="rect" title=" " alt="" coords="404,5,570,46"/>
+<area shape="rect" href="group__primary__censored__vectorized.html#ga11d79d0886e7c1828c78e68aa74e67dc" title=" " alt="" coords="205,5,356,46"/>
+<area shape="poly" title=" " alt="" coords="388,28,357,28,357,23,388,23"/>
+<area shape="rect" href="group__primary__censored__vectorized.html#ga7bf306228dadd0b06abc4a583439cdc9" title=" " alt="" coords="5,5,157,46"/>
+<area shape="poly" title=" " alt="" coords="189,28,157,28,157,23,189,23"/>
+</map>
+</div>
+
+</div>
+</div>
 <a id="gaf3549df611c158eaccee850975a1e260" name="gaf3549df611c158eaccee850975a1e260"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#gaf3549df611c158eaccee850975a1e260">&#9670;&#160;</a></span>primarycensored_uniform_lcdf()</h2>
 
@@ -746,7 +872,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Log of the primary event censored CDF at d, without truncation </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01442">1442</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01450">1450</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 
 </div>
 </div>
@@ -797,7 +923,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Vector whose element d is the log CDF at d, for d in start:n. Elements before start are not computed. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01472">1472</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01480">1480</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 
 </div>
 </div>
@@ -848,7 +974,7 @@ Here is the caller graph for this function:</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Vector whose element d is the log CDF at d, for d in start:n. Elements before start are not computed. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01349">1349</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
+<p class="definition">Definition at line <a class="el" href="primarycensored__analytical__cdf_8stan_source.html#l01357">1357</a> of file <a class="el" href="primarycensored__analytical__cdf_8stan_source.html">primarycensored_analytical_cdf.stan</a>.</p>
 
 </div>
 </div>
