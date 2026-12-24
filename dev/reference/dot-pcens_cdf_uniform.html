@@ -92,7 +92,8 @@ and \(E \tilde F(t)\) is the partial expectation
 <span>  <span class="va">upper_fn</span>,</span>
 <span>  <span class="va">delay_cdf</span>,</span>
 <span>  <span class="va">params</span>,</span>
-<span>  lower <span class="op">=</span> <span class="fl">0</span></span>
+<span>  lower <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  survival <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -133,10 +134,16 @@ observed primary event, in which case the delay CDF is used directly.</p></dd>
 <dd><p>Lower end of the delay support, \(L\): 0, or <code>-Inf</code> for
 a delay on the reals.</p></dd>
 
+
+<dt id="arg-survival">survival<a class="anchor" aria-label="anchor" href="#arg-survival"></a></dt>
+<dd><p>Whether to also return the survival function, see
+<code><a href="dot-uniform_window_ccdf.html">.uniform_window_ccdf()</a></code>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>Numeric vector of CDF values in [0, 1].</p>
+    <p>Numeric vector of CDF values in [0, 1]. With
+<code>survival = TRUE</code> the survival function is in its <code>"ccdf"</code> attribute.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>

@@ -9,7 +9,13 @@ depends on no other setting.
 ## Usage
 
 ``` r
-.pcens_cdf_pooled(object, points, pwindow, use_numeric = FALSE)
+.pcens_cdf_pooled(
+  object,
+  points,
+  pwindow,
+  use_numeric = FALSE,
+  survival = FALSE
+)
 ```
 
 ## Arguments
@@ -33,7 +39,14 @@ depends on no other setting.
   testing purposes or for settings where the analytical solution breaks
   down.
 
+- survival:
+
+  Whether to also return the survival function. It keeps its relative
+  precision in the upper tail where the method has such a form, and is
+  one minus the CDF otherwise.
+
 ## Value
 
 A list like `points` of CDF values, which are 0 at `-Inf` and 1 at
-`Inf`.
+`Inf`. With `survival = TRUE` a list like it of survival function values
+is in its `"ccdf"` attribute.

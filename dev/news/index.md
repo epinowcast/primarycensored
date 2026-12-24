@@ -144,6 +144,31 @@
   crash the sampler. An error raised while building their return vector
   aborted CmdStan. See
   [\#432](https://github.com/epinowcast/primarycensored/issues/432).
+- [`dprimarycensored()`](https://primarycensored.epinowcast.org/dev/reference/dprimarycensored.md)
+  and the Stan log PMFs now keep upper tail masses below about 1e-16,
+  which were lost as a difference of two CDFs close to 1. Where the
+  survival function is below 1e-4, the mass is taken as a difference of
+  survival functions from the integrated delay survival function. In R
+  this covers the uniform primary analytical solutions, and in Stan
+  lognormal, gamma and Weibull delays with a uniform primary. The Stan
+  analytical log CDF for these delays uses the same form far past the
+  delay mean, where it was wrong by up to 5e-3 or `-inf`. See
+  [\#436](https://github.com/epinowcast/primarycensored/issues/436),
+  [\#437](https://github.com/epinowcast/primarycensored/issues/437) and
+  [\#392](https://github.com/epinowcast/primarycensored/issues/392).
+- The gamma, lognormal, Weibull and generalised gamma
+  [`pcens_cdf()`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.md)
+  methods now use the numerical path for delay arguments they do not
+  handle, such as `lower.tail`, as the other analytical methods do.
+  Before, they ignored these arguments and returned wrong values. See
+  [\#412](https://github.com/epinowcast/primarycensored/issues/412).
+- [`pcens_cdf()`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.md)
+  no longer returns NaN for a
+  [`flexsurv::pgengamma()`](https://chjackson.github.io/flexsurv/reference/GenGamma.html)
+  delay with a uniform primary and a small `Q`, such as `Q = 1e-3`. The
+  analytical solution now works with the log of the generalised gamma
+  scale, which underflows to 0 for small `Q`. See
+  [\#415](https://github.com/epinowcast/primarycensored/issues/415).
 - [`check_pdist()`](https://primarycensored.epinowcast.org/dev/reference/check_pdist.md),
   and the functions that call it with `check = TRUE`, no longer draw
   random numbers, so they leave the random number stream unchanged. See

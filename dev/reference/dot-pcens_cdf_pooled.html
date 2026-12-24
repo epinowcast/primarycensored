@@ -76,7 +76,13 @@ given per row, as the CDF depends on no other setting.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">.pcens_cdf_pooled</span><span class="op">(</span><span class="va">object</span>, <span class="va">points</span>, <span class="va">pwindow</span>, use_numeric <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">.pcens_cdf_pooled</span><span class="op">(</span></span>
+<span>  <span class="va">object</span>,</span>
+<span>  <span class="va">points</span>,</span>
+<span>  <span class="va">pwindow</span>,</span>
+<span>  use_numeric <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  survival <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -101,11 +107,18 @@ even for distributions with analytical solutions. This is primarily
 useful for testing purposes or for settings where the analytical solution
 breaks down.</p></dd>
 
+
+<dt id="arg-survival">survival<a class="anchor" aria-label="anchor" href="#arg-survival"></a></dt>
+<dd><p>Whether to also return the survival function. It keeps
+its relative precision in the upper tail where the method has such a
+form, and is one minus the CDF otherwise.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A list like <code>points</code> of CDF values, which are 0 at <code>-Inf</code> and 1
-at <code>Inf</code>.</p>
+at <code>Inf</code>. With <code>survival = TRUE</code> a list like it of survival function
+values is in its <code>"ccdf"</code> attribute.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

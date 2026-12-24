@@ -73,7 +73,15 @@ generalised gamma <code><a href="pcens_cdf.html">pcens_cdf()</a></code> methods.
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">.pcens_cdf_gengamma_unif</span><span class="op">(</span><span class="va">q</span>, <span class="va">pwindow</span>, <span class="va">shape</span>, <span class="va">scale</span>, <span class="va">k</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">.pcens_cdf_gengamma_unif</span><span class="op">(</span></span>
+<span>  <span class="va">q</span>,</span>
+<span>  <span class="va">pwindow</span>,</span>
+<span>  <span class="va">shape</span>,</span>
+<span>  <span class="va">scale</span>,</span>
+<span>  <span class="va">k</span>,</span>
+<span>  log_scale <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">scale</span><span class="op">)</span>,</span>
+<span>  survival <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -92,6 +100,15 @@ observed primary event, in which case the delay CDF is used directly.</p></dd>
 <dt id="arg-shape-scale-k">shape, scale, k<a class="anchor" aria-label="anchor" href="#arg-shape-scale-k"></a></dt>
 <dd><p>Generalised gamma parameters in the Stacy
 parameterisation of <code><a href="https://chjackson.github.io/flexsurv/reference/GenGamma.orig.html" class="external-link">flexsurv::pgengamma.orig()</a></code>.</p></dd>
+
+
+<dt id="arg-log-scale">log_scale<a class="anchor" aria-label="anchor" href="#arg-log-scale"></a></dt>
+<dd><p>Log of <code>scale</code>, for scales that underflow.</p></dd>
+
+
+<dt id="arg-survival">survival<a class="anchor" aria-label="anchor" href="#arg-survival"></a></dt>
+<dd><p>Whether to also return the survival function, see
+<code><a href="dot-uniform_window_ccdf.html">.uniform_window_ccdf()</a></code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

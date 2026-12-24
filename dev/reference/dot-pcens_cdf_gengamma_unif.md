@@ -8,7 +8,15 @@ methods.
 ## Usage
 
 ``` r
-.pcens_cdf_gengamma_unif(q, pwindow, shape, scale, k)
+.pcens_cdf_gengamma_unif(
+  q,
+  pwindow,
+  shape,
+  scale,
+  k,
+  log_scale = log(scale),
+  survival = FALSE
+)
 ```
 
 ## Arguments
@@ -26,6 +34,15 @@ methods.
 
   Generalised gamma parameters in the Stacy parameterisation of
   [`flexsurv::pgengamma.orig()`](https://chjackson.github.io/flexsurv/reference/GenGamma.orig.html).
+
+- log_scale:
+
+  Log of `scale`, for scales that underflow.
+
+- survival:
+
+  Whether to also return the survival function, see
+  [`.uniform_window_ccdf()`](https://primarycensored.epinowcast.org/dev/reference/dot-uniform_window_ccdf.md).
 
 ## Value
 

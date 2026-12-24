@@ -16,7 +16,8 @@ partial expectation \\\int_L^t x f(x) dx\\.
   upper_fn,
   delay_cdf,
   params,
-  lower = 0
+  lower = 0,
+  survival = FALSE
 )
 ```
 
@@ -56,9 +57,15 @@ partial expectation \\\int_L^t x f(x) dx\\.
   Lower end of the delay support, \\L\\: 0, or `-Inf` for a delay on the
   reals.
 
+- survival:
+
+  Whether to also return the survival function, see
+  [`.uniform_window_ccdf()`](https://primarycensored.epinowcast.org/dev/reference/dot-uniform_window_ccdf.md).
+
 ## Value
 
-Numeric vector of CDF values in \[0, 1\].
+Numeric vector of CDF values in \[0, 1\]. With `survival = TRUE` the
+survival function is in its `"ccdf"` attribute.
 
 ## Details
 

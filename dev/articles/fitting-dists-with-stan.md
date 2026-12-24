@@ -427,19 +427,19 @@ pcd_fit
     ## Warning: NAs introduced by coercion
 
     ##        variable     mean   median   sd  mad       q5      q95 rhat ess_bulk
-    ##  lp__           -3422.74 -3422.43 1.00 0.72 -3424.65 -3421.79 1.00     1464
-    ##  params[1]          1.54     1.54 0.05 0.05     1.47     1.62 1.00     1117
-    ##  params[2]          0.78     0.78 0.03 0.03     0.73     0.83 1.00     1110
+    ##  lp__           -3422.72 -3422.44 0.93 0.70 -3424.54 -3421.81 1.00     1295
+    ##  params[1]          1.54     1.54 0.04 0.05     1.47     1.62 1.00     1234
+    ##  params[2]          0.78     0.78 0.03 0.03     0.73     0.83 1.00     1245
     ##  np_pmf[1]          1.00     1.00 0.00 0.00     1.00     1.00   NA       NA
-    ##  lpmf_params[1]     1.54     1.54 0.05 0.05     1.47     1.62 1.00     1117
-    ##  lpmf_params[2]     0.78     0.78 0.03 0.03     0.73     0.83 1.00     1110
+    ##  lpmf_params[1]     1.54     1.54 0.04 0.05     1.47     1.62 1.00     1234
+    ##  lpmf_params[2]     0.78     0.78 0.03 0.03     0.73     0.83 1.00     1245
     ##  ess_tail
-    ##      1662
-    ##      1430
-    ##      1378
+    ##      2198
+    ##      1596
+    ##      1389
     ##        NA
-    ##      1430
-    ##      1378
+    ##      1596
+    ##      1389
 
 In this model we have a generic `params` vector that contains the
 parameters for the delay distribution. In this case these are `mu` and
