@@ -14,8 +14,8 @@
 #'   `sigma` default to 0 and 1 as in flexsurv.
 #'
 #' @return A list with `shape`, `scale` and `k` of
-#'   `flexsurv::pgengamma.orig()`, or `NULL` unless `Q` is a single positive
-#'   finite number.
+#'   `flexsurv::pgengamma.orig()` and `log_scale`, or `NULL` unless `Q` is a
+#'   single positive finite number.
 #'
 #' @noRd
 .gengamma_stacy_params <- function(args) {
@@ -23,7 +23,11 @@
   sigma <- if (is.null(args$sigma)) 1 else args$sigma
   Q <- args$Q
   if (is.numeric(Q) && length(Q) == 1L && is.finite(Q) && Q > 0) {
-    list(shape = Q / sigma, scale = exp(mu) * Q^(2 * sigma / Q), k = Q^-2)
+    log_scale <- mu + 2 * sigma / Q * log(Q)
+    list(
+      shape = Q / sigma, scale = exp(log_scale), k = Q^-2,
+      log_scale = log_scale
+    )
   }
 }
 
@@ -50,7 +54,7 @@
   }
   # NaN parameters would silently send every point to the numerical method
   valid <- vapply(
-    p,
+    p[c("shape", "scale", "k")],
     function(x) is.numeric(x) && length(x) == 1L && is.finite(x) && x > 0,
     logical(1)
   )

@@ -23,6 +23,22 @@ real primarycensored_log_cdf_diff(real log_cdf_upper, real log_cdf_lower) {
 }
 
 /**
+  * Check if a log CDF is in the upper tail
+  * @ingroup truncation_helpers
+  *
+  * There the survival function is below 1e-4, and a difference of CDFs
+  * loses more than 1e-12 of its relative precision per unit of delay, so
+  * masses are taken from the survival function where it is available.
+  *
+  * @param log_cdf Log CDF
+  *
+  * @return 1 if the CDF is above 1 - 1e-4, 0 otherwise
+  */
+int primarycensored_in_upper_tail(real log_cdf) {
+  return log_cdf > log1m(1e-4);
+}
+
+/**
   * Compute the log normalizer for truncation: log(F(D) - F(L))
   * @ingroup truncation_helpers
   *
@@ -416,6 +432,20 @@ real primarycensored_lpmf(data int d, data int dist_id, array[] real params,
     );
   }
 
+  // In the upper tail the log CDFs round towards 0 and their difference
+  // cancels, unlike that of the log survival functions
+  real log_mass;
+  if (check_for_uniform_survival(dist_id, primary_id)
+      && primarycensored_in_upper_tail(log_cdf_lower)
+      && check_uniform_survival_delay(d, dist_id, params, pwindow)) {
+    log_mass = primarycensored_log_cdf_diff(
+      primarycensored_uniform_lccdf(d | dist_id, params, pwindow),
+      primarycensored_uniform_lccdf(d_upper | dist_id, params, pwindow)
+    );
+  } else {
+    log_mass = primarycensored_log_cdf_diff(log_cdf_upper, log_cdf_lower);
+  }
+
   // Apply truncation normalization: log((F(d_upper) - F(d)) / (F(D) - F(L))).
   // Skip when F(L) = 0 makes it a no-op (positive support, L <= 0).
   if (!is_inf(D) || L > 0 ||
@@ -453,10 +483,9 @@ real primarycensored_lpmf(data int d, data int dist_id, array[] real params,
     }
 
     real log_normalizer = primarycensored_log_normalizer(log_cdf_D, log_cdf_L, L);
-    return primarycensored_log_cdf_diff(log_cdf_upper, log_cdf_lower)
-           - log_normalizer;
+    return log_mass - log_normalizer;
   } else {
-    return primarycensored_log_cdf_diff(log_cdf_upper, log_cdf_lower);
+    return log_mass;
   }
 }
 
@@ -664,6 +693,25 @@ vector primarycensored_sone_lpmf_vectorized(
 
   log_normalizer = primarycensored_log_normalizer(log_cdf_D, log_cdf_L, L);
 
+  // In the upper tail the log CDFs round towards 0 and their difference
+  // cancels, so the log PMF there is taken from the log survival function
+  int tail_start = upper_interval + 1;
+  vector[upper_interval] log_ccdfs;
+  if (check_for_uniform_survival(dist_id, primary_id)) {
+    for (d in start_idx:upper_interval) {
+      if (primarycensored_in_upper_tail(log_cdfs[d])
+          && check_uniform_survival_delay(d, dist_id, params, pwindow)) {
+        tail_start = d;
+        break;
+      }
+    }
+    if (tail_start <= upper_interval) {
+      log_ccdfs = primarycensored_uniform_lccdf_vectorized(
+        tail_start, upper_interval, dist_id, params, pwindow
+      );
+    }
+  }
+
   // Compute log PMFs: log((F(d) - F(d-1)) / (F(D) - F(L)))
   for (d in 1:upper_interval) {
     if (d <= L) {
@@ -686,6 +734,9 @@ vector primarycensored_sone_lpmf_vectorized(
         primary_id, primary_params
       );
       log_pmfs[d] = primarycensored_log_cdf_diff(log_cdfs[d], log_cdf_0)
+                    - log_normalizer;
+    } else if (d - 1 >= tail_start) {
+      log_pmfs[d] = primarycensored_log_cdf_diff(log_ccdfs[d-1], log_ccdfs[d])
                     - log_normalizer;
     } else {
       // Standard case: PMF = (F(d) - F(d-1)) / normalizer
@@ -813,11 +864,33 @@ real primarycensored_lpmf(data array[] int n, data array[] real points,
       positive_infinity(), primary_id, primary_params
     );
   }
+  // In the upper tail the mass is taken from the log survival function, as
+  // in the per-delay overload
+  array[n_points] int tail = rep_array(0, n_points);
+  vector[n_points] log_ccdfs;
+  if (check_for_uniform_survival(dist_id, primary_id)) {
+    for (k in 1:n_points) {
+      if (primarycensored_in_upper_tail(log_cdfs[k])
+          && check_uniform_survival_delay(points[k], dist_id, params,
+                                          pwindow)) {
+        tail[k] = 1;
+        log_ccdfs[k] = primarycensored_uniform_lccdf(
+          points[k] | dist_id, params, pwindow
+        );
+      }
+    }
+  }
   real lp = 0;
   for (j in 1:size(n)) {
-    lp += n[j] * primarycensored_log_cdf_diff(
-      log_cdfs[upper_index[j]], log_cdfs[lower_index[j]]
-    );
+    if (tail[lower_index[j]] && tail[upper_index[j]]) {
+      lp += n[j] * primarycensored_log_cdf_diff(
+        log_ccdfs[lower_index[j]], log_ccdfs[upper_index[j]]
+      );
+    } else {
+      lp += n[j] * primarycensored_log_cdf_diff(
+        log_cdfs[upper_index[j]], log_cdfs[lower_index[j]]
+      );
+    }
   }
   // Skip the normalization when F(L) = 0 makes it a no-op, as in the
   // per-delay overload

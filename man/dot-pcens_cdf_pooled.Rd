@@ -4,7 +4,13 @@
 \alias{.pcens_cdf_pooled}
 \title{Primary event censored CDF at pooled points}
 \usage{
-.pcens_cdf_pooled(object, points, pwindow, use_numeric = FALSE)
+.pcens_cdf_pooled(
+  object,
+  points,
+  pwindow,
+  use_numeric = FALSE,
+  survival = FALSE
+)
 }
 \arguments{
 \item{object}{A \code{pcens} object.}
@@ -17,10 +23,15 @@
 even for distributions with analytical solutions. This is primarily
 useful for testing purposes or for settings where the analytical solution
 breaks down.}
+
+\item{survival}{Whether to also return the survival function. It keeps
+its relative precision in the upper tail where the method has such a
+form, and is one minus the CDF otherwise.}
 }
 \value{
 A list like \code{points} of CDF values, which are 0 at \code{-Inf} and 1
-at \code{Inf}.
+at \code{Inf}. With \code{survival = TRUE} a list like it of survival function
+values is in its \code{"ccdf"} attribute.
 }
 \description{
 Evaluates \code{\link[=pcens_cdf]{pcens_cdf()}} once at the unique finite points of each set of
