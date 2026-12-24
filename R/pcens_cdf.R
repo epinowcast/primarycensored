@@ -427,11 +427,15 @@ pcens_cdf.pcens_pdiscretehazard <- function(
 #' @param lower Lower end of the delay support, \eqn{L}: 0, or `-Inf` for
 #'  a delay on the reals.
 #'
-#' @return Numeric vector of CDF values in \[0, 1\].
+#' @param survival Whether to also return the survival function, see
+#'  [.uniform_window_ccdf()].
+#'
+#' @return Numeric vector of CDF values in \[0, 1\]. With
+#'  `survival = TRUE` the survival function is in its `"ccdf"` attribute.
 #'
 #' @keywords internal
 .pcens_cdf_uniform <- function(q, pwindow, terms_fn, upper_fn, delay_cdf,
-                               params, lower = 0) {
+                               params, lower = 0, survival = FALSE) {
   .check_pwindow(q, pwindow)
   if (length(q) == 0L) {
     return(numeric(0))
@@ -457,22 +461,58 @@ pcens_cdf.pcens_pdiscretehazard <- function(
     result <- .uniform_window_cdf(
       q, pwindow, terms_fn, upper_fn, delay_cdf, params, share, lower
     )
-    return(pmin.int(1, pmax.int(0, result)))
+  } else {
+    result <- numeric(n)
+    result[q == Inf] <- 1
+    if (any(exact)) {
+      result[exact] <- delay_cdf(q[exact], .index_params(params, exact))
+      active <- active & !exact
+    }
+    if (any(active)) {
+      result[active] <- .uniform_window_cdf(
+        q[active], pwindow[active], terms_fn, upper_fn, delay_cdf,
+        .index_params(params, active), share, lower
+      )
+    }
   }
-
-  result <- numeric(n)
-  result[q == Inf] <- 1
-  if (any(exact)) {
-    result[exact] <- delay_cdf(q[exact], .index_params(params, exact))
-    active <- active & !exact
-  }
-  if (any(active)) {
-    result[active] <- .uniform_window_cdf(
-      q[active], pwindow[active], terms_fn, upper_fn, delay_cdf,
-      .index_params(params, active), share, lower
+  result <- pmin.int(1, pmax.int(0, result))
+  if (survival) {
+    attr(result, "ccdf") <- .uniform_window_ccdf(
+      q, pwindow, upper_fn, params, share, lower, result
     )
   }
-  pmin.int(1, pmax.int(0, result))
+  result
+}
+
+#' Uniform primary survival function in the upper tail
+#'
+#' Where the survival function is below 1e-4 and the window starts above
+#' the delay mean, the survival function is \eqn{(H(d) - H(d - w)) / w},
+#' which keeps its relative precision in the upper tail. Elsewhere it is one
+#' minus the CDF.
+#'
+#' @inheritParams .uniform_window_cdf
+#'
+#' @param d Delays.
+#'
+#' @param w Primary event windows, one per delay.
+#'
+#' @param cdf CDF values at `d`, one per delay.
+#'
+#' @return Numeric vector of survival function values, one per delay.
+#'
+#' @keywords internal
+.uniform_window_ccdf <- function(d, w, upper_fn, params, share, lower, cdf) {
+  ccdf <- 1 - cdf
+  lo <- d - w
+  upper <- cdf > 1 - .survival_tail & lo > lower & lo > params$mean & w > 0 &
+    d <= .narrow_window_ratio * w
+  if (any(upper)) {
+    ccdf[upper] <- pmax.int(0, .uniform_endpoint_diff(
+      upper_fn, d[upper], lo[upper], .index_params(params, upper), share
+    ) / w[upper])
+  }
+  ccdf
 }
 
 #' Check the delays and windows of a uniform primary CDF
@@ -512,6 +552,10 @@ pcens_cdf.pcens_pdiscretehazard <- function(
 .upper_tail_ratio <- 1e3
 # Delays more than this many windows wide use the mean of the delay CDF
 .narrow_window_ratio <- 1e6
+# Below this survival function masses are taken from the survival form, as
+# a difference of CDFs loses more than 1e-12 of its relative precision per
+# unit of delay
+.survival_tail <- 1e-4
 
 #' Uniform primary CDF for finite delays and positive windows
 #'
@@ -643,15 +687,13 @@ pcens_cdf.pcens_pgamma_dunif <- function(
   pwindow,
   use_numeric = FALSE
 ) {
-  if (isTRUE(use_numeric)) {
-    return(
-      pcens_cdf.default(object, q, pwindow, use_numeric)
-    )
+  delay_args <- .delay_args(object, c("shape", "rate", "scale"), use_numeric)
+  if (is.null(delay_args)) {
+    return(pcens_cdf.default(object, q, pwindow, use_numeric))
   }
-  # Extract Gamma distribution parameters
-  shape <- object$args$shape
-  scale <- object$args$scale
-  rate <- object$args$rate
+  shape <- delay_args$shape
+  scale <- delay_args$scale
+  rate <- delay_args$rate
   # if we don't have scale get from rate
   if (is.null(scale) && !is.null(rate)) {
     scale <- 1 / rate
@@ -679,7 +721,8 @@ pcens_cdf.pcens_pgamma_dunif <- function(
 
   .pcens_cdf_uniform(
     q, pwindow, terms_fn, upper_fn, delay_cdf,
-    list(shape = shape, scale = scale, mean = shape * scale)
+    list(shape = shape, scale = scale, mean = shape * scale),
+    survival = isTRUE(object$survival)
   )
 }
 
@@ -698,15 +741,12 @@ pcens_cdf.pcens_plnorm_dunif <- function(
   pwindow,
   use_numeric = FALSE
 ) {
-  if (isTRUE(use_numeric)) {
-    return(
-      pcens_cdf.default(object, q, pwindow, use_numeric)
-    )
+  delay_args <- .delay_args(object, c("meanlog", "sdlog"), use_numeric)
+  if (is.null(delay_args)) {
+    return(pcens_cdf.default(object, q, pwindow, use_numeric))
   }
-
-  # Extract Log-Normal distribution parameters
-  mu <- object$args$meanlog
-  sigma <- object$args$sdlog
+  mu <- delay_args$meanlog
+  sigma <- delay_args$sdlog
   if (is.null(mu)) {
     stop(
       "meanlog parameter is required for Log-Normal distribution",
@@ -735,7 +775,8 @@ pcens_cdf.pcens_plnorm_dunif <- function(
 
   .pcens_cdf_uniform(
     q, pwindow, terms_fn, upper_fn, delay_cdf,
-    list(mu = mu, sigma = sigma, mean = exp(mu + 0.5 * sigma^2))
+    list(mu = mu, sigma = sigma, mean = exp(mu + 0.5 * sigma^2)),
+    survival = isTRUE(object$survival)
   )
 }
 
@@ -756,15 +797,12 @@ pcens_cdf.pcens_pweibull_dunif <- function(
   pwindow,
   use_numeric = FALSE
 ) {
-  if (isTRUE(use_numeric)) {
-    return(
-      pcens_cdf.default(object, q, pwindow, use_numeric)
-    )
+  delay_args <- .delay_args(object, c("shape", "scale"), use_numeric)
+  if (is.null(delay_args)) {
+    return(pcens_cdf.default(object, q, pwindow, use_numeric))
   }
-
-  # Extract Weibull distribution parameters
-  shape <- object$args$shape
-  scale <- object$args$scale
+  shape <- delay_args$shape
+  scale <- delay_args$scale
   if (is.null(shape)) {
     stop("shape parameter is required for Weibull distribution", call. = FALSE)
   }
@@ -796,7 +834,8 @@ pcens_cdf.pcens_pweibull_dunif <- function(
     list(
       shape = shape, scale = scale, a = a, lgamma_a = lgamma_a,
       mean = scale * exp(lgamma_a)
-    )
+    ),
+    survival = isTRUE(object$survival)
   )
 }
 
@@ -838,16 +877,13 @@ pcens_cdf.pcens_pgengamma.orig_dunif <- function(
   pwindow,
   use_numeric = FALSE
 ) {
-  if (isTRUE(use_numeric)) {
-    return(
-      pcens_cdf.default(object, q, pwindow, use_numeric)
-    )
+  delay_args <- .delay_args(object, c("shape", "scale", "k"), use_numeric)
+  if (is.null(delay_args)) {
+    return(pcens_cdf.default(object, q, pwindow, use_numeric))
   }
-
-  # Extract generalised gamma (Stacy) distribution parameters
-  shape <- object$args$shape
-  scale <- object$args$scale
-  k <- object$args$k
+  shape <- delay_args$shape
+  scale <- delay_args$scale
+  k <- delay_args$k
   if (is.null(shape)) {
     stop(
       "shape parameter is required for generalised gamma distribution",
@@ -867,7 +903,10 @@ pcens_cdf.pcens_pgengamma.orig_dunif <- function(
     )
   }
 
-  return(.pcens_cdf_gengamma_unif(q, pwindow, shape, scale, k))
+  return(.pcens_cdf_gengamma_unif(
+    q, pwindow, shape, scale, k,
+    survival = isTRUE(object$survival)
+  ))
 }
 
 #' Method for generalised gamma (Prentice parameterisation) delay with
@@ -895,16 +934,16 @@ pcens_cdf.pcens_pgengamma_dunif <- function(
   pwindow,
   use_numeric = FALSE
 ) {
-  p <- .gengamma_stacy_params(object$args)
-  if (isTRUE(use_numeric) || is.null(p)) {
-    return(
-      pcens_cdf.default(object, q, pwindow, use_numeric)
-    )
+  delay_args <- .delay_args(object, c("mu", "sigma", "Q"), use_numeric)
+  p <- if (!is.null(delay_args)) .gengamma_stacy_params(delay_args)
+  if (is.null(p)) {
+    return(pcens_cdf.default(object, q, pwindow, use_numeric))
   }
 
   return(.pcens_cdf_gengamma_unif(
     q, pwindow,
-    shape = p$shape, scale = p$scale, k = p$k
+    shape = p$shape, scale = p$scale, k = p$k, log_scale = p$log_scale,
+    survival = isTRUE(object$survival)
   ))
 }
 
@@ -918,29 +957,38 @@ pcens_cdf.pcens_pgengamma_dunif <- function(
 #' @param shape,scale,k Generalised gamma parameters in the Stacy
 #'  parameterisation of `flexsurv::pgengamma.orig()`.
 #'
+#' @param log_scale Log of `scale`, for scales that underflow.
+#'
+#' @inheritParams .pcens_cdf_uniform
+#'
 #' @inherit pcens_cdf return
 #'
 #' @keywords internal
-.pcens_cdf_gengamma_unif <- function(q, pwindow, shape, scale, k) {
+.pcens_cdf_gengamma_unif <- function(q, pwindow, shape, scale, k,
+                                     log_scale = log(scale),
+                                     survival = FALSE) {
+  # On the log scale as the scale can underflow when k is large
+  stacy_x <- function(t, p) exp(p$shape * (log(t) - p$log_scale))
   # The partial expectation distribution has shape k + 1 / shape
   terms_fn <- function(t, p) {
-    x <- (t / p$scale)^p$shape
+    x <- stacy_x(t, p)
     t * pgamma(x, p$k) - p$mean * pgamma(x, p$k_shift)
   }
   upper_fn <- function(t, p) {
-    x <- (t / p$scale)^p$shape
+    x <- stacy_x(t, p)
     t * pgamma(x, p$k, lower.tail = FALSE) -
       p$mean * pgamma(x, p$k_shift, lower.tail = FALSE)
   }
-  delay_cdf <- function(t, p) pgamma((t / p$scale)^p$shape, p$k)
+  delay_cdf <- function(t, p) pgamma(stacy_x(t, p), p$k)
 
   k_shift <- k + 1 / shape
   .pcens_cdf_uniform(
     q, pwindow, terms_fn, upper_fn, delay_cdf,
     list(
-      shape = shape, scale = scale, k = k, k_shift = k_shift,
-      mean = scale * exp(lgamma(k_shift) - lgamma(k))
-    )
+      shape = shape, log_scale = log_scale, k = k, k_shift = k_shift,
+      mean = exp(log_scale + lgamma(1 / shape) - lbeta(k, 1 / shape))
+    ),
+    survival = survival
   )
 }
 
@@ -983,7 +1031,8 @@ pcens_cdf.pcens_pexp_dunif <- function(
 
   .pcens_cdf_uniform(
     q, pwindow, terms_fn, upper_fn, delay_cdf,
-    list(rate = rate, mean = 1 / rate)
+    list(rate = rate, mean = 1 / rate),
+    survival = isTRUE(object$survival)
   )
 }
 
@@ -1031,7 +1080,8 @@ pcens_cdf.pcens_pnorm_dunif <- function(
 
   .pcens_cdf_uniform(
     q - mu, pwindow, terms_fn, upper_fn, delay_cdf,
-    list(sigma = sigma, mean = 0), lower = -Inf
+    list(sigma = sigma, mean = 0), lower = -Inf,
+    survival = isTRUE(object$survival)
   )
 }
 
@@ -1134,7 +1184,8 @@ pcens_cdf.pcens_pbeta_dunif <- function(
 
   .pcens_cdf_uniform(
     q, pwindow, terms_fn, upper_fn, delay_cdf,
-    list(a = a, b = b, mean = a / (a + b))
+    list(a = a, b = b, mean = a / (a + b)),
+    survival = isTRUE(object$survival)
   )
 }
 
@@ -1212,7 +1263,8 @@ pcens_cdf.pcens_ppareto_dunif <- function(
 
   .pcens_cdf_uniform(
     q, pwindow, terms_fn, upper_fn, delay_cdf,
-    list(a = a, b = b, mean = ifelse(a > 1, a * b / (a - 1), Inf))
+    list(a = a, b = b, mean = ifelse(a > 1, a * b / (a - 1), Inf)),
+    survival = isTRUE(object$survival)
   )
 }
 
@@ -1282,7 +1334,8 @@ pcens_cdf.pcens_pinvgamma_dunif <- function(
 
   .pcens_cdf_uniform(
     q, pwindow, terms_fn, upper_fn, delay_cdf,
-    list(alpha = alpha, beta = scale, mean = scale / (alpha - 1))
+    list(alpha = alpha, beta = scale, mean = scale / (alpha - 1)),
+    survival = isTRUE(object$survival)
   )
 }
 
