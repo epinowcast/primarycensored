@@ -219,10 +219,12 @@ vector primarycensored_gamma_uniform_terms(real t,
   * Compute the uniform primary terms at t for a Lognormal delay
   * @ingroup analytical_solution_helpers
   *
-  * Each term is formed whole and dropped whole. Adding a `-inf` log CDF to
-  * the parameter-dependent `log(t)` or `log_E` first would leave an edge
-  * back to the parameters that `log_sum_exp` differentiates to
-  * `exp(-inf - -inf)`. `t <= 0` underflows on the same test.
+  * The partial expectation is not small where its normal CDF underflows, as
+  * exp(mu + sigma^2 / 2) is large there. Both terms are therefore kept on
+  * the log scale, and dropped only together, for t <= 0 and where log F_T(t)
+  * is below -5e5. They are then constants. Adding a `-inf` log CDF to the
+  * parameter-dependent `log_E` would leave an edge back to the parameters
+  * that `log_sum_exp` differentiates to `exp(-inf - -inf)`.
   *
   * @param t Time (d or q)
   * @param params Array of Lognormal distribution parameters [mu, sigma]
@@ -233,16 +235,19 @@ vector primarycensored_lognormal_uniform_terms(real t,
                                                array[] real params) {
   real mu = params[1];
   real sigma = params[2];
-  real mu_sigma2 = mu + square(sigma);
+  if (t <= 0) {
+    return rep_vector(negative_infinity(), 2);
+  }
+  real z = (log(t) - mu) / sigma;
+  if (z < -1000) {
+    return rep_vector(negative_infinity(), 2);
+  }
   // log E where E = exp(mu + sigma^2/2) is the mean of the delay
   real log_E = mu + 0.5 * square(sigma);
-  real log_t_F_T = lognormal_lcdf_underflows(t, mu, sigma)
-                   ? negative_infinity()
-                   : log(t) + lognormal_lcdf(t | mu, sigma);
-  real log_E_tF_T = lognormal_lcdf_underflows(t, mu_sigma2, sigma)
-                    ? negative_infinity()
-                    : log_E + lognormal_lcdf(t | mu_sigma2, sigma);
-  return [log_t_F_T, log_E_tF_T]';
+  return [
+    log(t) + primarycensored_log_std_normal_cdf(z),
+    log_E + primarycensored_log_std_normal_cdf(z - sigma)
+  ]';
 }
 
 /**

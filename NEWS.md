@@ -59,6 +59,11 @@
 
 ## Bug fixes
 
+- The Stan and C++ log CDFs of a lognormal delay with a uniform primary were wrong for `sdlog` above about 38, where the partial expectation was dropped although it is not small.
+  The C++ gradient was also far too large there, so a chain that reached such a value in warm-up could stay there.
+  The two terms are now both kept on the log scale.
+  Values are also exact, and no longer off by a few units, just before the lower tail of the log CDF underflows.
+  See #411 and #488.
 - The Stan uniform primary solutions for Weibull, generalised gamma, beta and inverse gamma delays now reject a bad proposal rather than crash the sampler.
   An error raised while building their return vector aborted CmdStan.
   See #432.
