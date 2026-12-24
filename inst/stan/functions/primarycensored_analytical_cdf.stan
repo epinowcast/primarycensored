@@ -229,7 +229,8 @@ vector primarycensored_gamma_uniform_terms(real t,
   * @param t Time (d or q)
   * @param params Array of Lognormal distribution parameters [mu, sigma]
   *
-  * @return Vector [log(t * F_T(t)), log(E * tilde F_T(t))]
+  * @return Vector [log(t * F_T(t)), log(E * tilde F_T(t))]. Rejects a mu that
+  * is not finite and a sigma that is not positive and finite.
   */
 vector primarycensored_lognormal_uniform_terms(real t,
                                                array[] real params) {
@@ -237,6 +238,12 @@ vector primarycensored_lognormal_uniform_terms(real t,
   real sigma = params[2];
   if (t <= 0) {
     return rep_vector(negative_infinity(), 2);
+  }
+  if (is_nan(mu) || is_inf(mu)) {
+    reject("Lognormal meanlog must be finite, found ", mu);
+  }
+  if (!(sigma > 0) || is_inf(sigma)) {
+    reject("Lognormal sdlog must be positive finite, found ", sigma);
   }
   real z = (log(t) - mu) / sigma;
   if (z < -1000) {

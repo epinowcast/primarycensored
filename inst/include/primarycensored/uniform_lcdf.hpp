@@ -220,8 +220,8 @@ inline double log_std_normal_cdf(double z) {
  * log scale, and dropped only together, where log F_T(t) is below -5e5.
  *
  * @param t Delay, an integer.
- * @param mu Location on the log scale.
- * @param sigma Scale on the log scale.
+ * @param mu Location on the log scale, finite.
+ * @param sigma Scale on the log scale, positive and finite.
  * @param grad Whether to compute dG.
  * @return The node at t.
  */
@@ -229,6 +229,12 @@ inline Node lognormal_node(double t, double mu, double sigma, bool grad) {
   Node nd;
   if (t <= 0) {
     return nd;
+  }
+  if (!std::isfinite(mu)) {
+    throw std::domain_error("Lognormal meanlog must be finite");
+  }
+  if (!(sigma > 0) || std::isinf(sigma)) {
+    throw std::domain_error("Lognormal sdlog must be positive finite");
   }
   const double log_t = std::log(t);
   const double s2 = sigma * sigma;
