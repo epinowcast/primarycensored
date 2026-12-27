@@ -85,6 +85,7 @@ new_pcens <- function(
 .new_pcens <- function(pdist, dprimary, primary_args, pprimary, args,
                        pdist_name = .dist_name(pdist),
                        dprim_name = .dist_name(dprimary)) {
+  .check_log_p(args)
   obj <- list(
     pdist = pdist,
     dprimary = dprimary,
@@ -140,6 +141,7 @@ new_pcens <- function(
   reusable <- is.function(dprimary) &&
     (is.null(pprimary) || is.function(pprimary))
   if (reusable && identical(.pcens_last$key, key)) {
+    .check_log_p(args)
     obj <- .pcens_last$obj
     obj$args <- args
   } else {
@@ -242,6 +244,7 @@ update.pcens <- function(object, ..., primary_args = NULL, check = TRUE) {
   if (!isFALSE(check)) {
     if (length(new_args) > 0L) {
       .check_named_list(new_args, "Delay parameters passed to update()")
+      .check_log_p(new_args)
     }
     unknown <- nms[!nms %in% names(object$args)]
     if (length(unknown) > 0L) {
@@ -271,6 +274,28 @@ update.pcens <- function(object, ..., primary_args = NULL, check = TRUE) {
     object$dprimary_args <- object$primary_args
   }
   object
+}
+
+#' Check that the delay CDF is not on the log scale
+#'
+#' The delay CDF is integrated over the primary event window, so log values
+#' would give a wrong result.
+#'
+#' @param args Named list of delay distribution parameters.
+#'
+#' @return `NULL` invisibly. Called for its error.
+#'
+#' @keywords internal
+.check_log_p <- function(args) {
+  # R also matches `log` to `log.p`
+  if (isTRUE(args[["log.p"]]) || isTRUE(args[["log"]])) {
+    stop(
+      "log.p must not be TRUE, as the delay CDF is needed on the natural ",
+      "scale. Take the log of the result instead.",
+      call. = FALSE
+    )
+  }
+  invisible(NULL)
 }
 
 #' Check that every element of a list is named
