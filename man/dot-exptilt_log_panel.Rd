@@ -4,12 +4,12 @@
 \alias{.exptilt_log_panel}
 \title{Log integral of the survival function over one panel of the window}
 \usage{
-.exptilt_log_panel(log_survival, start, from, width, pwindow, rho)
+.exptilt_log_panel(log_survival, window_start, from, width, pwindow, rho)
 }
 \arguments{
 \item{log_survival}{Function giving the log survival function.}
 
-\item{start}{Vector of the starts of the windows.}
+\item{window_start}{Vector of the starts of the windows.}
 
 \item{from}{Start of the panel, from the start of the window.}
 

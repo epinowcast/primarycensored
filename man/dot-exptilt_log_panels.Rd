@@ -4,14 +4,14 @@
 \alias{.exptilt_log_panels}
 \title{Log survival function at one delay from panels of the window}
 \usage{
-.exptilt_log_panels(log_survival, start, log_s, pwindow, rho)
+.exptilt_log_panels(log_survival, window_start, log_s, pwindow, rho)
 }
 \arguments{
 \item{log_survival}{Function giving the log survival function.}
 
-\item{start}{Start of the window.}
+\item{window_start}{Start of the window.}
 
-\item{log_s}{Log survival function at \code{start}.}
+\item{log_s}{Log survival function at \code{window_start}.}
 
 \item{pwindow}{Primary event window. Use \code{pwindow = 0} for an exactly
 observed primary event, in which case the delay CDF is used directly.}

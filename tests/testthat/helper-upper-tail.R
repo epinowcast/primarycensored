@@ -84,8 +84,8 @@ ref_short_delay_log_mass <- function(case) {
   # Far more points than the panels use, on a log scale
   u <- seq(log(1e-14), log(case$pwindow), length.out = 2e5 + 1)
   s <- exp(u)
-  start <- case$d - case$pwindow
-  f <- (survival(start + s) - survival(start + 1 + s)) *
+  from <- case$d - case$pwindow
+  f <- (survival(from + s) - survival(from + 1 + s)) *
     exp(-case$r * s) * s
   area <- sum((f[-1] + f[-length(f)]) / 2 * diff(u))
   log(area) + case$r * case$pwindow -

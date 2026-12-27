@@ -283,14 +283,14 @@ pcens_cdf.pcens_pgengamma_dexpgrowth <- function(
     return(ccdf)
   }
   log_survival <- function(t) .pcens_tilt_pair(object, t, 0)[, 2]
-  start <- q[in_tail] - pwindow
-  log_start <- log_survival(start)
+  window_start <- q[in_tail] - pwindow
+  log_start <- log_survival(window_start)
   change <- log_start - log_survival(q[in_tail]) + abs(rho) * pwindow
   # Most delays need one panel, so these are evaluated together
   one <- which(change <= 25)
   if (length(one) > 0L) {
     ccdf[in_tail[one]] <- exp(.exptilt_log_panel(
-      log_survival, start[one], 0, pwindow, pwindow, rho
+      log_survival, window_start[one], 0, pwindow, pwindow, rho
     ))
   }
   for (k in setdiff(seq_along(in_tail), one)) {
@@ -298,7 +298,7 @@ pcens_cdf.pcens_pgengamma_dexpgrowth <- function(
       0
     } else {
       exp(.exptilt_log_panels(
-        log_survival, start[k], log_start[k], pwindow, rho
+        log_survival, window_start[k], log_start[k], pwindow, rho
       ))
     }
   }
@@ -309,7 +309,7 @@ pcens_cdf.pcens_pgengamma_dexpgrowth <- function(
 #'
 #' @param log_survival Function giving the log survival function.
 #'
-#' @param start Vector of the starts of the windows.
+#' @param window_start Vector of the starts of the windows.
 #'
 #' @param from Start of the panel, from the start of the window.
 #'
@@ -321,14 +321,14 @@ pcens_cdf.pcens_pgengamma_dexpgrowth <- function(
 #'   function times the primary density.
 #'
 #' @keywords internal
-.exptilt_log_panel <- function(log_survival, start, from, width, pwindow,
+.exptilt_log_panel <- function(log_survival, window_start, from, width, pwindow,
                                rho) {
   at <- from + 0.5 * width * (1 + .lnorm_rule$x)
-  terms <- log_survival(rep(start, each = length(at)) + at)
-  terms <- matrix(terms, ncol = length(start)) +
+  log_terms <- log_survival(rep(window_start, each = length(at)) + at)
+  log_terms <- matrix(log_terms, ncol = length(window_start)) +
     .lnorm_rule$log_w - rho * (at - 0.5 * pwindow)
-  largest <- apply(terms, 2, max)
-  area <- largest + log(colSums(exp(sweep(terms, 2, largest))))
+  largest <- apply(log_terms, 2, max)
+  area <- largest + log(colSums(exp(sweep(log_terms, 2, largest))))
   u <- 0.5 * abs(rho) * pwindow
   # log(sinh(u) / u), the log mean of exp(-rho (at - pwindow / 2))
   log_mean <- if (u < 1e-2) {
@@ -345,16 +345,16 @@ pcens_cdf.pcens_pgengamma_dexpgrowth <- function(
 #' function is largest, and follow how steep the integrand is.
 #' They stop where the rest of the window is below rounding error.
 #'
-#' @param start Start of the window.
+#' @param window_start Start of the window.
 #'
-#' @param log_s Log survival function at `start`.
+#' @param log_s Log survival function at `window_start`.
 #'
 #' @inheritParams .exptilt_log_panel
 #'
 #' @return Log survival function.
 #'
 #' @keywords internal
-.exptilt_log_panels <- function(log_survival, start, log_s, pwindow, rho) {
+.exptilt_log_panels <- function(log_survival, window_start, log_s, pwindow, rho) {
   total <- -Inf
   from <- 0
   width <- pwindow
@@ -362,13 +362,13 @@ pcens_cdf.pcens_pgengamma_dexpgrowth <- function(
   for (n in 1:101) {
     if (n > 100) width <- pwindow - from
     repeat {
-      log_s_end <- log_survival(start + from + width)
+      log_s_end <- log_survival(window_start + from + width)
       change <- log_s - log_s_end + abs(rho) * width
       if (change <= 25 || width <= smallest || n > 100) break
       width <- max(width * max(min(22 / change, 0.5), 1e-3), smallest)
     }
     panel <- .exptilt_log_panel(
-      log_survival, start, from, width, pwindow, rho
+      log_survival, window_start, from, width, pwindow, rho
     )
     total <- max(total, panel) + log1p(exp(-abs(total - panel)))
     from <- from + width
