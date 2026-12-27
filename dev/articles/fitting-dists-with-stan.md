@@ -369,9 +369,9 @@ primarycensored_fit
 ```
 
     ##  variable     mean   median   sd  mad       q5      q95 rhat ess_bulk ess_tail
-    ##     lp__  -3422.73 -3422.45 0.95 0.71 -3424.62 -3421.80 1.00     1261     1702
-    ##     mu        1.55     1.54 0.05 0.04     1.48     1.63 1.00     1064     1425
-    ##     sigma     0.78     0.78 0.03 0.03     0.73     0.83 1.00     1068     1313
+    ##     lp__  -3422.75 -3422.43 1.02 0.70 -3424.80 -3421.80 1.00     1405     1321
+    ##     mu        1.55     1.54 0.05 0.04     1.48     1.63 1.00     1362     1055
+    ##     sigma     0.78     0.78 0.03 0.03     0.73     0.84 1.00     1406     1248
 
 We see that the model has converged and the diagnostics look good. We
 also see that the posterior means are very near the true parameters and
@@ -427,19 +427,19 @@ pcd_fit
     ## Warning: NAs introduced by coercion
 
     ##        variable     mean   median   sd  mad       q5      q95 rhat ess_bulk
-    ##  lp__           -3422.72 -3422.44 0.93 0.70 -3424.54 -3421.81 1.00     1295
-    ##  params[1]          1.54     1.54 0.04 0.05     1.47     1.62 1.00     1234
-    ##  params[2]          0.78     0.78 0.03 0.03     0.73     0.83 1.00     1245
+    ##  lp__           -3422.73 -3422.42 0.97 0.71 -3424.74 -3421.80 1.00     1392
+    ##  params[1]          1.55     1.55 0.05 0.05     1.48     1.63 1.00     1244
+    ##  params[2]          0.78     0.78 0.03 0.03     0.73     0.84 1.00     1229
     ##  np_pmf[1]          1.00     1.00 0.00 0.00     1.00     1.00   NA       NA
-    ##  lpmf_params[1]     1.54     1.54 0.04 0.05     1.47     1.62 1.00     1234
-    ##  lpmf_params[2]     0.78     0.78 0.03 0.03     0.73     0.83 1.00     1245
+    ##  lpmf_params[1]     1.55     1.55 0.05 0.05     1.48     1.63 1.00     1244
+    ##  lpmf_params[2]     0.78     0.78 0.03 0.03     0.73     0.84 1.00     1229
     ##  ess_tail
-    ##      2198
-    ##      1596
-    ##      1389
+    ##      1735
+    ##      1292
+    ##      1379
     ##        NA
-    ##      1596
-    ##      1389
+    ##      1292
+    ##      1379
 
 In this model we have a generic `params` vector that contains the
 parameters for the delay distribution. In this case these are `mu` and
