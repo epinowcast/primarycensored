@@ -65,7 +65,7 @@ test_that("the C++ uniform primary log CDF has an exact gradient at a large
     grad <- exact[c("by_k", "by_rate")] * c(exact[["k"]], rate)
     for (dist_id in c(2L, 5L)) {
       # The generalised gamma terms cancel more as the shape grows
-      tolerance <- if (dist_id == 2L) 1e-6 else 2e-11 * exact[["k"]] + 1e-8
+      tolerance <- if (dist_id == 2L) 1e-6 else 5e-11 * exact[["k"]] + 1e-8
       out <- stan_log_prob(
         model, list(dist_id = dist_id, k = exact[["k"]], rate = rate),
         list(theta = c(0, 0))

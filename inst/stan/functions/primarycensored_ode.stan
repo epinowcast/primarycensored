@@ -3,31 +3,39 @@
   * @ingroup delay_log_cdfs
   *
   * Returns log P(a, x) for x = exp(log_x).
-  * Below x = (a + 1) / 2 it sums the lower series
+  * Below x = a + 1 it sums the lower series
   * P(a, x) = x^a exp(-x) / Gamma(a + 1) * (1 + x / (a + 1) + ...) in log
-  * space, where `gamma_lcdf()` underflows and its shape gradient is wrong.
-  * The series uses elementary operations, so autodiff is exact.
-  * Elsewhere it calls `gamma_lcdf()`.
+  * space, and above it takes the upper tail from
+  * primarycensored_inv_gamma_lcdf(). Both use elementary operations, so
+  * autodiff is exact. `gamma_lcdf()` is not used, as it underflows in the
+  * lower tail and its shape gradient is NaN or fails for large shapes.
   *
   * @param log_x Log of the argument, log(x)
   * @param a Shape parameter of the Gamma distribution (a > 0)
   *
   * @return log P(a, exp(log_x)). Rejects a shape that is not positive and
-  * finite.
+  * finite, or that needs more than 100,000 terms.
   */
 real gamma_lcdf_logx(real log_x, real a) {
   if (!(a > 0) || is_inf(a)) {
     reject("gamma_lcdf_logx: shape must be positive finite, found ", a);
   }
+  // The CDF is 1. An x that overflows would give a NaN gradient.
+  if (log_x > 700) return 0;
   real x = exp(log_x);
-  if (!(x < 0.5 * (a + 1))) {
-    return gamma_lcdf(x | a, 1);
+  if (x >= a + 1) {
+    return log1m_exp(primarycensored_inv_gamma_lcdf(1 | a, x));
   }
-  // Each term is at most half the one before
   real term = 1;
   real total = 1;
   real n = a;
+  int n_terms = 0;
   while (term > 1e-16 * total) {
+    n_terms += 1;
+    if (n_terms > 100000) {
+      reject("gamma_lcdf_logx: series did not converge for x = ", x,
+             " and a = ", a);
+    }
     n += 1;
     term *= x / n;
     total += term;

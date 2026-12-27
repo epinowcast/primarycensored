@@ -64,7 +64,7 @@
  * lookup also finds them, so they are used even if the Stan bodies are
  * compiled in alongside this header.
  *
- * L_a comes from gamma_log_pq() of gamma_lcdf.hpp, which rejects a shape
+ * L_a comes from gamma_lcdf_logx_da() of exptilt.hpp, which rejects a shape
  * above 1e8.
  */
 
@@ -97,8 +97,8 @@ using Grad = std::array<double, max_params>;
 /**
  * Log CDF of a unit rate gamma from log(x), as gamma_lcdf_logx() in Stan.
  *
- * Sums the lower series below x = (a + 1) / 2 and calls gamma_lcdf()
- * elsewhere.
+ * Sums the lower series below x = (a + 1) / 2, and where gamma_lcdf() is
+ * close to underflow, and calls gamma_lcdf() elsewhere.
  *
  * @param log_x Log of the argument.
  * @param a Shape, positive and finite.
@@ -111,7 +111,10 @@ inline double gamma_lcdf_logx(double log_x, double a) {
   }
   const double x = std::exp(log_x);
   if (!(x < 0.5 * (a + 1))) {
-    return stan::math::gamma_lcdf(x, a, 1.0);
+    const double log_p = stan::math::gamma_lcdf(x, a, 1.0);
+    if (!(log_p < -600)) {
+      return log_p;
+    }
   }
   double term = 1;
   double total = 1;
@@ -124,9 +127,8 @@ inline double gamma_lcdf_logx(double log_x, double a) {
   return a * log_x - x - stan::math::lgamma(a + 1) + std::log(total);
 }
 
-// Defined in gamma_lcdf.hpp, which is included at the end of this file
-inline std::array<double, 2> gamma_log_pq(double log_x, double a,
-                                          std::array<double, 2>* da);
+// Defined in exptilt.hpp, which is included at the end of this file
+inline double gamma_lcdf_logx_da(double log_x, double a, double* dlog_p);
 
 /**
  * Derivative of log P(a, x) with respect to a.
@@ -136,9 +138,9 @@ inline std::array<double, 2> gamma_log_pq(double log_x, double a,
  * @return d log P(a, x) / da.
  */
 inline double dlogP_da(double a, double log_x) {
-  std::array<double, 2> da;
-  gamma_log_pq(log_x, a, &da);
-  return da[0];
+  double dlog_p = 0;
+  gamma_lcdf_logx_da(log_x, a, &dlog_p);
+  return dlog_p;
 }
 
 /**
@@ -1201,6 +1203,6 @@ using ::primarycensored::primarycensored_uniform_lcdf_vectorized;
 }  // namespace math
 }  // namespace stan
 
-#include "gamma_lcdf.hpp"
+#include "exptilt.hpp"
 
 #endif

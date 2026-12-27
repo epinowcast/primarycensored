@@ -54,33 +54,50 @@ namespace primarycensored {
 namespace internal {
 
 /**
+ * Largest shape with a gradient in the shape. The log CDF and log CCDF lose
+ * digits as the shape grows, and the partials with them. Near the mean the
+ * relative error of a partial is about 5e-7 at this shape and 1e-5 at 1e10.
+ */
+constexpr double max_grad_shape = 1e8;
+
+/**
+ * Most steps of the continued fraction, as in Stan. It takes about 70,000
+ * near the mean at `max_grad_shape`.
+ */
+constexpr int max_gamma_steps = 100000;
+
+inline std::array<double, 2> gamma_lcdf_lccdf_logx(double log_x, double a,
+                                                   std::array<double, 2>* da);
+
+/**
  * Log CDF of a unit rate gamma from log(x), as gamma_lcdf_logx() in Stan,
- * with its derivative in the shape as Stan's autodiff finds it.
+ * with its derivative in the shape.
  *
- * The series is differentiated term by term. Elsewhere the derivative is
- * that of Stan's gamma_lcdf(), by nested autodiff.
+ * Below x = a + 1 the derivative is that of the lower series, term by term,
+ * and above it that of the continued fraction. Stan's shape gradient of
+ * gamma_lcdf() is not used, as it is NaN or fails for large shapes.
  *
  * @param log_x Log of the argument.
  * @param a Shape, positive and finite.
- * @param dlog_p Set to d log P / da if not null.
+ * @param dlog_p Set to d log P / da if not null. A shape above
+ * `max_grad_shape` is then rejected.
  * @return log P(a, exp(log_x)).
  */
 inline double gamma_lcdf_logx_da(double log_x, double a, double* dlog_p) {
+  const double log_p = gamma_lcdf_logx(log_x, a);
   if (!dlog_p) {
-    return gamma_lcdf_logx(log_x, a);
+    return log_p;
   }
-  if (!(a > 0) || std::isinf(a)) {
+  if (a > max_grad_shape) {
     throw std::domain_error(
-        "gamma_lcdf_logx: shape must be positive finite");
+        "gamma log CDF: no accurate gradient for a shape above 1e8");
   }
   const double x = std::exp(log_x);
-  if (!(x < 0.5 * (a + 1))) {
-    stan::math::nested_rev_autodiff nested;
-    stan::math::var a_v = a;
-    stan::math::var log_p = stan::math::gamma_lcdf(x, a_v, 1.0);
-    log_p.grad();
-    *dlog_p = a_v.adj();
-    return log_p.val();
+  if (x >= a + 1) {
+    std::array<double, 2> da;
+    gamma_lcdf_lccdf_logx(log_x, a, &da);
+    *dlog_p = da[0];
+    return log_p;
   }
   double term = 1;
   double total = 1;
@@ -96,18 +113,18 @@ inline double gamma_lcdf_logx_da(double log_x, double a, double* dlog_p) {
     dtotal += dterm;
   }
   *dlog_p = log_x - stan::math::digamma(a + 1) + dtotal / total;
-  return a * log_x - x - stan::math::lgamma(a + 1) + std::log(total);
+  return log_p;
 }
 
 /**
  * Log CDF and log CCDF of a unit rate gamma from log(x), as
- * gamma_lcdf_lccdf_logx() in Stan, with their derivatives in the shape as
- * Stan's autodiff finds them. The continued fraction is differentiated
- * step by step.
+ * gamma_lcdf_lccdf_logx() in Stan, with their derivatives in the shape. The
+ * lower series and the continued fraction are differentiated step by step.
  *
  * @param log_x Log of the argument.
  * @param a Shape, positive and finite.
- * @param da If not null, set to {d log P / da, d log Q / da}.
+ * @param da If not null, set to {d log P / da, d log Q / da}. A shape above
+ * `max_grad_shape` is then rejected.
  * @return {log P(a, x), log Q(a, x)}.
  */
 inline std::array<double, 2> gamma_lcdf_lccdf_logx(double log_x, double a,
@@ -116,6 +133,10 @@ inline std::array<double, 2> gamma_lcdf_lccdf_logx(double log_x, double a,
   if (!(a > 0) || std::isinf(a)) {
     throw std::domain_error(
         "gamma_lcdf_lccdf_logx: shape must be positive finite");
+  }
+  if (da && a > max_grad_shape) {
+    throw std::domain_error(
+        "gamma log CDF: no accurate gradient for a shape above 1e8");
   }
   const double x = std::exp(log_x);
   if (!(x >= a + 1)) {
@@ -129,7 +150,7 @@ inline std::array<double, 2> gamma_lcdf_lccdf_logx(double log_x, double a,
     }
     return {log_p, log1m_exp(log_p)};
   }
-  if (std::isinf(x)) {
+  if (log_x > 700) {
     if (da) {
       *da = {0, 0};
     }
@@ -145,6 +166,10 @@ inline std::array<double, 2> gamma_lcdf_lccdf_logx(double log_x, double a,
   int i = 0;
   while (err >= 1e-15) {
     i += 1;
+    if (i > max_gamma_steps) {
+      throw std::domain_error(
+          "gamma_lcdf_lccdf_logx: continued fraction did not converge");
+    }
     const double an = -i * (i - a);
     const double dan = i;
     const double d_prev = d;
