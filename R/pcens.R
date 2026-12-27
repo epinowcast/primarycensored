@@ -287,8 +287,9 @@ update.pcens <- function(object, ..., primary_args = NULL, check = TRUE) {
 #'
 #' @keywords internal
 .check_log_p <- function(args) {
-  # R also matches `log` to `log.p`
-  if (isTRUE(args[["log.p"]]) || isTRUE(args[["log"]])) {
+  # R also matches `log` to `log.p`, and takes numbers as logical
+  is_on <- function(x) is.atomic(x) && isTRUE(as.logical(x[1]))
+  if (is_on(args[["log.p"]]) || is_on(args[["log"]])) {
     stop(
       "log.p must not be TRUE, as the delay CDF is needed on the natural ",
       "scale. Take the log of the result instead.",

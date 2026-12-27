@@ -51,3 +51,12 @@ test_that("pprimarycensored() and dprimarycensored() error for a delay CDF on
     log_p_error
   )
 })
+
+test_that("a number for log.p is treated as logical, as in R", {
+  expect_error(
+    new_pcens(pgamma, dunif, list(), shape = 3, rate = 1, log.p = 1),
+    log_p_error
+  )
+  obj <- new_pcens(pgamma, dunif, list(), shape = 3, rate = 1, log.p = 0)
+  expect_error(update(obj, log.p = 1), log_p_error)
+})

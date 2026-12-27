@@ -1712,8 +1712,8 @@ int check_for_survival(int dist_id, int primary_id) {
   * Check if the log survival function applies at a delay
   * @ingroup analytical_solution_helpers
   *
-  * With an exponentially tilted primary the window must start in the support
-  * of the delay. With a uniform primary see check_uniform_survival_delay().
+  * With an exponentially tilted primary the window must start past the lower
+  * bound of the delay, where the survival function can be singular. With a uniform primary see check_uniform_survival_delay().
   * Only where check_for_survival() is 1.
   *
   * @param d Delay
@@ -1730,7 +1730,7 @@ int check_survival_delay(data real d, data int dist_id, array[] real params,
     return check_uniform_survival_delay(d, dist_id, params, pwindow);
   }
   return pwindow > 0
-         && (d >= pwindow || !dist_has_positive_support(dist_id));
+         && (d > pwindow || !dist_has_positive_support(dist_id));
 }
 
 /**

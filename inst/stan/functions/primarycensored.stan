@@ -58,6 +58,76 @@ real primarycensored_log_normalizer(real log_cdf_D, real log_cdf_L, real L) {
 }
 
 /**
+  * Compute the log normalizer of a log PMF for truncation to [L, D]
+  * @ingroup truncation_helpers
+  *
+  * As primarycensored_log_normalizer(), but where L is in the upper tail it
+  * uses the log survival function if there is one, as the masses do. Where
+  * no mass is left between L and D at double precision it is infinite, so
+  * that the log PMF is -inf.
+  *
+  * @param log_cdf_D Log CDF at D
+  * @param log_cdf_L Log CDF at L
+  * @param L Lower truncation point (-inf indicates no lower truncation)
+  * @param D Upper truncation point (inf indicates no upper truncation)
+  * @param dist_id Distribution identifier
+  * @param params Array of distribution parameters
+  * @param pwindow Primary event window
+  * @param primary_id Primary distribution identifier
+  * @param primary_params Primary distribution parameters
+  *
+  * @return Log normalizer for truncation
+  */
+real primarycensored_lpmf_log_normalizer(
+  real log_cdf_D, real log_cdf_L, data real L, data real D,
+  data int dist_id, array[] real params, data real pwindow,
+  data int primary_id, array[] real primary_params
+) {
+  real log_normalizer;
+  if (primarycensored_use_survival(L, log_cdf_L, dist_id, params, pwindow,
+                                   primary_id)) {
+    log_normalizer = primarycensored_analytical_lccdf(
+      L | dist_id, params, pwindow, primary_id, primary_params
+    );
+    if (!is_inf(D)) {
+      log_normalizer = primarycensored_log_cdf_diff(
+        log_normalizer,
+        primarycensored_analytical_lccdf(
+          D | dist_id, params, pwindow, primary_id, primary_params
+        )
+      );
+    }
+  } else {
+    log_normalizer = primarycensored_log_normalizer(log_cdf_D, log_cdf_L, L);
+  }
+  if (log_normalizer == negative_infinity()) return positive_infinity();
+  return log_normalizer;
+}
+
+/**
+  * Check if a mass above a delay is taken from the log survival function
+  * @ingroup truncation_helpers
+  *
+  * @param d Delay
+  * @param log_cdf Log CDF at d
+  * @param dist_id Distribution identifier
+  * @param params Array of distribution parameters
+  * @param pwindow Primary event window
+  * @param primary_id Primary distribution identifier
+  *
+  * @return 1 if d is in the upper tail and there is a log survival function
+  * at d, 0 otherwise
+  */
+int primarycensored_use_survival(data real d, real log_cdf,
+                                 data int dist_id, array[] real params,
+                                 data real pwindow, data int primary_id) {
+  return !is_inf(d)
+         && check_for_survival(dist_id, primary_id)
+         && primarycensored_in_upper_tail(log_cdf)
+         && check_survival_delay(d, dist_id, params, pwindow, primary_id);
+}
+
+/**
   * Apply truncation normalization to a log CDF value
   * @ingroup truncation_helpers
   *
@@ -435,9 +505,8 @@ real primarycensored_lpmf(data int d, data int dist_id, array[] real params,
   // In the upper tail the log CDFs round towards 0 and their difference
   // cancels, unlike that of the log survival functions
   real log_mass;
-  if (check_for_survival(dist_id, primary_id)
-      && primarycensored_in_upper_tail(log_cdf_lower)
-      && check_survival_delay(d, dist_id, params, pwindow, primary_id)) {
+  if (primarycensored_use_survival(d, log_cdf_lower, dist_id, params,
+                                   pwindow, primary_id)) {
     log_mass = primarycensored_log_cdf_diff(
       primarycensored_analytical_lccdf(
         d | dist_id, params, pwindow, primary_id, primary_params
@@ -486,8 +555,10 @@ real primarycensored_lpmf(data int d, data int dist_id, array[] real params,
       );
     }
 
-    real log_normalizer = primarycensored_log_normalizer(log_cdf_D, log_cdf_L, L);
-    return log_mass - log_normalizer;
+    return log_mass - primarycensored_lpmf_log_normalizer(
+      log_cdf_D, log_cdf_L, L, D, dist_id, params, pwindow, primary_id,
+      primary_params
+    );
   } else {
     return log_mass;
   }
@@ -695,7 +766,10 @@ vector primarycensored_sone_lpmf_vectorized(
     log_cdf_D = log_cdfs[upper_interval];
   }
 
-  log_normalizer = primarycensored_log_normalizer(log_cdf_D, log_cdf_L, L);
+  log_normalizer = primarycensored_lpmf_log_normalizer(
+    log_cdf_D, log_cdf_L, L, D, dist_id, params, pwindow, primary_id,
+    primary_params
+  );
 
   // In the upper tail the log CDFs round towards 0 and their difference
   // cancels, so the log PMF there is taken from the log survival function
@@ -703,8 +777,8 @@ vector primarycensored_sone_lpmf_vectorized(
   vector[upper_interval] log_ccdfs;
   if (check_for_survival(dist_id, primary_id)) {
     for (d in start_idx:upper_interval) {
-      if (primarycensored_in_upper_tail(log_cdfs[d])
-          && check_survival_delay(d, dist_id, params, pwindow, primary_id)) {
+      if (primarycensored_use_survival(d, log_cdfs[d], dist_id, params,
+                                       pwindow, primary_id)) {
         tail_start = d;
         break;
       }
@@ -724,8 +798,17 @@ vector primarycensored_sone_lpmf_vectorized(
       log_pmfs[d] = negative_infinity();
     } else if (d - 1 < L) {
       // L falls within interval [d-1, d), so compute mass in [L, d)
-      log_pmfs[d] = primarycensored_log_cdf_diff(log_cdfs[d], log_cdf_L)
-                    - log_normalizer;
+      if (primarycensored_use_survival(L, log_cdf_L, dist_id, params,
+                                       pwindow, primary_id)) {
+        real log_ccdf_L = primarycensored_analytical_lccdf(
+          L | dist_id, params, pwindow, primary_id, primary_params
+        );
+        log_pmfs[d] = primarycensored_log_cdf_diff(log_ccdf_L, log_ccdfs[d])
+                      - log_normalizer;
+      } else {
+        log_pmfs[d] = primarycensored_log_cdf_diff(log_cdfs[d], log_cdf_L)
+                      - log_normalizer;
+      }
     } else if (d == 1 && dist_has_positive_support(dist_id)) {
       // First interval [0, 1) with L <= 0 and positive-support delay:
       // F(0) = 0, so PMF = F(1) / normalizer
@@ -875,9 +958,8 @@ real primarycensored_lpmf(data array[] int n, data array[] real points,
   vector[n_points] log_ccdfs;
   if (check_for_survival(dist_id, primary_id)) {
     for (k in 1:n_points) {
-      if (primarycensored_in_upper_tail(log_cdfs[k])
-          && check_survival_delay(points[k], dist_id, params, pwindow,
-                                  primary_id)) {
+      if (primarycensored_use_survival(points[k], log_cdfs[k], dist_id,
+                                       params, pwindow, primary_id)) {
         tail[k] = 1;
         log_ccdfs[k] = primarycensored_analytical_lccdf(
           points[k] | dist_id, params, pwindow, primary_id, primary_params
@@ -904,7 +986,10 @@ real primarycensored_lpmf(data array[] int n, data array[] real points,
     vector[2] bounds = primarycensored_truncation_bounds(
       L, D, dist_id, params, pwindow, primary_id, primary_params
     );
-    lp -= sum(n) * primarycensored_log_normalizer(bounds[2], bounds[1], L);
+    lp -= sum(n) * primarycensored_lpmf_log_normalizer(
+      bounds[2], bounds[1], L, D, dist_id, params, pwindow, primary_id,
+      primary_params
+    );
   }
   return lp;
 }

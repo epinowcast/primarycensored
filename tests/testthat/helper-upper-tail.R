@@ -62,3 +62,32 @@ growth_tail_delays <- function(case, pwindow) {
   log_s <- case$log_s(d - pwindow, case$params)
   d[log_s < log(1e-6) & log_s > -600]
 }
+
+# Short delays in a wide window, where the mass of the window is close to its
+# start. The integral is over the log of the distance from the start.
+short_delay_cases <- list(
+  list(dist_id = 1L, params = c(-3, 0.5), r = -1, pwindow = 6.5, d = 7),
+  list(dist_id = 3L, params = c(0.5, 0.01), r = -1.3, pwindow = 6.9, d = 7),
+  list(dist_id = 3L, params = c(0.5, 1e-4), r = -0.3, pwindow = 6.9, d = 7),
+  list(dist_id = 2L, params = c(3, 500), r = -1, pwindow = 6.99, d = 7)
+)
+
+ref_short_delay_log_mass <- function(case) {
+  survival <- function(t) {
+    p <- case$params
+    switch(as.character(case$dist_id),
+      "1" = plnorm(t, p[1], p[2], lower.tail = FALSE),
+      "2" = pgamma(t, p[1], p[2], lower.tail = FALSE),
+      "3" = pweibull(t, p[1], p[2], lower.tail = FALSE)
+    )
+  }
+  # Far more points than the panels use, on a log scale
+  u <- seq(log(1e-14), log(case$pwindow), length.out = 2e5 + 1)
+  s <- exp(u)
+  start <- case$d - case$pwindow
+  f <- (survival(start + s) - survival(start + 1 + s)) *
+    exp(-case$r * s) * s
+  area <- sum((f[-1] + f[-length(f)]) / 2 * diff(u))
+  log(area) + case$r * case$pwindow -
+    log(expm1(case$r * case$pwindow) / case$r)
+}

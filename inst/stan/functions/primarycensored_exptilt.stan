@@ -1339,7 +1339,7 @@ vector primarycensored_exptilt_lcdf_vectorized(data int start, data int n,
   * exp(rho p) rho / (exp(rho pwindow) - 1) of the primary over the window, by
   * the 8 point Gauss-Legendre rule. The integrand is positive, so the result
   * keeps its relative precision in the upper tail, for any tilt. The window
-  * is split into panels where the integrand is steep.
+  * is split into panels that follow how steep the integrand is.
   *
   * @param d Delay. d - pwindow must not be below the support of the delay
   * @param dist_id Distribution identifier, see check_for_exptilt()
@@ -1352,20 +1352,12 @@ vector primarycensored_exptilt_lcdf_vectorized(data int start, data int n,
 real primarycensored_exptilt_lccdf(data real d, data int dist_id,
                                    array[] real params, data real pwindow,
                                    real rho) {
-  // The tilt pair for a tilt of 0 has the log survival function second
-  real log_s_start = primarycensored_tilt_pair(
-    d - pwindow, dist_id, 0, params
-  )[2];
-  if (log_s_start == negative_infinity()) return negative_infinity();
-  real drop = log_s_start
-              - primarycensored_tilt_pair(d, dist_id, 0, params)[2]
-              + abs(rho) * pwindow;
-  // The relative error is about 1e-10 where the log integrand changes by 5
-  // over a panel
-  int n_panels = 1;
-  while (n_panels < 100 && drop > 5 * n_panels) {
-    n_panels += 1;
-  }
+  // The tilt pair for a tilt of 0 has the log survival function second.
+  // Panels run up from the start of the window, where the survival function
+  // is largest.
+  real start = d - pwindow;
+  real log_s = primarycensored_tilt_pair(start, dist_id, 0, params)[2];
+  if (log_s == negative_infinity()) return negative_infinity();
   vector[8] nodes = [
     -0.96028985649753623, -0.79666647741362674, -0.52553240991632899,
     -0.18343464249564980, 0.18343464249564980, 0.52553240991632899,
@@ -1376,20 +1368,49 @@ real primarycensored_exptilt_lccdf(data real d, data int dist_id,
     0.36268378337836198, 0.36268378337836198, 0.31370664587788729,
     0.22238103445337447, 0.10122853629037626
   ]');
-  real half = 0.5 * pwindow / n_panels;
-  vector[8 * n_panels] terms;
-  for (j in 1:n_panels) {
-    for (i in 1:8) {
-      real p = half * (2 * j - 1 + nodes[i]);
-      terms[8 * (j - 1) + i] = log_weights[i]
-        + rho * (p - 0.5 * pwindow)
-        + primarycensored_tilt_pair(d - p, dist_id, 0, params)[2];
+  real total = negative_infinity();
+  real a = 0;
+  real width = pwindow;
+  int n_panels = 0;
+  while (a < pwindow) {
+    n_panels += 1;
+    // The log integrand changes by at most 5 over a panel. This is given up
+    // after 100 panels, which only a very large tilt needs.
+    if (n_panels > 100) width = pwindow - a;
+    real log_s_end;
+    real change;
+    while (1) {
+      log_s_end = primarycensored_tilt_pair(
+        start + a + width, dist_id, 0, params
+      )[2];
+      change = log_s - log_s_end + abs(rho) * width;
+      if (is_nan(change)) return not_a_number();
+      if (change <= 5 || width <= 1e-10 * pwindow || n_panels > 100) break;
+      width = fmax(width * fmax(fmin(4.5 / change, 0.5), 1e-3),
+                   1e-10 * pwindow);
     }
+    vector[8] terms;
+    for (i in 1:8) {
+      real s = a + 0.5 * width * (1 + nodes[i]);
+      terms[i] = log_weights[i] + rho * (0.5 * pwindow - s)
+        + primarycensored_tilt_pair(start + s, dist_id, 0, params)[2];
+    }
+    total = log_sum_exp(total, log(0.5 * width) + log_sum_exp(terms));
+    a += width;
+    log_s = log_s_end;
+    // Stop once the rest of the window is below rounding error
+    real rest = pwindow - a;
+    if (rest <= 1e-12 * pwindow || log_s == negative_infinity()
+        || log_s + fmax(rho * (0.5 * pwindow - a), -0.5 * rho * pwindow)
+           + log(rest) < total - 40) {
+      break;
+    }
+    width = fmin(rest, width * fmin(4.5 / change, 2));
   }
   // log(sinh(u) / u), the log mean of exp(rho (p - pwindow / 2))
   real u = 0.5 * abs(rho) * pwindow;
   real log_mean = u < 1e-2
     ? log1p(square(u) / 6 * (1 + square(u) / 20))
     : u + log1m_exp(-2 * u) - log(2 * u);
-  return log_sum_exp(terms) - log(2 * n_panels) - log_mean;
+  return total - log(pwindow) - log_mean;
 }

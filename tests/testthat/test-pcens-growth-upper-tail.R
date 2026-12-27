@@ -52,3 +52,47 @@ test_that("upper tail masses match samples with a growing primary", {
     expect_lt(abs(observed - pmf), 4 * sqrt(pmf / n))
   }
 })
+
+test_that("the PMF is right for a short delay in a wide window", {
+  pdists <- list(plnorm, pgamma, pweibull)
+  args <- list(
+    c("meanlog", "sdlog"), c("shape", "rate"), c("shape", "scale")
+  )
+  for (case in short_delay_cases) {
+    obj <- do.call(new_pcens, c(
+      list(pdists[[case$dist_id]], dexpgrowth, list(r = case$r)),
+      stats::setNames(as.list(case$params), args[[case$dist_id]])
+    ))
+    expect_equal(
+      pcens_pmf(obj, case$d, case$pwindow, log = TRUE),
+      ref_short_delay_log_mass(case),
+      tolerance = 1e-6, info = toString(unlist(case))
+    )
+  }
+})
+
+test_that("the PMF is right for truncation at L in the upper tail", {
+  for (case in Filter(function(x) !is.null(x$pdist), growth_tail_cases)) {
+    log_s <- function(t) case$log_s(t, case$params)
+    for (r in c(-0.1, 0.1)) {
+      # Masses from L on, relative to all mass from L up to D
+      d <- growth_tail_delays(case, 1)
+      for (L in unique(c(d[1], d[ceiling(length(d) / 2)]))) {
+        x <- L:(L + 3)
+        for (D in c(L + 5, Inf)) {
+          all_mass <- ref_growth_log_mass(
+            log_s, L:(L + if (is.finite(D)) 4 else 60), 1, r
+          )
+          expected <- ref_growth_log_mass(log_s, x, 1, r) - max(all_mass) -
+            log(sum(exp(all_mass - max(all_mass))))
+          expect_equal(
+            pcens_pmf(growth_pcens(case, r), x, 1, L = L, D = D, log = TRUE),
+            expected,
+            tolerance = 1e-6,
+            info = sprintf("%s, r = %g, L = %g, D = %g", case$name, r, L, D)
+          )
+        }
+      }
+    }
+  }
+})

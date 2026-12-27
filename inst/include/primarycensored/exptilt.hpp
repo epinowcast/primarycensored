@@ -66,8 +66,9 @@ constexpr double max_grad_shape = 1e8;
  */
 constexpr int max_gamma_steps = 100000;
 
-inline std::array<double, 2> gamma_lcdf_lccdf_logx(double log_x, double a,
-                                                   std::array<double, 2>* da);
+inline std::array<double, 2> gamma_lcdf_lccdf_logx(
+    double log_x, double a, std::array<double, 2>* da,
+    double* dlog_q_dlog_x = nullptr);
 
 /**
  * Log CDF of a unit rate gamma from log(x), as gamma_lcdf_logx() in Stan,
@@ -125,10 +126,14 @@ inline double gamma_lcdf_logx_da(double log_x, double a, double* dlog_p) {
  * @param a Shape, positive and finite.
  * @param da If not null, set to {d log P / da, d log Q / da}. A shape above
  * `max_grad_shape` is then rejected.
+ * @param dlog_q_dlog_x If not null, set to d log Q / d log(x). In the upper
+ * tail this comes from the continued fraction, as log(x f(x)) - log Q loses
+ * its precision to cancellation for large x.
  * @return {log P(a, x), log Q(a, x)}.
  */
 inline std::array<double, 2> gamma_lcdf_lccdf_logx(double log_x, double a,
-                                                   std::array<double, 2>* da) {
+                                                   std::array<double, 2>* da,
+                                                   double* dlog_q_dlog_x) {
   using stan::math::log1m_exp;
   if (!(a > 0) || std::isinf(a)) {
     throw std::domain_error(
@@ -148,9 +153,17 @@ inline std::array<double, 2> gamma_lcdf_lccdf_logx(double log_x, double a,
       (*da)[0] = dlog_p;
       (*da)[1] = -dlog_p / std::expm1(-log_p);
     }
-    return {log_p, log1m_exp(log_p)};
+    const double log_q = log1m_exp(log_p);
+    if (dlog_q_dlog_x) {
+      *dlog_q_dlog_x
+          = -std::exp(a * log_x - x - stan::math::lgamma(a) - log_q);
+    }
+    return {log_p, log_q};
   }
   if (log_x > 700) {
+    if (dlog_q_dlog_x) {
+      *dlog_q_dlog_x = 0;
+    }
     if (da) {
       *da = {0, 0};
     }
@@ -198,6 +211,10 @@ inline std::array<double, 2> gamma_lcdf_lccdf_logx(double log_x, double a,
   if (da) {
     (*da)[1] = log_x - stan::math::digamma(a) + dh / h;
     (*da)[0] = -(*da)[1] / std::expm1(-log_q);
+  }
+  if (dlog_q_dlog_x) {
+    // Q(a, x) = x f(x) h
+    *dlog_q_dlog_x = -1 / h;
   }
   return {log1m_exp(log_q), log_q};
 }
@@ -319,8 +336,10 @@ inline TiltPair gamma_tilt_pair(double t, double xi, double shape,
   }
   const double log_y = std::log(t) + std::log(tilted_rate);
   std::array<double, 2> pq_da;
+  double dlog_q = 0;
   const std::array<double, 2> pq
-      = gamma_lcdf_lccdf_logx(log_y, shape, grad ? &pq_da : nullptr);
+      = gamma_lcdf_lccdf_logx(log_y, shape, grad ? &pq_da : nullptr,
+                              grad ? &dlog_q : nullptr);
   out.val[0] = log_total + pq[0];
   out.val[1] = log_total + pq[1];
   if (!grad) {
@@ -330,8 +349,7 @@ inline TiltPair gamma_tilt_pair(double t, double xi, double shape,
   const double log_yf
       = shape * log_y - std::exp(log_y) - stan::math::lgamma(shape);
   // d log P / d log y and d log Q / d log y
-  const double dlog_y[2]
-      = {std::exp(log_yf - pq[0]), -std::exp(log_yf - pq[1])};
+  const double dlog_y[2] = {std::exp(log_yf - pq[0]), dlog_q};
   const double tot_xi = shape / tilted_rate;
   const double tot_rate = shape * (1 / rate - 1 / tilted_rate);
   for (int i = 0; i < 2; ++i) {
@@ -412,14 +430,15 @@ inline TiltPair stacy_tilt_pair(double t, double xi, double shape,
     const double log_ts = std::log(t) - std::log(scale);
     const double log_x = shape * log_ts;
     std::array<double, 2> pq_da;
+    double dlog_q = 0;
     const std::array<double, 2> pq
-        = gamma_lcdf_lccdf_logx(log_x, k, grad ? &pq_da : nullptr);
+        = gamma_lcdf_lccdf_logx(log_x, k, grad ? &pq_da : nullptr,
+                                grad ? &dlog_q : nullptr);
     out.val[0] = pq[0];
     out.val[1] = pq[1];
     if (grad) {
       const double log_xf = k * log_x - std::exp(log_x) - stan::math::lgamma(k);
-      const double dlog_x[2]
-          = {std::exp(log_xf - pq[0]), -std::exp(log_xf - pq[1])};
+      const double dlog_x[2] = {std::exp(log_xf - pq[0]), dlog_q};
       for (int i = 0; i < 2; ++i) {
         out.grad[i][1] = dlog_x[i] * log_ts;
         out.grad[i][2] = -dlog_x[i] * shape / scale;

@@ -23,8 +23,8 @@ observed primary event, in which case the delay CDF is used directly.}
 Vector of survival function values.
 }
 \description{
-Where the survival function is below 1e-4 and the window starts in the
-support of the delay, this is the integral over the window of the delay
+Where the survival function is below 1e-4 and the window starts past the
+lower bound of the delay, this is the integral over the window of the delay
 survival function times the primary density.
 The integrand is positive, so it keeps its relative precision in the
 upper tail.

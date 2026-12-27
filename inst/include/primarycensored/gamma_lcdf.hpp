@@ -100,12 +100,10 @@ inline Eigen::Matrix<stan::math::var, -1, 1> gamma_lcdf_lccdf_logx_var(
   const double lx = stan::math::value_of(log_x);
   const double av = stan::math::value_of(a);
   std::array<double, 2> da{{0, 0}};
-  const std::array<double, 2> pq
-      = gamma_lcdf_lccdf_logx(lx, av,
-                              stan::is_var<T_a>::value ? &da : nullptr);
-  const std::array<double, 2> dx{
-      {dlogP_dlogx(lx, av, pq[0]),
-       pq[1] == neg_inf ? 0 : -std::exp(gamma_log_xf(lx, av) - pq[1])}};
+  double dlog_q = 0;
+  const std::array<double, 2> pq = gamma_lcdf_lccdf_logx(
+      lx, av, stan::is_var<T_a>::value ? &da : nullptr, &dlog_q);
+  const std::array<double, 2> dx{{dlogP_dlogx(lx, av, pq[0]), dlog_q}};
   Eigen::VectorXd val(2);
   val << pq[0], pq[1];
   stan::arena_t<Eigen::Matrix<stan::math::var, -1, 1>> res

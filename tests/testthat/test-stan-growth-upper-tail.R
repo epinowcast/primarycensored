@@ -112,3 +112,102 @@ test_that("Stan log PMF gradients are right in the upper tail with a growing
     }
   }
 })
+
+test_that("Stan log PMFs are right for a short delay in a wide window", {
+  for (case in short_delay_cases) {
+    lpmf <- primarycensored_lpmf(
+      case$d, case$dist_id, case$params, case$pwindow, case$d + 1, -Inf, Inf,
+      2L, case$r
+    )
+    expect_equal(
+      lpmf, ref_short_delay_log_mass(case),
+      tolerance = 1e-6, info = toString(unlist(case))
+    )
+  }
+})
+
+test_that("Stan log PMFs are right for truncation at L in the upper tail", {
+  for (case in growth_tail_cases) {
+    log_s <- function(t) case$log_s(t, case$params)
+    d <- growth_tail_delays(case, 1)
+    uniform <- case$dist_id %in% 1:5
+    # Days that hold all the mass past L, more for the power law tail
+    n_days <- if (case$dist_id == 29L) 1000 else 60
+    for (r in c(if (uniform) 0, -0.1, 0.1)) {
+      primary_id <- if (r == 0) 1L else 2L
+      primary_params <- if (r == 0) numeric(0) else r
+      for (L in unique(c(d[1], d[ceiling(length(d) / 2)]))) {
+        for (D in c(L + 5, Inf)) {
+          all_mass <- ref_growth_log_mass(
+            log_s, L:(L + if (is.finite(D)) 4 else n_days), 1, r
+          )
+          expected <- ref_growth_log_mass(log_s, L:(L + 3), 1, r) -
+            max(all_mass) - log(sum(exp(all_mass - max(all_mass))))
+          label <- growth_tail_label(case, r, 1, ", L = ", L, ", D = ", D)
+          vectorized <- primarycensored_sone_lpmf_vectorized(
+            L + 3, L, D, case$dist_id, case$params, 1, primary_id,
+            primary_params
+          )[L + 1:4]
+          expect_lt(max(abs(vectorized - expected)), 1e-6, label = label)
+          scalar <- primarycensored_lpmf(
+            L + 1, case$dist_id, case$params, 1, L + 2, L, D, primary_id,
+            primary_params
+          )
+          expect_lt(abs(scalar - expected[2]), 1e-6, label = label)
+        }
+      }
+    }
+  }
+})
+
+test_that("the Stan log PMF is right for a non-integer L in the upper tail", {
+  # Exponential delays past L are exponential again
+  lpmf <- primarycensored_sone_lpmf_vectorized(
+    46, 40.5, Inf, 4L, 1, 1, 2L, 0.1
+  )
+  expected <- c(log(-expm1(-0.5)), -0.5 + log(-expm1(-1)))
+  expect_equal(lpmf[41:42], expected, tolerance = 1e-8)
+})
+
+test_that("Stan log PMFs are -Inf where no mass is left after L", {
+  # The chi-square has no log survival function
+  lpmf <- primarycensored_sone_lpmf_vectorized(
+    201, 200, Inf, 13L, 3, 1, 1L, numeric(0)
+  )
+  expect_identical(lpmf[201:202], c(-Inf, -Inf))
+})
+
+test_that("C++ gradients match Stan far in the upper tail", {
+  skip_if_no_log_prob()
+  models <- compile_cpp_and_stan(
+    cpp_probe_code(
+      "  int d;\n  real pwindow;",
+      paste(
+        "  out[1] = primarycensored_lpmf(d | dist_id, params, pwindow, d + 1,",
+        "negative_infinity(), positive_infinity(), primary_id,",
+        "primary_params);"
+      )
+    ),
+    "pcdfartail"
+  )
+  cases <- list(
+    list(3L, c(20, 5)), list(3L, c(10, 1)), list(2L, c(3, 1e8)),
+    list(2L, c(3, 1e14)), list(5L, c(8, 1, 2))
+  )
+  for (case in cases) {
+    for (r in list(numeric(0), 0.1)) {
+      n <- length(case[[2]])
+      data <- list(
+        dist_id = case[[1]], n_params = n, primary_id = 1L + length(r),
+        n_primary = length(r), N = 1L, d = 20L, pwindow = 1, w = as.array(1)
+      )
+      theta <- list(theta = cpp_probe_theta(case[[1]], case[[2]], r))
+      stan <- stan_log_prob(models$stan, data, theta)
+      cpp <- stan_log_prob(models$cpp, data, theta)
+      info <- toString(c(unlist(case), r))
+      expect_true(all(is.finite(stan$grad)), info = info)
+      expect_equal(cpp$lp, stan$lp, tolerance = 1e-10, info = info)
+      expect_equal(cpp$grad, stan$grad, tolerance = 1e-8, info = info)
+    }
+  }
+})

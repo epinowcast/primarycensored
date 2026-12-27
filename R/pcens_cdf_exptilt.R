@@ -251,8 +251,8 @@ pcens_cdf.pcens_pgengamma_dexpgrowth <- function(
 
 #' Survival function for an exponentially tilted primary in the upper tail
 #'
-#' Where the survival function is below 1e-4 and the window starts in the
-#' support of the delay, this is the integral over the window of the delay
+#' Where the survival function is below 1e-4 and the window starts past the
+#' lower bound of the delay, this is the integral over the window of the delay
 #' survival function times the primary density.
 #' The integrand is positive, so it keeps its relative precision in the
 #' upper tail.
@@ -277,30 +277,111 @@ pcens_cdf.pcens_pgengamma_dexpgrowth <- function(
   }
   in_tail <- which(
     is.finite(q) & ccdf < .survival_tail &
-      q - pwindow >= .pcens_tilt_lower(object)
+      q - pwindow > .pcens_tilt_lower(object)
   )
   if (length(in_tail) == 0L) {
     return(ccdf)
   }
   log_survival <- function(t) .pcens_tilt_pair(object, t, 0)[, 2]
-  log_start <- log_survival(q[in_tail] - pwindow)
-  # The rule is accurate for a change of the log integrand of up to about 50
+  start <- q[in_tail] - pwindow
+  log_start <- log_survival(start)
   change <- log_start - log_survival(q[in_tail]) + abs(rho) * pwindow
-  change[log_start == -Inf] <- 0
-  n_panels <- pmin(40, pmax(1, ceiling(change / 25)))
-  for (n in unique(n_panels)) {
-    at <- in_tail[n_panels == n]
-    p <- as.vector(outer(.lnorm_rule$x, 2 * seq_len(n) - 1, `+`)) *
-      pwindow / (2 * n)
-    log_weight <- rep(.lnorm_rule$log_w, n) + rho * p
-    log_weight <- log_weight - max(log_weight)
-    # Weights that sum to 1 include the constant of the primary density
-    weight <- exp(log_weight) / sum(exp(log_weight))
-    delays <- rep(q[at], each = length(p)) - rep(p, length(at))
-    survival <- matrix(exp(log_survival(delays)), ncol = length(at))
-    ccdf[at] <- drop(weight %*% survival)
+  # Most delays need one panel, so these are evaluated together
+  one <- which(change <= 25)
+  if (length(one) > 0L) {
+    ccdf[in_tail[one]] <- exp(.exptilt_log_panel(
+      log_survival, start[one], 0, pwindow, pwindow, rho
+    ))
+  }
+  for (k in setdiff(seq_along(in_tail), one)) {
+    ccdf[in_tail[k]] <- if (log_start[k] == -Inf) {
+      0
+    } else {
+      exp(.exptilt_log_panels(
+        log_survival, start[k], log_start[k], pwindow, rho
+      ))
+    }
   }
   ccdf
+}
+
+#' Log integral of the survival function over one panel of the window
+#'
+#' @param log_survival Function giving the log survival function.
+#'
+#' @param start Vector of the starts of the windows.
+#'
+#' @param from Start of the panel, from the start of the window.
+#'
+#' @param width Width of the panel.
+#'
+#' @inheritParams .exptilt_ccdf
+#'
+#' @return Vector of the logs of the integrals of the delay survival
+#'   function times the primary density.
+#'
+#' @keywords internal
+.exptilt_log_panel <- function(log_survival, start, from, width, pwindow,
+                               rho) {
+  at <- from + 0.5 * width * (1 + .lnorm_rule$x)
+  terms <- log_survival(rep(start, each = length(at)) + at)
+  terms <- matrix(terms, ncol = length(start)) +
+    .lnorm_rule$log_w - rho * (at - 0.5 * pwindow)
+  largest <- apply(terms, 2, max)
+  area <- largest + log(colSums(exp(sweep(terms, 2, largest))))
+  u <- 0.5 * abs(rho) * pwindow
+  # log(sinh(u) / u), the log mean of exp(-rho (at - pwindow / 2))
+  log_mean <- if (u < 1e-2) {
+    log1p(u^2 / 6 * (1 + u^2 / 20))
+  } else {
+    u + log1p(-exp(-2 * u)) - log(2 * u)
+  }
+  area + log(0.5 * width / pwindow) - log_mean
+}
+
+#' Log survival function at one delay from panels of the window
+#'
+#' The panels run up from the start of the window, where the delay survival
+#' function is largest, and follow how steep the integrand is.
+#' They stop where the rest of the window is below rounding error.
+#'
+#' @param start Start of the window.
+#'
+#' @param log_s Log survival function at `start`.
+#'
+#' @inheritParams .exptilt_log_panel
+#'
+#' @return Log survival function.
+#'
+#' @keywords internal
+.exptilt_log_panels <- function(log_survival, start, log_s, pwindow, rho) {
+  total <- -Inf
+  from <- 0
+  width <- pwindow
+  smallest <- 1e-10 * pwindow
+  for (n in 1:101) {
+    if (n > 100) width <- pwindow - from
+    repeat {
+      log_s_end <- log_survival(start + from + width)
+      change <- log_s - log_s_end + abs(rho) * width
+      if (change <= 25 || width <= smallest || n > 100) break
+      width <- max(width * max(min(22 / change, 0.5), 1e-3), smallest)
+    }
+    panel <- .exptilt_log_panel(
+      log_survival, start, from, width, pwindow, rho
+    )
+    total <- max(total, panel) + log1p(exp(-abs(total - panel)))
+    from <- from + width
+    log_s <- log_s_end
+    rest <- pwindow - from
+    # The primary density is below exp(|rho| pwindow) / pwindow
+    if (rest <= 1e-12 * pwindow || log_s == -Inf ||
+      log_s + max(0, -rho) * pwindow < total - 40) {
+      break
+    }
+    width <- min(rest, width * min(22 / change, 2))
+  }
+  total
 }
 
 #' Exponentially tilted CDF

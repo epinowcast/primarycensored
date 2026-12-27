@@ -145,8 +145,12 @@ pcens_pmf.default <- function(
 
   # Normalise by F(D) - F(L), skipped when it is 1 without truncation
   normaliser <- cdf[[4]] - cdf[[3]]
+  upper_L <- which(rep_len(cdf[[3]] > 0.5, length(normaliser)))
+  normaliser[upper_L] <- (ccdf[[3]] - ccdf[[4]])[upper_L]
   if (any(normaliser != 1)) {
     result <- result / normaliser
+    # No mass is left between L and D at double precision
+    result[rep_len(normaliser == 0, length(result))] <- NaN
   }
   result <- pmax(0, result)
 
