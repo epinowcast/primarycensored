@@ -190,11 +190,38 @@ struct Node {
 };
 
 /**
+ * Log of the standard normal CDF, as primarycensored_log_std_normal_cdf()
+ * in Stan.
+ *
+ * @param z Point.
+ * @return log Phi(z).
+ */
+inline double log_std_normal_cdf(double z) {
+  if (z >= 0) {
+    return std::log(stan::math::Phi(z));
+  }
+  if (z > -37) {
+    return std::log(0.5 * stan::math::erfc(-z / std::sqrt(2.0)));
+  }
+  const double inv_z2 = 1 / (z * z);
+  // Nested as in the Stan code, so that the value matches
+  double series = 1 - 13 * inv_z2;
+  for (int j = 11; j >= 1; j -= 2) {
+    series = 1 - j * inv_z2 * series;
+  }
+  return stan::math::std_normal_lpdf(z) - std::log(-z) + std::log(series);
+}
+
+/**
  * Lognormal terms at t, as primarycensored_lognormal_uniform_terms().
  *
+ * The partial expectation is not small where its normal CDF underflows, as
+ * exp(mu + sigma^2 / 2) is large there. Both terms are therefore kept on the
+ * log scale, and dropped only together, where log F_T(t) is below -5e5.
+ *
  * @param t Delay, an integer.
- * @param mu Location on the log scale.
- * @param sigma Scale on the log scale.
+ * @param mu Location on the log scale, finite.
+ * @param sigma Scale on the log scale, positive and finite.
  * @param grad Whether to compute dG.
  * @return The node at t.
  */
@@ -203,22 +230,39 @@ inline Node lognormal_node(double t, double mu, double sigma, bool grad) {
   if (t <= 0) {
     return nd;
   }
+  if (!std::isfinite(mu)) {
+    throw std::domain_error("Lognormal meanlog must be finite");
+  }
+  if (!(sigma > 0) || std::isinf(sigma)) {
+    throw std::domain_error("Lognormal sdlog must be positive finite");
+  }
   const double log_t = std::log(t);
   const double s2 = sigma * sigma;
   const double z = (log_t - mu) / sigma;
-  if (z < -38) {
-    // The partial expectation term, at z - sigma, underflows too
+  if (z < -1000) {
     return nd;
   }
-  nd.log_tF = log_t + stan::math::lognormal_lcdf(t, mu, sigma);
-  if (!((log_t - (mu + s2)) / sigma < -38)) {
-    nd.log_M = mu + 0.5 * s2 + stan::math::lognormal_lcdf(t, mu + s2, sigma);
-  }
+  nd.log_tF = log_t + log_std_normal_cdf(z);
+  nd.log_M = mu + 0.5 * s2 + log_std_normal_cdf(z - sigma);
   if (grad) {
-    const double r = std::exp(nd.log_M - nd.log_tF);
     const double log_tphi = log_t - 0.5 * z * z - 0.5 * stan::math::LOG_TWO_PI;
-    nd.dG[0] = -r;
-    nd.dG[1] = -sigma * r + std::exp(log_tphi - nd.log_tF);
+    const double h = std::exp(log_tphi - nd.log_tF);  // phi(z) / F_T(t)
+    const double x = sigma - z;
+    if (x > 37) {
+      // r = h Phi(-x) / phi(x) = h (1 - tail) / x from the asymptotic series,
+      // as h - sigma r cancels at a large sigma
+      const double inv_x2 = 1 / (x * x);
+      double tail = 13 * inv_x2;
+      for (int j = 11; j >= 1; j -= 2) {
+        tail = j * inv_x2 * (1 - tail);
+      }
+      nd.dG[0] = -h * (1 - tail) / x;
+      nd.dG[1] = h * (sigma * tail - z) / x;
+    } else {
+      const double r = std::exp(nd.log_M - nd.log_tF);
+      nd.dG[0] = -r;
+      nd.dG[1] = -sigma * r + h;
+    }
   }
   return nd;
 }

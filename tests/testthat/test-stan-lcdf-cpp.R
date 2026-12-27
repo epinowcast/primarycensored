@@ -549,6 +549,28 @@ test_that("C++ functions reject invalid arguments as Stan does", {
   expect_reject(
     pmf_models(), data, c(1.6, log(0.42)), "D must be at least max_delay + 1"
   )
+  # The parameters as they are, as the probes take the log of sdlog
+  models <- compile_cpp_and_stan(
+    sub(
+      ": exp(theta[j])", ": theta[j]",
+      cpp_probe_code(
+        "  int start;\n  real pwindow;",
+        paste(
+          "  out = primarycensored_analytical_lcdf_vectorized(start, N,",
+          "dist_id, params, pwindow, primary_id, primary_params);"
+        )
+      ),
+      fixed = TRUE
+    ),
+    "pcdcppraw"
+  )
+  data <- vectorized_data(1L, c(1, 10, 1), rep(1, 10))
+  for (sdlog in c(-1, -0.5, 0, Inf)) {
+    expect_reject(
+      models, data, c(1, sdlog), "sdlog must be positive finite"
+    )
+  }
+  expect_reject(models, data, c(Inf, 1), "meanlog must be finite")
   # The C++ tilt transform rejects an invalid gamma shape as Stan does
   data <- probe_data(
     probes$pair, list(dist_id = 2L, primary = "tilt"), c(2, 0.5), 0.1, 0,

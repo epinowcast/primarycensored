@@ -178,29 +178,6 @@ inline std::array<double, 2> gamma_lcdf_lccdf_logx(double log_x, double a,
 }
 
 /**
- * Log of the standard normal CDF, as primarycensored_log_std_normal_cdf()
- * in Stan.
- *
- * @param z Point.
- * @return log Phi(z).
- */
-inline double log_std_normal_cdf(double z) {
-  if (z >= 0) {
-    return std::log(stan::math::Phi(z));
-  }
-  if (z > -37) {
-    return std::log(0.5 * stan::math::erfc(-z / std::sqrt(2.0)));
-  }
-  const double inv_z2 = 1 / (z * z);
-  // Nested as in the Stan code, so that the value matches
-  double series = 1 - 13 * inv_z2;
-  for (int j = 11; j >= 1; j -= 2) {
-    series = 1 - j * inv_z2 * series;
-  }
-  return stan::math::std_normal_lpdf(z) - std::log(-z) + std::log(series);
-}
-
-/**
  * d log Phi(z) / dz = phi(z) / Phi(z), as Stan's autodiff through
  * primarycensored_log_std_normal_cdf() finds it in each of its regimes.
  *
