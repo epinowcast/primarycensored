@@ -40,11 +40,11 @@ inv_gamma_at <- function(model, shape, t) {
     ),
     stdout = TRUE, stderr = TRUE
   ))
-  lines <- grep("^#", readLines(files[3]), value = TRUE, invert = TRUE)
-  if (length(lines) < 2) {
+  written <- grep("^#", readLines(files[3]), value = TRUE, invert = TRUE)
+  if (length(written) < 2) {
     return(list(rejected = TRUE))
   }
-  result <- as.numeric(strsplit(lines[2], ",", fixed = TRUE)[[1]])
+  result <- as.numeric(strsplit(written[2], ",", fixed = TRUE)[[1]])
   list(
     rejected = FALSE, stored = utils::read.csv(files[4])$chain_stack,
     result = result * c(1, shape, shape)
