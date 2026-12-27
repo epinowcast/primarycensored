@@ -467,7 +467,8 @@ test_that("log PMF and gradient with the C++ log CDF match a 50-digit
     }, numeric(2)))
     info <- sprintf("dist %d, params (%s)", data$dist_id, toString(params))
     expect_equal(
-      cpp_lpmf[keep], rows$lpmf[keep], tolerance = 1e-10, info = info
+      cpp_lpmf[keep], rows$lpmf[keep],
+      tolerance = 1e-10, info = info
     )
     expect_equal(
       cpp_grad, as.matrix(rows[keep, c("grad1", "grad2")]),
