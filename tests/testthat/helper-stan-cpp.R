@@ -79,8 +79,9 @@ expect_cpp_values_match <- function(models, data, theta, info,
   if (upper_tail && data$primary_id != 2L && !all(is.nan(stan))) {
     past_mode <- seq_along(stan) > which.max(stan)
     noise <- past_mode & pmax(stan, cpp) < -28
-    stan <- stan[!noise %in% TRUE]
-    cpp <- cpp[!noise %in% TRUE]
+    keep <- is.na(noise) | !noise
+    stan <- stan[keep]
+    cpp <- cpp[keep]
   }
   testthat::expect_identical(is.nan(cpp), is.nan(stan), info = info)
   testthat::expect_identical(
