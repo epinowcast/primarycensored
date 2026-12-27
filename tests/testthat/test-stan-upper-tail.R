@@ -263,3 +263,73 @@ test_that("primarycensored_sone_lpmf_vectorized has accurate upper tail
     }
   }
 })
+
+# `lognormal_lcdf()` underflows 38 log SDs from the median. `z` is the
+# standardised log of the start of the window of a delay of 30 days.
+far_lognormal_cases <- expand.grid(
+  z = c(37.5, 38.5, 39, 45, 60), sdlog = c(0.05, 0.1, 0.5)
+)
+
+far_lognormal_label <- function(case) {
+  sprintf("sdlog %g, z %g", case$sdlog, case$z)
+}
+
+far_lognormal_mass <- function(meanlog, sdlog) {
+  ref_log_mass(function(t) {
+    plnorm(t, meanlog, sdlog, lower.tail = FALSE, log.p = TRUE)
+  }, 30, 1)
+}
+
+test_that("the lognormal log PMF is finite and right more than 38 log SDs
+   above the median", {
+  for (i in seq_len(nrow(far_lognormal_cases))) {
+    case <- far_lognormal_cases[i, ]
+    params <- c(log(29) - case$sdlog * case$z, case$sdlog)
+    expected <- far_lognormal_mass(params[1], params[2])
+    scalar <- primarycensored_lpmf(
+      30, 1L, params, 1, 31, -Inf, Inf, 1L, numeric(0)
+    )
+    vectorized <- primarycensored_sone_lpmf_vectorized(
+      30, -Inf, Inf, 1L, params, 1, 1L, numeric(0)
+    )[31]
+    label <- far_lognormal_label(case)
+    expect_equal(scalar, expected, tolerance = 1e-9, info = label)
+    expect_equal(vectorized, expected, tolerance = 1e-9, info = label)
+  }
+})
+
+test_that("the lognormal log PMF has the right gradient more than 38 log SDs
+   above the median", {
+  skip_if_no_log_prob()
+  models <- compile_cpp_and_stan(
+    cpp_probe_code(
+      "  array[N] int d;\n  real pwindow;",
+      paste(
+        "  for (i in 1:N) out[i] = primarycensored_lpmf(d[i] | dist_id,",
+        "params, pwindow, d[i] + 1, negative_infinity(),",
+        "positive_infinity(), primary_id, primary_params);"
+      )
+    ),
+    "pcdfarlognormal"
+  )
+  for (i in seq_len(nrow(far_lognormal_cases))) {
+    case <- far_lognormal_cases[i, ]
+    theta <- c(log(29) - case$sdlog * case$z, log(case$sdlog))
+    expected <- central_diff(
+      function(x) far_lognormal_mass(x[1], exp(x[2])), theta,
+      h = 1e-4
+    )
+    data <- list(
+      dist_id = 1L, n_params = 2L, primary_id = 1L, n_primary = 0L,
+      N = 1L, d = array(30L), pwindow = 1, w = array(1)
+    )
+    for (model in names(models)) {
+      res <- stan_log_prob(models[[model]], data, list(theta = theta))
+      expect_equal(
+        res$grad, expected,
+        tolerance = 1e-6,
+        info = paste0(far_lognormal_label(case), ", ", model)
+      )
+    }
+  }
+})
