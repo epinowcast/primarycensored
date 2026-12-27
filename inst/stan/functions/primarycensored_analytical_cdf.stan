@@ -1537,15 +1537,12 @@ real primarycensored_uniform_log_survival_integral(real t, data int dist_id,
     real sigma = params[2];
     real log_E = mu + 0.5 * square(sigma);
     if (t <= 0) return log_E;
-    // S_T(t) is the lognormal CDF at 1 / t with location -mu
-    real inv_t = inv(t);
-    real log_t_S = lognormal_lcdf_underflows(inv_t, -mu, sigma)
-                   ? negative_infinity()
-                   : log(t) + lognormal_lcdf(inv_t | -mu, sigma);
-    real mu_sigma2 = mu + square(sigma);
-    real log_E_tS = lognormal_lcdf_underflows(inv_t, -mu_sigma2, sigma)
-                    ? negative_infinity()
-                    : log_E + lognormal_lcdf(inv_t | -mu_sigma2, sigma);
+    // S_T(t) = Phi(-z). Both terms are kept until log S_T(t) is below -5e5,
+    // as dropping one alone leaves the other uncancelled.
+    real z = (log(t) - mu) / sigma;
+    if (z > 1000) return negative_infinity();
+    real log_t_S = log(t) + primarycensored_log_std_normal_cdf(-z);
+    real log_E_tS = log_E + primarycensored_log_std_normal_cdf(sigma - z);
     return primarycensored_log_cdf_diff(log_E_tS, log_t_S);
   }
   if (dist_id == 2) {
