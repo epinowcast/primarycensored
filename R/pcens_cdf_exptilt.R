@@ -354,7 +354,8 @@ pcens_cdf.pcens_pgengamma_dexpgrowth <- function(
 #' @return Log survival function.
 #'
 #' @keywords internal
-.exptilt_log_panels <- function(log_survival, window_start, log_s, pwindow, rho) {
+.exptilt_log_panels <- function(log_survival, window_start, log_s, pwindow,
+                                rho) {
   total <- -Inf
   from <- 0
   width <- pwindow
