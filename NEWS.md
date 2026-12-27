@@ -63,7 +63,7 @@
   The C++ gradient was also far too large there, so a chain that reached such a value in warm-up could stay there.
   The two terms are now both kept on the log scale.
   Values are also exact, and no longer off by a few units, just before the lower tail of the log CDF underflows.
-  The Stan log PMF of a lognormal delay was also wrong or `-inf` more than 38 log SDs above the median, where one or both terms of the survival function were dropped.
+  The Stan log PMF of a lognormal delay was also wrong or `-inf` more than 38 log standard deviations above the median, where one or both terms of the survival function were dropped.
   See #411 and #488.
 - `dprimarycensored()` and the Stan log PMFs now also keep upper tail masses with an exponentially growing or declining primary, for every delay with an analytical solution.
   The Stan log PMFs also do so for exponential and generalised gamma delays with a uniform primary.
