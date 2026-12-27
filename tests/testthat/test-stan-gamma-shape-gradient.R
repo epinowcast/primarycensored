@@ -3,6 +3,7 @@ skip_on_cran()
 # The shape gradient of gamma type delays has to be right, or the proposal
 # rejected, at every shape a sampler can try
 
+# nolint start: object_usage_linter.
 shape_gradient_models <- function() {
   compile_cpp_and_stan(
     cpp_probe_code(
@@ -17,12 +18,12 @@ shape_gradient_models <- function() {
 }
 
 shape_gradient_at <- function(model, d, dist_id, params, r = NULL) {
-  data <- list(
+  stan_data <- list(
     dist_id = dist_id, n_params = length(params),
     primary_id = if (is.null(r)) 1L else 2L, n_primary = length(r), N = 1L,
     d = array(d), w = array(1)
   )
-  stan_log_prob(model, data, list(theta = c(log(params), r)))
+  stan_log_prob(model, stan_data, list(theta = c(log(params), r)))
 }
 
 test_that("the gradient is right far in the upper tail of gamma type
@@ -80,8 +81,8 @@ test_that("the gradient is right for a large shape with a uniform or growing
         target <- function(theta) {
           k <- exp(theta[1])
           b <- exp(theta[2])
-          sd <- sqrt(k) / b
-          breaks <- pmin(pmax(d - k / b + c(-12, -4, 0, 4, 12) * sd, 0), 1)
+          spread <- sqrt(k) / b
+          breaks <- pmin(pmax(d - k / b + c(-12, -4, 0, 4, 12) * spread, 0), 1)
           breaks <- unique(c(0, breaks, 1))
           area <- sum(vapply(seq_along(breaks)[-1], function(i) {
             stats::integrate(
@@ -117,3 +118,4 @@ test_that("the gradient is right for a large shape with a uniform or growing
     }
   }
 })
+# nolint end

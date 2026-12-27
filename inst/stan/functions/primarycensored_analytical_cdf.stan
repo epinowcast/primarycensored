@@ -1554,7 +1554,7 @@ real primarycensored_uniform_log_survival_integral(real t, data int dist_id,
     real log_rate = gamma_log_rate(params[2]);
     if (t <= 0) return log(shape) - log_rate;
     real y = params[2] * t;
-    real log_q = primarycensored_inv_gamma_lcdf(1 | shape, y);
+    real log_q = gamma_lcdf_lccdf_logx(log(y), shape)[2];
     real log_lead = shape * log(y) - y - lgamma(shape);
     if (y < shape) {
       return log_sum_exp(log_lead, log(shape - y) + log_q) - log_rate;
@@ -1572,7 +1572,7 @@ real primarycensored_uniform_log_survival_integral(real t, data int dist_id,
     real log_x = shape * (log(t) - log(scale));
     // Q(a, x) is below 1e-300 well before x overflows
     if (log_x > 700) return negative_infinity();
-    return log_E + primarycensored_inv_gamma_lcdf(1 | a, exp(log_x));
+    return log_E + gamma_lcdf_lccdf_logx(log_x, a)[2];
   }
   if (dist_id == 4) {
     return -params[1] * fmax(t, 0) - log(params[1]);
@@ -1586,10 +1586,9 @@ real primarycensored_uniform_log_survival_integral(real t, data int dist_id,
     if (t <= 0) return log_E;
     real log_x = shape * (log(t) - log(scale));
     if (log_x > 700) return negative_infinity();
-    real x = exp(log_x);
     return primarycensored_log_cdf_diff(
-      log_E + primarycensored_inv_gamma_lcdf(1 | k_shift, x),
-      log(t) + primarycensored_inv_gamma_lcdf(1 | k, x)
+      log_E + gamma_lcdf_lccdf_logx(log_x, k_shift)[2],
+      log(t) + gamma_lcdf_lccdf_logx(log_x, k)[2]
     );
   }
   reject("Invalid distribution identifier: ", dist_id);

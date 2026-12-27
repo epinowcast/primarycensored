@@ -2,7 +2,7 @@
 # [0, pwindow), from the log survival function `log_s` of the delay. `r = 0`
 # is a uniform primary.
 ref_growth_log_mass <- function(log_s, d, pwindow, r) {
-  norm <- if (r == 0) pwindow else expm1(r * pwindow) / r
+  log_norm <- log(if (r == 0) pwindow else expm1(r * pwindow) / r)
   vapply(d, function(t) {
     # Scaled by the largest value, at the start of the delay window
     scale <- log_s(t - pwindow) + r * pwindow
@@ -10,7 +10,7 @@ ref_growth_log_mass <- function(log_s, d, pwindow, r) {
       a <- log_s(t - p)
       exp(a + r * p - scale) * -expm1(log_s(t + 1 - p) - a)
     }, 0, pwindow, rel.tol = 1e-11, abs.tol = 0, subdivisions = 1000L)$value
-    log(area / norm) + scale
+    log(area) - log_norm + scale
   }, numeric(1))
 }
 

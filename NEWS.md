@@ -65,7 +65,18 @@
   Values are also exact, and no longer off by a few units, just before the lower tail of the log CDF underflows.
   The Stan log PMF of a lognormal delay was also wrong or `-inf` more than 38 log SDs above the median, where one or both terms of the survival function were dropped.
   See #411 and #488.
-- The Stan inverse gamma log CDF, which also gives the upper tail of gamma and Weibull delays, now stops once it has converged for a whole number shape.
+- `dprimarycensored()` and the Stan log PMFs now also keep upper tail masses with an exponentially growing or declining primary, for every delay with an analytical solution.
+  The Stan log PMFs also do so for exponential and generalised gamma delays with a uniform primary.
+  Before, these masses were 0 or rounding noise.
+  See #498.
+- The Stan and C++ gradients in the shape of gamma, Weibull and generalised gamma delays are now right for large shapes, also with an exponentially growing primary, and far in the upper tail.
+  Before, they were `NaN` or the proposal was rejected.
+  See #496 and #501.
+- `pprimarycensored()` and `dprimarycensored()` no longer return `NaN` for a lognormal delay with a uniform primary and an `sdlog` above about 38.
+  See #495.
+- `new_pcens()` and `update()` now give an error for a delay with `log.p = TRUE`, which gave wrong values from `pcens_cdf()`.
+  See #494.
+- The Stan inverse gamma log CDF, which also gave the upper tail of gamma and Weibull delays, now stops once it has converged for a whole number shape.
   Before, it took as many steps as the shape, so one gradient at a very large shape could use all of the memory and lose the chain.
   It now rejects a proposal that needs more than 100,000 steps.
   See #499.

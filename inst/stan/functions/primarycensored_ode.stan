@@ -1,4 +1,49 @@
 /**
+  * Compute the log CCDF of a unit rate Gamma distribution from the log of x
+  * by its continued fraction
+  * @ingroup delay_log_cdfs
+  *
+  * Uses modified Lentz. Every step is stored for the gradient, so a shape
+  * that needs more than 100,000 steps is rejected.
+  *
+  * @param log_x Log of the argument, log(x), at most 700
+  * @param a Shape parameter of the Gamma distribution, with x >= a + 1
+  *
+  * @return log Q(a, exp(log_x))
+  */
+real gamma_upper_fraction_logx(real log_x, real a) {
+  real x = exp(log_x);
+  real b = x + 1 - a;
+  real c = 1e300;
+  real d = 1 / b;
+  real h = d;
+  real delta = 1;
+  // err bounds |delta - 1|. Flooring |i - a| at 1 keeps it above 0 at an
+  // integer shape, where the fraction ends but its shape gradient does not.
+  real err = 1;
+  int i = 0;
+  while (err >= 1e-15) {
+    i += 1;
+    if (i > 100000) {
+      reject("gamma_upper_fraction_logx: did not converge for ",
+             "x = ", x, " and a = ", a);
+    }
+    real an = -i * (i - a);
+    real d_prev = d;
+    b += 2;
+    d = an * d + b;
+    if (abs(d) < 1e-300) d = 1e-300;
+    c = b + an / c;
+    if (abs(c) < 1e-300) c = 1e-300;
+    d = 1 / d;
+    err *= i * fmax(abs(i - a), 1) * abs(d * d_prev / delta);
+    delta = d * c;
+    h *= delta;
+  }
+  return a * log_x - x - lgamma(a) + log(h);
+}
+
+/**
   * Compute the log CDF of a unit rate Gamma distribution from the log of x
   * @ingroup delay_log_cdfs
   *
@@ -6,7 +51,7 @@
   * Below x = a + 1 it sums the lower series
   * P(a, x) = x^a exp(-x) / Gamma(a + 1) * (1 + x / (a + 1) + ...) in log
   * space, and above it takes the upper tail from
-  * primarycensored_inv_gamma_lcdf(). Both use elementary operations, so
+  * gamma_upper_fraction_logx(). Both use elementary operations, so
   * autodiff is exact. `gamma_lcdf()` is not used, as it underflows in the
   * lower tail and its shape gradient is NaN or fails for large shapes.
   *
@@ -24,7 +69,7 @@ real gamma_lcdf_logx(real log_x, real a) {
   if (log_x > 700) return 0;
   real x = exp(log_x);
   if (x >= a + 1) {
-    return log1m_exp(primarycensored_inv_gamma_lcdf(1 | a, x));
+    return log1m_exp(gamma_upper_fraction_logx(log_x, a));
   }
   real term = 1;
   real total = 1;

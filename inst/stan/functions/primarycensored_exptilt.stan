@@ -7,8 +7,8 @@
   * @ingroup tilt_transforms
   *
   * Below x = a + 1 the CCDF is `log1m_exp()` of `gamma_lcdf_logx()`. Above,
-  * Q(a, x) comes from its continued fraction (modified Lentz) and the CDF
-  * from `log1m_exp()` of it. The shape gradient of `gamma_lccdf()` is not
+  * Q(a, x) comes from gamma_upper_fraction_logx() and the CDF from
+  * `log1m_exp()` of it. The shape gradient of `gamma_lccdf()` is not
   * used as it can be wrong by 40% or `NaN` for shapes above about 100.
   *
   * @param log_x Log of the argument, log(x)
@@ -27,35 +27,7 @@ vector gamma_lcdf_lccdf_logx(real log_x, real a) {
     real log_p = gamma_lcdf_logx(log_x, a);
     return [log_p, log1m_exp(log_p)]';
   }
-  real b = x + 1 - a;
-  real c = 1e300;
-  real d = 1 / b;
-  real h = d;
-  real delta = 1;
-  // err bounds |delta - 1|. Flooring |i - a| at 1 keeps it above 0 at an
-  // integer shape, where the fraction ends but its shape gradient does not.
-  real err = 1;
-  int i = 0;
-  while (err >= 1e-15) {
-    i += 1;
-    // Every step is stored for the gradient
-    if (i > 100000) {
-      reject("gamma_lcdf_lccdf_logx: continued fraction did not converge ",
-             "for x = ", x, " and a = ", a);
-    }
-    real an = -i * (i - a);
-    real d_prev = d;
-    b += 2;
-    d = an * d + b;
-    if (abs(d) < 1e-300) d = 1e-300;
-    c = b + an / c;
-    if (abs(c) < 1e-300) c = 1e-300;
-    d = 1 / d;
-    err *= i * fmax(abs(i - a), 1) * abs(d * d_prev / delta);
-    delta = d * c;
-    h *= delta;
-  }
-  real log_q = a * log_x - x - lgamma(a) + log(h);
+  real log_q = gamma_upper_fraction_logx(log_x, a);
   return [log1m_exp(log_q), log_q]';
 }
 
@@ -1365,7 +1337,7 @@ vector primarycensored_exptilt_lcdf_vectorized(data int start, data int n,
   *
   * The integral of the delay survival function S_T(d - p) times the density
   * exp(rho p) rho / (exp(rho pwindow) - 1) of the primary over the window, by
-  * the 32 point Gauss-Legendre rule. The integrand is positive, so the result
+  * the 8 point Gauss-Legendre rule. The integrand is positive, so the result
   * keeps its relative precision in the upper tail, for any tilt. The window
   * is split into panels where the integrand is steep.
   *
@@ -1388,20 +1360,28 @@ real primarycensored_exptilt_lccdf(data real d, data int dist_id,
   real drop = log_s_start
               - primarycensored_tilt_pair(d, dist_id, 0, params)[2]
               + abs(rho) * pwindow;
-  // The rule is accurate for a change of the log integrand of up to about 50
+  // The relative error is about 1e-10 where the log integrand changes by 5
+  // over a panel
   int n_panels = 1;
-  while (n_panels < 40 && drop > 25 * n_panels) {
+  while (n_panels < 100 && drop > 5 * n_panels) {
     n_panels += 1;
   }
-  vector[16] nodes = primarycensored_gauss_legendre_nodes();
-  vector[16] log_weights = primarycensored_gauss_legendre_log_weights();
+  vector[8] nodes = [
+    -0.96028985649753623, -0.79666647741362674, -0.52553240991632899,
+    -0.18343464249564980, 0.18343464249564980, 0.52553240991632899,
+    0.79666647741362674, 0.96028985649753623
+  ]';
+  vector[8] log_weights = log([
+    0.10122853629037626, 0.22238103445337447, 0.31370664587788729,
+    0.36268378337836198, 0.36268378337836198, 0.31370664587788729,
+    0.22238103445337447, 0.10122853629037626
+  ]');
   real half = 0.5 * pwindow / n_panels;
-  vector[32 * n_panels] terms;
+  vector[8 * n_panels] terms;
   for (j in 1:n_panels) {
-    for (i in 1:32) {
-      real node = i <= 16 ? nodes[i] : -nodes[i - 16];
-      real p = half * (2 * j - 1 + node);
-      terms[32 * (j - 1) + i] = log_weights[i <= 16 ? i : i - 16]
+    for (i in 1:8) {
+      real p = half * (2 * j - 1 + nodes[i]);
+      terms[8 * (j - 1) + i] = log_weights[i]
         + rho * (p - 0.5 * pwindow)
         + primarycensored_tilt_pair(d - p, dist_id, 0, params)[2];
     }

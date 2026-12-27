@@ -257,7 +257,9 @@ pcens_cdf.pcens_pgengamma_dexpgrowth <- function(
 #' The integrand is positive, so it keeps its relative precision in the
 #' upper tail.
 #' It uses the 32 point Gauss-Legendre rule, on several panels where the
-#' integrand is steep, as `primarycensored_exptilt_lccdf()` does in Stan.
+#' integrand is steep.
+#' `primarycensored_exptilt_lccdf()` in Stan uses an 8 point rule, which needs
+#' fewer evaluations for most delays.
 #' Elsewhere it is one minus the CDF.
 #'
 #' @inheritParams .exptilt_cdf_finite
@@ -273,29 +275,29 @@ pcens_cdf.pcens_pgengamma_dexpgrowth <- function(
     !.pcens_tilt_available(object, 0)) {
     return(ccdf)
   }
-  tail <- which(
+  in_tail <- which(
     is.finite(q) & ccdf < .survival_tail &
       q - pwindow >= .pcens_tilt_lower(object)
   )
-  if (length(tail) == 0L) {
+  if (length(in_tail) == 0L) {
     return(ccdf)
   }
   log_survival <- function(t) .pcens_tilt_pair(object, t, 0)[, 2]
-  log_start <- log_survival(q[tail] - pwindow)
+  log_start <- log_survival(q[in_tail] - pwindow)
   # The rule is accurate for a change of the log integrand of up to about 50
-  change <- log_start - log_survival(q[tail]) + abs(rho) * pwindow
+  change <- log_start - log_survival(q[in_tail]) + abs(rho) * pwindow
   change[log_start == -Inf] <- 0
   n_panels <- pmin(40, pmax(1, ceiling(change / 25)))
   for (n in unique(n_panels)) {
-    at <- tail[n_panels == n]
+    at <- in_tail[n_panels == n]
     p <- as.vector(outer(.lnorm_rule$x, 2 * seq_len(n) - 1, `+`)) *
       pwindow / (2 * n)
     log_weight <- rep(.lnorm_rule$log_w, n) + rho * p
     log_weight <- log_weight - max(log_weight)
     # Weights that sum to 1 include the constant of the primary density
     weight <- exp(log_weight) / sum(exp(log_weight))
-    points <- rep(q[at], each = length(p)) - rep(p, length(at))
-    survival <- matrix(exp(log_survival(points)), ncol = length(at))
+    delays <- rep(q[at], each = length(p)) - rep(p, length(at))
+    survival <- matrix(exp(log_survival(delays)), ncol = length(at))
     ccdf[at] <- drop(weight %*% survival)
   }
   ccdf
