@@ -435,12 +435,16 @@ real primarycensored_lpmf(data int d, data int dist_id, array[] real params,
   // In the upper tail the log CDFs round towards 0 and their difference
   // cancels, unlike that of the log survival functions
   real log_mass;
-  if (check_for_uniform_survival(dist_id, primary_id)
+  if (check_for_survival(dist_id, primary_id)
       && primarycensored_in_upper_tail(log_cdf_lower)
-      && check_uniform_survival_delay(d, dist_id, params, pwindow)) {
+      && check_survival_delay(d, dist_id, params, pwindow, primary_id)) {
     log_mass = primarycensored_log_cdf_diff(
-      primarycensored_uniform_lccdf(d | dist_id, params, pwindow),
-      primarycensored_uniform_lccdf(d_upper | dist_id, params, pwindow)
+      primarycensored_analytical_lccdf(
+        d | dist_id, params, pwindow, primary_id, primary_params
+      ),
+      primarycensored_analytical_lccdf(
+        d_upper | dist_id, params, pwindow, primary_id, primary_params
+      )
     );
   } else {
     log_mass = primarycensored_log_cdf_diff(log_cdf_upper, log_cdf_lower);
@@ -697,17 +701,18 @@ vector primarycensored_sone_lpmf_vectorized(
   // cancels, so the log PMF there is taken from the log survival function
   int tail_start = upper_interval + 1;
   vector[upper_interval] log_ccdfs;
-  if (check_for_uniform_survival(dist_id, primary_id)) {
+  if (check_for_survival(dist_id, primary_id)) {
     for (d in start_idx:upper_interval) {
       if (primarycensored_in_upper_tail(log_cdfs[d])
-          && check_uniform_survival_delay(d, dist_id, params, pwindow)) {
+          && check_survival_delay(d, dist_id, params, pwindow, primary_id)) {
         tail_start = d;
         break;
       }
     }
     if (tail_start <= upper_interval) {
-      log_ccdfs = primarycensored_uniform_lccdf_vectorized(
-        tail_start, upper_interval, dist_id, params, pwindow
+      log_ccdfs = primarycensored_analytical_lccdf_vectorized(
+        tail_start, upper_interval, dist_id, params, pwindow, primary_id,
+        primary_params
       );
     }
   }
@@ -868,14 +873,14 @@ real primarycensored_lpmf(data array[] int n, data array[] real points,
   // in the per-delay overload
   array[n_points] int tail = rep_array(0, n_points);
   vector[n_points] log_ccdfs;
-  if (check_for_uniform_survival(dist_id, primary_id)) {
+  if (check_for_survival(dist_id, primary_id)) {
     for (k in 1:n_points) {
       if (primarycensored_in_upper_tail(log_cdfs[k])
-          && check_uniform_survival_delay(points[k], dist_id, params,
-                                          pwindow)) {
+          && check_survival_delay(points[k], dist_id, params, pwindow,
+                                  primary_id)) {
         tail[k] = 1;
-        log_ccdfs[k] = primarycensored_uniform_lccdf(
-          points[k] | dist_id, params, pwindow
+        log_ccdfs[k] = primarycensored_analytical_lccdf(
+          points[k] | dist_id, params, pwindow, primary_id, primary_params
         );
       }
     }

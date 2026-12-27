@@ -1506,11 +1506,11 @@ vector primarycensored_uniform_lcdf_vectorized(data int start, data int n,
   * @param dist_id Distribution identifier for the delay distribution
   * @param primary_id Distribution identifier for the primary distribution
   *
-  * @return 1 for lognormal (1), gamma (2) and Weibull (3) delays with a
-  * uniform primary (1), 0 otherwise
+  * @return 1 for lognormal (1), gamma (2), Weibull (3), exponential (4) and
+  * generalised gamma (5) delays with a uniform primary (1), 0 otherwise
   */
 int check_for_uniform_survival(int dist_id, int primary_id) {
-  return primary_id == 1 && (dist_id == 1 || dist_id == 2 || dist_id == 3);
+  return primary_id == 1 && dist_id >= 1 && dist_id <= 5;
 }
 
 /**
@@ -1522,8 +1522,11 @@ int check_for_uniform_survival(int dist_id, int primary_id) {
   * t <= 0. For a gamma delay with y = rate * t,
   * rate K(t) = y^k e^{-y} / Gamma(k) + (k - y) Q(k, y), and for a Weibull
   * delay K(t) = scale Gamma(1 + 1/k) Q(1/k, (t / scale)^k), with Q the
-  * regularised upper incomplete gamma function. Only for delays where
-  * check_for_uniform_survival() is 1.
+  * regularised upper incomplete gamma function. An exponential delay has
+  * K(t) = e^{-rate t} / rate, and a generalised gamma delay with
+  * x = (t / scale)^shape has
+  * K(t) = scale Gamma(k + 1/shape) / Gamma(k) Q(k + 1/shape, x) - t Q(k, x).
+  * Only for delays where check_for_uniform_survival() is 1.
   *
   * @param t Time
   * @param dist_id Distribution identifier
@@ -1570,6 +1573,24 @@ real primarycensored_uniform_log_survival_integral(real t, data int dist_id,
     // Q(a, x) is below 1e-300 well before x overflows
     if (log_x > 700) return negative_infinity();
     return log_E + primarycensored_inv_gamma_lcdf(1 | a, exp(log_x));
+  }
+  if (dist_id == 4) {
+    return -params[1] * fmax(t, 0) - log(params[1]);
+  }
+  if (dist_id == 5) {
+    real shape = params[1];
+    real scale = params[2];
+    real k = params[3];
+    real k_shift = k + inv(shape);
+    real log_E = log(scale) + lgamma(k_shift) - lgamma(k);
+    if (t <= 0) return log_E;
+    real log_x = shape * (log(t) - log(scale));
+    if (log_x > 700) return negative_infinity();
+    real x = exp(log_x);
+    return primarycensored_log_cdf_diff(
+      log_E + primarycensored_inv_gamma_lcdf(1 | k_shift, x),
+      log(t) + primarycensored_inv_gamma_lcdf(1 | k, x)
+    );
   }
   reject("Invalid distribution identifier: ", dist_id);
 }
@@ -1669,6 +1690,110 @@ vector primarycensored_uniform_lccdf_vectorized(data int start, data int n,
     log_ccdfs[d] = primarycensored_log_cdf_diff(
       log_k[d - pw - first + 1], log_k[d - first + 1]
     ) - log(pwindow);
+  }
+  return log_ccdfs;
+}
+
+/**
+  * Check if there is a log survival function that keeps the upper tail
+  * @ingroup analytical_solution_helpers
+  *
+  * @param dist_id Distribution identifier for the delay distribution
+  * @param primary_id Distribution identifier for the primary distribution
+  *
+  * @return 1 where check_for_uniform_survival() or check_for_exptilt() is 1,
+  * 0 otherwise
+  */
+int check_for_survival(int dist_id, int primary_id) {
+  return check_for_uniform_survival(dist_id, primary_id)
+         || check_for_exptilt(dist_id, primary_id);
+}
+
+/**
+  * Check if the log survival function applies at a delay
+  * @ingroup analytical_solution_helpers
+  *
+  * With an exponentially tilted primary the window must start in the support
+  * of the delay. With a uniform primary see check_uniform_survival_delay().
+  * Only where check_for_survival() is 1.
+  *
+  * @param d Delay
+  * @param dist_id Distribution identifier
+  * @param params Array of distribution parameters
+  * @param pwindow Primary event window
+  * @param primary_id Primary distribution identifier
+  *
+  * @return 1 if primarycensored_analytical_lccdf() can be used, 0 otherwise
+  */
+int check_survival_delay(data real d, data int dist_id, array[] real params,
+                         data real pwindow, data int primary_id) {
+  if (primary_id == 1) {
+    return check_uniform_survival_delay(d, dist_id, params, pwindow);
+  }
+  return pwindow > 0
+         && (d >= pwindow || !dist_has_positive_support(dist_id));
+}
+
+/**
+  * Compute the primary event censored log survival function at a delay
+  * @ingroup primary_event_analytical_distributions
+  *
+  * Keeps its relative precision far in the upper tail, unlike one minus the
+  * CDF. Only where check_for_survival() and check_survival_delay() are 1.
+  *
+  * @param d Delay
+  * @param dist_id Distribution identifier
+  * @param params Array of distribution parameters
+  * @param pwindow Primary event window
+  * @param primary_id Primary distribution identifier
+  * @param primary_params Primary distribution parameters
+  *
+  * @return Log of the primary event censored survival function at d, without
+  * truncation
+  */
+real primarycensored_analytical_lccdf(data real d, data int dist_id,
+                                      array[] real params,
+                                      data real pwindow, data int primary_id,
+                                      array[] real primary_params) {
+  if (primary_id == 1) {
+    return primarycensored_uniform_lccdf(d | dist_id, params, pwindow);
+  }
+  return primarycensored_exptilt_lccdf(
+    d | dist_id, params, pwindow, primary_params[1]
+  );
+}
+
+/**
+  * Compute the primary event censored log survival function at integer delays
+  * @ingroup primary_event_analytical_distributions
+  *
+  * As primarycensored_analytical_lccdf() at each delay.
+  *
+  * @param start First delay to compute, where check_survival_delay() is 1
+  * @param n Last delay to compute, and the length of the result
+  * @param dist_id Distribution identifier
+  * @param params Array of distribution parameters
+  * @param pwindow Primary event window
+  * @param primary_id Primary distribution identifier
+  * @param primary_params Primary distribution parameters
+  *
+  * @return Vector whose element d is the log survival function at d, for d
+  * in start:n. Elements before start are not computed.
+  */
+vector primarycensored_analytical_lccdf_vectorized(
+  data int start, data int n, data int dist_id, array[] real params,
+  data real pwindow, data int primary_id, array[] real primary_params
+) {
+  if (primary_id == 1) {
+    return primarycensored_uniform_lccdf_vectorized(
+      start, n, dist_id, params, pwindow
+    );
+  }
+  vector[n] log_ccdfs;
+  for (d in start:n) {
+    log_ccdfs[d] = primarycensored_exptilt_lccdf(
+      d | dist_id, params, pwindow, primary_params[1]
+    );
   }
   return log_ccdfs;
 }

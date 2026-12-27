@@ -233,7 +233,8 @@ pcens_cdf.pcens_pgengamma_dexpgrowth <- function(
 #'
 #' @inheritParams pcens_cdf
 #'
-#' @return Vector of CDFs.
+#' @return Vector of CDFs. If `object$survival` is `TRUE` the survival
+#'   function from [.exptilt_ccdf()] is in its `"ccdf"` attribute.
 #'
 #' @keywords internal
 .pcens_cdf_exptilt <- function(object, q, pwindow, use_numeric) {
@@ -241,9 +242,78 @@ pcens_cdf.pcens_pgengamma_dexpgrowth <- function(
     return(pcens_cdf.default(object, q, pwindow, use_numeric))
   }
   rho <- .exptilt_rho(object)
+  result <- .exptilt_cdf(object, q, pwindow, rho)
+  if (isTRUE(object$survival)) {
+    attr(result, "ccdf") <- .exptilt_ccdf(object, q, pwindow, rho, result)
+  }
+  result
+}
+
+#' Survival function for an exponentially tilted primary in the upper tail
+#'
+#' Where the survival function is below 1e-4 and the window starts in the
+#' support of the delay, this is the integral over the window of the delay
+#' survival function times the primary density.
+#' The integrand is positive, so it keeps its relative precision in the
+#' upper tail.
+#' It uses the 32 point Gauss-Legendre rule, on several panels where the
+#' integrand is steep, as `primarycensored_exptilt_lccdf()` does in Stan.
+#' Elsewhere it is one minus the CDF.
+#'
+#' @inheritParams .exptilt_cdf_finite
+#'
+#' @param cdf CDF values at `q`.
+#'
+#' @return Vector of survival function values.
+#'
+#' @keywords internal
+.exptilt_ccdf <- function(object, q, pwindow, rho, cdf) {
+  ccdf <- 1 - as.numeric(cdf)
+  if (length(pwindow) != 1L || !is.finite(pwindow) || pwindow <= 0 ||
+    !.pcens_tilt_available(object, 0)) {
+    return(ccdf)
+  }
+  tail <- which(
+    is.finite(q) & ccdf < .survival_tail &
+      q - pwindow >= .pcens_tilt_lower(object)
+  )
+  if (length(tail) == 0L) {
+    return(ccdf)
+  }
+  log_survival <- function(t) .pcens_tilt_pair(object, t, 0)[, 2]
+  log_start <- log_survival(q[tail] - pwindow)
+  # The rule is accurate for a change of the log integrand of up to about 50
+  change <- log_start - log_survival(q[tail]) + abs(rho) * pwindow
+  change[log_start == -Inf] <- 0
+  n_panels <- pmin(40, pmax(1, ceiling(change / 25)))
+  for (n in unique(n_panels)) {
+    at <- tail[n_panels == n]
+    p <- as.vector(outer(.lnorm_rule$x, 2 * seq_len(n) - 1, `+`)) *
+      pwindow / (2 * n)
+    log_weight <- rep(.lnorm_rule$log_w, n) + rho * p
+    log_weight <- log_weight - max(log_weight)
+    # Weights that sum to 1 include the constant of the primary density
+    weight <- exp(log_weight) / sum(exp(log_weight))
+    points <- rep(q[at], each = length(p)) - rep(p, length(at))
+    survival <- matrix(exp(log_survival(points)), ncol = length(at))
+    ccdf[at] <- drop(weight %*% survival)
+  }
+  ccdf
+}
+
+#' Exponentially tilted CDF
+#'
+#' Uses the closed forms where they apply and the numerical method elsewhere.
+#'
+#' @inheritParams .exptilt_cdf_finite
+#'
+#' @return Vector of CDFs.
+#'
+#' @keywords internal
+.exptilt_cdf <- function(object, q, pwindow, rho) {
   if (length(pwindow) != 1L || !is.finite(pwindow) || pwindow <= 0 ||
     !.pcens_tilt_available(object, -rho)) {
-    return(pcens_cdf.default(object, q, pwindow, use_numeric))
+    return(pcens_cdf.default(object, q, pwindow))
   }
 
   result <- rep(NA_real_, length(q))
@@ -258,7 +328,7 @@ pcens_cdf.pcens_pgengamma_dexpgrowth <- function(
     )
     if (!all(fits)) {
       result[finite[!fits]] <- pcens_cdf.default(
-        object, q[finite[!fits]], pwindow, use_numeric
+        object, q[finite[!fits]], pwindow
       )
     }
   }

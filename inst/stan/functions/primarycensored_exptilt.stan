@@ -20,12 +20,13 @@ vector gamma_lcdf_lccdf_logx(real log_x, real a) {
   if (!(a > 0) || is_inf(a)) {
     reject("gamma_lcdf_lccdf_logx: shape must be positive finite, found ", a);
   }
+  // The CDF is 1. An x that overflows would give a NaN gradient.
+  if (log_x > 700) return [0, negative_infinity()]';
   real x = exp(log_x);
   if (!(x >= a + 1)) {
     real log_p = gamma_lcdf_logx(log_x, a);
     return [log_p, log1m_exp(log_p)]';
   }
-  if (is_inf(x)) return [0, negative_infinity()]';
   real b = x + 1 - a;
   real c = 1e300;
   real d = 1 / b;
@@ -37,6 +38,11 @@ vector gamma_lcdf_lccdf_logx(real log_x, real a) {
   int i = 0;
   while (err >= 1e-15) {
     i += 1;
+    // Every step is stored for the gradient
+    if (i > 100000) {
+      reject("gamma_lcdf_lccdf_logx: continued fraction did not converge ",
+             "for x = ", x, " and a = ", a);
+    }
     real an = -i * (i - a);
     real d_prev = d;
     b += 2;
@@ -1351,4 +1357,59 @@ vector primarycensored_exptilt_lcdf_vectorized(data int start, data int n,
     }
   }
   return log_cdfs;
+}
+
+/**
+  * Compute the exponentially tilted log survival function
+  * @ingroup exponential_tilt_solutions
+  *
+  * The integral of the delay survival function S_T(d - p) times the density
+  * exp(rho p) rho / (exp(rho pwindow) - 1) of the primary over the window, by
+  * the 32 point Gauss-Legendre rule. The integrand is positive, so the result
+  * keeps its relative precision in the upper tail, for any tilt. The window
+  * is split into panels where the integrand is steep.
+  *
+  * @param d Delay. d - pwindow must not be below the support of the delay
+  * @param dist_id Distribution identifier, see check_for_exptilt()
+  * @param params Array of distribution parameters
+  * @param pwindow Primary event window, positive
+  * @param rho Tilt, the exponential growth rate of the primary
+  *
+  * @return Log of the primary event censored survival function at d
+  */
+real primarycensored_exptilt_lccdf(data real d, data int dist_id,
+                                   array[] real params, data real pwindow,
+                                   real rho) {
+  // The tilt pair for a tilt of 0 has the log survival function second
+  real log_s_start = primarycensored_tilt_pair(
+    d - pwindow, dist_id, 0, params
+  )[2];
+  if (log_s_start == negative_infinity()) return negative_infinity();
+  real drop = log_s_start
+              - primarycensored_tilt_pair(d, dist_id, 0, params)[2]
+              + abs(rho) * pwindow;
+  // The rule is accurate for a change of the log integrand of up to about 50
+  int n_panels = 1;
+  while (n_panels < 40 && drop > 25 * n_panels) {
+    n_panels += 1;
+  }
+  vector[16] nodes = primarycensored_gauss_legendre_nodes();
+  vector[16] log_weights = primarycensored_gauss_legendre_log_weights();
+  real half = 0.5 * pwindow / n_panels;
+  vector[32 * n_panels] terms;
+  for (j in 1:n_panels) {
+    for (i in 1:32) {
+      real node = i <= 16 ? nodes[i] : -nodes[i - 16];
+      real p = half * (2 * j - 1 + node);
+      terms[32 * (j - 1) + i] = log_weights[i <= 16 ? i : i - 16]
+        + rho * (p - 0.5 * pwindow)
+        + primarycensored_tilt_pair(d - p, dist_id, 0, params)[2];
+    }
+  }
+  // log(sinh(u) / u), the log mean of exp(rho (p - pwindow / 2))
+  real u = 0.5 * abs(rho) * pwindow;
+  real log_mean = u < 1e-2
+    ? log1p(square(u) / 6 * (1 + square(u) / 20))
+    : u + log1m_exp(-2 * u) - log(2 * u);
+  return log_sum_exp(terms) - log(2 * n_panels) - log_mean;
 }
