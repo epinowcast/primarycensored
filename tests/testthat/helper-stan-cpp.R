@@ -3,10 +3,8 @@
 
 # Compiles `model_code` (a model without a functions block) with the Stan
 # bodies (`stan`), and with the C++ functions declared and the header
-# included (`cpp`). With `fallback = TRUE` it also builds the C++ version
-# with the nested autodiff dP/da instead of Eigen's (`fallback`). Returns a
-# named list of CmdStanModel objects.
-compile_cpp_and_stan <- function(model_code, name, fallback = FALSE) {
+# included (`cpp`). Returns a named list of CmdStanModel objects.
+compile_cpp_and_stan <- function(model_code, name) {
   testthat::skip_if_not_installed("cmdstanr")
   testthat::skip_if(
     is.null(cmdstanr::cmdstan_version(error_on_NA = FALSE))
@@ -27,26 +25,11 @@ compile_cpp_and_stan <- function(model_code, name, fallback = FALSE) {
     if (cpp) {
       model_args$user_header <- pcd_stan_header() # nolint: object_usage_linter.
     }
-    if (variant == "fallback") {
-      header <- file.path(model_dir, "fallback.hpp")
-      writeLines(
-        c(
-          "#define PRIMARYCENSORED_STAN_DPDA",
-          paste0("#include \"", model_args$user_header, "\"")
-        ),
-        header
-      )
-      model_args$user_header <- header
-    }
     suppressMessages(suppressWarnings(
       do.call(cmdstanr::cmdstan_model, model_args)
     ))
   }
-  models <- list(stan = build(FALSE, "stan"), cpp = build(TRUE, "cpp"))
-  if (fallback) {
-    models$fallback <- build(TRUE, "fallback")
-  }
-  models
+  list(stan = build(FALSE, "stan"), cpp = build(TRUE, "cpp"))
 }
 
 # Code for a probe model. Its parameters are on the unconstrained scale, so

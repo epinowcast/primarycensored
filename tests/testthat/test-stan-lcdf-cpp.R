@@ -82,8 +82,7 @@ cpp_primaries <- list(
 
 # The analytical log CDF at integer delays, which uses the C++ uniform
 # log CDF for lognormal, gamma and Weibull delays and the C++ tilt
-# transform. With the nested autodiff dP/da instead of Eigen's as a third
-# model.
+# transform.
 vectorized_models <- function() {
   compile_cpp_and_stan(
     cpp_probe_code(
@@ -93,8 +92,7 @@ vectorized_models <- function() {
         "dist_id, params, pwindow, primary_id, primary_params);"
       )
     ),
-    "pcdcppvec",
-    fallback = TRUE
+    "pcdcppvec"
   )
 }
 
@@ -309,27 +307,6 @@ for (probe_name in names(probes)) {
   })
 }
 
-test_that("C++ vectorized gradient with the nested autodiff dP/da matches
-  Stan", {
-  skip_if_no_log_prob()
-  models <- vectorized_models()
-  set.seed(3)
-  probe <- probes$vectorized
-  probe$settings <- list(uniform = list(c(1, 40, 1)))
-  for_each_case(
-    probe, stats::runif,
-    function(data, theta, info) {
-      # Gamma, Weibull, generalised gamma and chi-square use dP/da
-      if (!data$dist_id %in% c(2L, 3L, 5L, 13L)) {
-        return()
-      }
-      expect_cpp_gradient_matches(
-        models, data, theta, paste(info, "fallback"), FALSE, "fallback"
-      )
-    }
-  )
-})
-
 test_that("the C++ log-logistic cases reach the numerical CDF", {
   case <- list(dist_id = 29L, primary = "uniform")
   # Whether the log-logistic solution is ill conditioned at the delays `d`,
@@ -467,7 +444,8 @@ test_that("log PMF and gradient with the C++ log CDF match a 50-digit
     }, numeric(2)))
     info <- sprintf("dist %d, params (%s)", data$dist_id, toString(params))
     expect_equal(
-      cpp_lpmf[keep], rows$lpmf[keep], tolerance = 1e-10, info = info
+      cpp_lpmf[keep], rows$lpmf[keep],
+      tolerance = 1e-10, info = info
     )
     expect_equal(
       cpp_grad, as.matrix(rows[keep, c("grad1", "grad2")]),

@@ -129,7 +129,9 @@ pcd_stan_compile_args <- function(code = NULL,
   c(
     "primarycensored_uniform_lcdf",
     "primarycensored_uniform_lcdf_vectorized",
-    "primarycensored_tilt_pair"
+    "primarycensored_tilt_pair",
+    "gamma_lcdf_logx",
+    "gamma_lcdf_lccdf_logx"
   )
 }
 
@@ -279,8 +281,9 @@ pcd_stan_compile_args <- function(code = NULL,
 #' # A function with no dependencies
 #' pcd_stan_function_deps("expgrowth_pdf")
 pcd_stan_function_deps <- function(
-    function_name,
-    stan_path = primarycensored::pcd_stan_path()) {
+  function_name,
+  stan_path = primarycensored::pcd_stan_path()
+) {
   dep_graph <- .pcd_build_dep_graph(stan_path)
 
   if (!function_name %in% names(dep_graph)) {
@@ -316,7 +319,8 @@ pcd_stan_function_deps <- function(
   first <- grep(paste0(def_pattern, "\\w+\\s*\\("), content)
   name <- sub("\\s*\\(.*$", "", sub(def_pattern, "", content[first]))
   braces <- cumsum(vapply(content, .unmatched_braces, numeric(1),
-                           USE.NAMES = FALSE))
+    USE.NAMES = FALSE
+  ))
   last <- integer(length(first))
   header <- character(length(first))
   for (i in seq_along(first)) {
@@ -348,9 +352,10 @@ pcd_stan_function_deps <- function(
 #'
 #' @keywords internal
 .extract_stan_functions <- function(
-    content,
-    names_only = FALSE,
-    functions = NULL) {
+  content,
+  names_only = FALSE,
+  functions = NULL
+) {
   defs <- .stan_function_defs(content)
   if (!is.null(functions)) {
     defs <- defs[defs$name %in% functions, , drop = FALSE]
@@ -436,7 +441,8 @@ pcd_stan_function_deps <- function(
 #'
 #' @family stantools
 pcd_stan_functions <- function(
-    stan_path = primarycensored::pcd_stan_path()) {
+  stan_path = primarycensored::pcd_stan_path()
+) {
   stan_files <- list.files(
     stan_path,
     pattern = "\\.stan$",
@@ -469,8 +475,9 @@ pcd_stan_functions <- function(
 #'
 #' @family stantools
 pcd_stan_files <- function(
-    functions = NULL,
-    stan_path = primarycensored::pcd_stan_path()) {
+  functions = NULL,
+  stan_path = primarycensored::pcd_stan_path()
+) {
   # List all Stan files in the directory
   all_files <- list.files(
     stan_path,
@@ -564,14 +571,15 @@ pcd_stan_files <- function(
 #'   overloads = list(primarycensored_lpmf = "array[] int n")
 #' )
 pcd_load_stan_functions <- function(
-    functions = NULL,
-    stan_path = primarycensored::pcd_stan_path(),
-    wrap_in_block = FALSE,
-    write_to_file = FALSE,
-    output_file = "pcd_functions.stan",
-    dependencies = FALSE,
-    overloads = list(),
-    cpp = TRUE) {
+  functions = NULL,
+  stan_path = primarycensored::pcd_stan_path(),
+  wrap_in_block = FALSE,
+  write_to_file = FALSE,
+  output_file = "pcd_functions.stan",
+  dependencies = FALSE,
+  overloads = list(),
+  cpp = TRUE
+) {
   stan_files <- list.files(
     stan_path,
     pattern = "\\.stan$",
@@ -622,8 +630,10 @@ pcd_load_stan_functions <- function(
     if (is.null(functions)) {
       dropped <- defs[[i]][!keep[[i]], , drop = FALSE]
       drop_lines <- unlist(Map(seq, dropped$start, dropped$end))
-      all_content <- c(all_content, content[setdiff(seq_along(content),
-                                                     drop_lines)])
+      all_content <- c(all_content, content[setdiff(
+        seq_along(content),
+        drop_lines
+      )])
     } else {
       for (func in functions) {
         all_content <- c(all_content, .stan_def_text(
