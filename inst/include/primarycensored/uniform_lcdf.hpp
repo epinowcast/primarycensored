@@ -64,9 +64,8 @@
  * lookup also finds them, so they are used even if the Stan bodies are
  * compiled in alongside this header.
  *
- * dP/da uses Eigen's igamma_der_a when Eigen is 3.4 or later (the #if
- * below). Otherwise, or if PRIMARYCENSORED_STAN_DPDA is defined, it is found
- * by nested autodiff (see dP_da()).
+ * L_a comes from gamma_log_pq() of gamma_lcdf.hpp, which rejects a shape
+ * above 1e8.
  */
 
 #include <stan/math.hpp>
@@ -79,12 +78,6 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
-
-#if !defined(PRIMARYCENSORED_STAN_DPDA) && \
-    defined(EIGEN_VERSION_AT_LEAST) && EIGEN_VERSION_AT_LEAST(3, 4, 0)
-#include <unsupported/Eigen/SpecialFunctions>
-#define PRIMARYCENSORED_EIGEN_DPDA 1
-#endif
 
 namespace primarycensored {
 namespace internal {
@@ -105,76 +98,47 @@ using Grad = std::array<double, max_params>;
  * Log CDF of a unit rate gamma from log(x), as gamma_lcdf_logx() in Stan.
  *
  * Sums the lower series below x = (a + 1) / 2 and calls gamma_lcdf()
- * elsewhere. The shape may be a var or fvar, which the gradients use.
+ * elsewhere.
  *
  * @param log_x Log of the argument.
  * @param a Shape, positive and finite.
  * @return log P(a, exp(log_x)).
  */
-template <typename T>
-inline T gamma_lcdf_logx(double log_x, const T& a) {
-  const double a_val = stan::math::value_of(a);
-  if (!(a_val > 0) || std::isinf(a_val)) {
+inline double gamma_lcdf_logx(double log_x, double a) {
+  if (!(a > 0) || std::isinf(a)) {
     throw std::domain_error(
         "gamma_lcdf_logx: shape must be positive finite");
   }
   const double x = std::exp(log_x);
-  if (!(x < 0.5 * (a_val + 1))) {
+  if (!(x < 0.5 * (a + 1))) {
     return stan::math::gamma_lcdf(x, a, 1.0);
   }
-  T term = 1;
-  T total = 1;
-  T n = a;
+  double term = 1;
+  double total = 1;
+  double n = a;
   while (term > 1e-16 * total) {
     n += 1;
     term *= x / n;
     total += term;
   }
-  return a * log_x - x - stan::math::lgamma(a + 1) + stan::math::log(total);
+  return a * log_x - x - stan::math::lgamma(a + 1) + std::log(total);
 }
 
-/**
- * Derivative of the regularised lower incomplete gamma with respect to a.
- *
- * Uses Eigen's igamma_der_a where available. Otherwise it differentiates
- * gamma_lcdf_logx() with nested autodiff, as Stan's autodiff through the
- * Stan code does. Stan Math's grad_reg_lower_inc_gamma() is not used, as it
- * is badly wrong for large shapes (for example a = 50).
- *
- * @param a Shape.
- * @param x Argument, positive.
- * @return dP(a, x) / da.
- */
-inline double dP_da(double a, double x) {
-#ifdef PRIMARYCENSORED_EIGEN_DPDA
-  return Eigen::internal::igamma_der_a_impl<double>::run(a, x);
-#else
-  stan::math::nested_rev_autodiff nested;
-  stan::math::var a_v = a;
-  stan::math::var log_P = gamma_lcdf_logx(std::log(x), a_v);
-  log_P.grad();
-  return std::exp(log_P.val()) * a_v.adj();
-#endif
-}
+// Defined in gamma_lcdf.hpp, which is included at the end of this file
+inline std::array<double, 2> gamma_log_pq(double log_x, double a,
+                                          std::array<double, 2>* da);
 
 /**
  * Derivative of log P(a, x) with respect to a.
  *
- * Where gamma_lcdf_logx() sums its series this differentiates the series in
- * forward mode, which stays accurate however small P is. Elsewhere it is
- * dP_da() / P.
- *
- * @param a Shape.
+ * @param a Shape, at most 1e8.
  * @param log_x Log of the argument.
- * @param log_P log P(a, exp(log_x)).
  * @return d log P(a, x) / da.
  */
-inline double dlogP_da(double a, double log_x, double log_P) {
-  const double x = std::exp(log_x);
-  if (x < 0.5 * (a + 1)) {
-    return gamma_lcdf_logx(log_x, stan::math::fvar<double>(a, 1)).d_;
-  }
-  return dP_da(a, x) * std::exp(-log_P);
+inline double dlogP_da(double a, double log_x) {
+  std::array<double, 2> da;
+  gamma_log_pq(log_x, a, &da);
+  return da[0];
 }
 
 /**
@@ -294,7 +258,7 @@ inline Node gamma_node(double t, double k, double beta, bool grad) {
   nd.log_M = std::log(k) - log_beta + log_P_k1;
   if (grad) {
     // P(k, y) = P(k + 1, y) + h with dh/dk = h (log y - psi(k + 1))
-    const double L_k1 = dlogP_da(k + 1, log_y, log_P_k1);
+    const double L_k1 = dlogP_da(k + 1, log_y);
     const double L_k
         = std::exp(log_P_k1 - log_P_k) * L_k1
           + std::exp(log_h - log_P_k)
@@ -328,7 +292,7 @@ inline Node weibull_node(double t, double k, double lambda, bool grad) {
   nd.log_M = std::log(lambda) + (log_P_a + stan::math::lgamma(a));
   if (grad) {
     const double r = std::exp(nd.log_M - nd.log_tF);
-    const double L_a = dlogP_da(a, log_x, log_P_a);
+    const double L_a = dlogP_da(a, log_x);
     nd.dG[0] = r * (L_a + stan::math::digamma(a)) / (k * k);
     nd.dG[1] = -r / lambda;
   }
@@ -499,11 +463,11 @@ inline Node gengamma_node(double t, double shape, double scale, double k,
              + log_P_a;
   if (grad) {
     const double r = std::exp(nd.log_M - nd.log_tF);
-    const double L_a = dlogP_da(a, log_x, log_P_a);
+    const double L_a = dlogP_da(a, log_x);
     const double psi_a = stan::math::digamma(a);
     nd.dG[0] = r * (L_a + psi_a) / (shape * shape);
     nd.dG[1] = -r / scale;
-    nd.dG[2] = dlogP_da(k, log_x, log_P_k)
+    nd.dG[2] = dlogP_da(k, log_x)
                - r * (psi_a - stan::math::digamma(k) + L_a);
   }
   return nd;
@@ -1239,5 +1203,7 @@ using ::primarycensored::primarycensored_uniform_lcdf;
 using ::primarycensored::primarycensored_uniform_lcdf_vectorized;
 }  // namespace math
 }  // namespace stan
+
+#include "gamma_lcdf.hpp"
 
 #endif
