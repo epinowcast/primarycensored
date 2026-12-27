@@ -64,6 +64,10 @@
   The two terms are now both kept on the log scale.
   Values are also exact, and no longer off by a few units, just before the lower tail of the log CDF underflows.
   See #411 and #488.
+- The Stan inverse gamma log CDF, which also gives the upper tail of gamma and Weibull delays, now stops once it has converged for a whole number shape.
+  Before, it took as many steps as the shape, so one gradient at a very large shape could use all of the memory and lose the chain.
+  It now rejects a proposal that needs more than 100,000 steps.
+  See #499.
 - The Stan uniform primary solutions for Weibull, generalised gamma, beta and inverse gamma delays now reject a bad proposal rather than crash the sampler.
   An error raised while building their return vector aborted CmdStan.
   See #432.
