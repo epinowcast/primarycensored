@@ -912,8 +912,8 @@ vector primarycensored_sone_pmf_vectorized(
   *
   * The delays share pwindow, L and D, and each delay interval runs from
   * points[lower_index[j]] to points[upper_index[j]], so intervals can have any
-  * secondary window. The log CDF is computed once per point, and F(L) and
-  * F(D) once per group, rather than for every interval as in repeated
+  * secondary window. The log CDF is computed at most once per point, and F(L)
+  * and F(D) once per group, rather than for every interval as in repeated
   * calls to the per-delay overload. The result is the same as the sum of
   * n[j] * primarycensored_lpmf(d[j] | ...) over the intervals.
   * This overload is selected by the array of counts in place of a single
@@ -963,38 +963,80 @@ real primarycensored_lpmf(data array[] int n, data array[] real points,
     reject("Points must be within [L, D]. They span ", points[1], " to ",
            points[n_points], " and [L, D] is [", L, ", ", D, "].");
   }
-  vector[n_points] log_cdfs;
-  for (k in 1:n_points) {
-    log_cdfs[k] = primarycensored_lcdf(
-      points[k] | dist_id, params, pwindow,
-      dist_has_positive_support(dist_id) ? 0.0 : negative_infinity(),
-      positive_infinity(), primary_id, primary_params
+  // In the upper tail the masses do not come from CDFs, as in the per-delay
+  // overload. With whole number points and window they are sums of the masses
+  // of each day from `tail_start`, and no CDF is needed there.
+  int survival = check_for_survival(dist_id, primary_id);
+  int by_day = survival && pwindow >= 1 && floor(pwindow) == pwindow
+               && points[n_points] >= 2 && points[n_points] < 1e6
+               && (dist_has_positive_support(dist_id) || points[1] >= 1);
+  for (k in 1:n_points) by_day = by_day && floor(points[k]) == points[k];
+  int last = by_day ? to_int(points[n_points]) : 0;
+  real tail_start = positive_infinity();
+  if (by_day) {
+    tail_start = primarycensored_tail_start(
+      1, last, dist_id, params, to_int(pwindow), primary_id
     );
   }
-  // In the upper tail the mass is taken from the log survival function, as
-  // in the per-delay overload
-  array[n_points] int tail = rep_array(0, n_points);
+  array[n_points] int needs_cdf = rep_array(0, n_points);
+  for (j in 1:size(n)) {
+    if (points[lower_index[j]] < tail_start) {
+      needs_cdf[lower_index[j]] = 1;
+      needs_cdf[upper_index[j]] = 1;
+    }
+  }
+  vector[n_points] log_cdfs;
   vector[n_points] log_ccdfs;
-  if (check_for_survival(dist_id, primary_id)) {
-    for (k in 1:n_points) {
-      if (primarycensored_use_survival(points[k], log_cdfs[k], dist_id,
-                                       params, pwindow, primary_id)) {
-        tail[k] = 1;
-        log_ccdfs[k] = primarycensored_analytical_lccdf(
-          points[k] | dist_id, params, pwindow, primary_id, primary_params
-        );
+  array[n_points] int tail = rep_array(0, n_points);
+  for (k in 1:n_points) {
+    if (needs_cdf[k]) {
+      log_cdfs[k] = primarycensored_lcdf(
+        points[k] | dist_id, params, pwindow,
+        dist_has_positive_support(dist_id) ? 0.0 : negative_infinity(),
+        positive_infinity(), primary_id, primary_params
+      );
+      tail[k] = survival && primarycensored_use_survival(
+        points[k], log_cdfs[k], dist_id, params, pwindow, primary_id
+      );
+    } else {
+      tail[k] = 1;
+    }
+    if (tail[k] && !by_day) {
+      log_ccdfs[k] = primarycensored_analytical_lccdf(
+        points[k] | dist_id, params, pwindow, primary_id, primary_params
+      );
+    }
+  }
+  vector[max(last - 1, 0)] log_days;
+  if (by_day) {
+    // The first day whose mass is needed
+    int first = last;
+    for (j in 1:size(n)) {
+      if (tail[lower_index[j]]) {
+        first = min(first, to_int(points[lower_index[j]]));
       }
+    }
+    if (first < last) {
+      log_days = primarycensored_tail_lpmf_vectorized(
+        first, last - 1, dist_id, params, pwindow, primary_id, primary_params
+      );
     }
   }
   real lp = 0;
   for (j in 1:size(n)) {
-    if (tail[lower_index[j]] && tail[upper_index[j]]) {
+    int from = lower_index[j];
+    int to = upper_index[j];
+    if (!(tail[from] && tail[to])) {
       lp += n[j] * primarycensored_log_cdf_diff(
-        log_ccdfs[lower_index[j]], log_ccdfs[upper_index[j]]
+        log_cdfs[to], log_cdfs[from]
+      );
+    } else if (by_day) {
+      lp += n[j] * log_sum_exp(
+        log_days[to_int(points[from]):(to_int(points[to]) - 1)]
       );
     } else {
       lp += n[j] * primarycensored_log_cdf_diff(
-        log_cdfs[upper_index[j]], log_cdfs[lower_index[j]]
+        log_ccdfs[from], log_ccdfs[to]
       );
     }
   }
