@@ -69,7 +69,7 @@
   The Stan log PMFs also do so for exponential and generalised gamma delays with a uniform primary.
   Before, these masses were 0 or rounding noise.
   Truncation at an `L` in the upper tail now uses the same method, where it gave `NaN`, `Inf` or rounding noise.
-  `primarycensored_sone_lpmf_vectorized()` no longer computes the CDF in the upper tail, so its gradients over 40 days are up to about 4 times as fast for most delays.
+  `primarycensored_sone_lpmf_vectorized()` no longer computes the CDF in the upper tail, so its gradients over 40 days are up to about 2.4 times as fast in Stan.
   A generalised gamma delay with a uniform primary is a little slower in C++.
   See #498.
 - The Stan and C++ gradients in the shape of gamma, Weibull and generalised gamma delays are now right for large shapes, also with an exponentially growing primary, and far in the upper tail.
