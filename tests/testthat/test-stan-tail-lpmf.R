@@ -105,6 +105,110 @@ test_that("the tail log masses are right for a steep density in a wide
   expect_lt(max(abs(out - expected)), 1e-6)
 })
 
+# Log masses of the least smooth ordinary delays, with a gamma or Weibull shape
+# below 1 or a small sdlog, by adaptive integration in Python's mpmath with 30
+# digits. A growth rate of 0 is a uniform primary.
+tail_exact <- matrix(
+  c(
+    2, 0.5, 0.2, 1, 59, 0.1, -15.21048521273,
+    2, 0.5, 0.2, 3, 41, -0.1, -11.21851674011,
+    2, 0.5, 0.2, 7, 45, 0, -11.55334312817,
+    2, 0.1, 0.1, 1, 75, 0.1, -13.8667191366,
+    2, 0.1, 0.1, 3, 57, -0.1, -11.70875698445,
+    2, 0.1, 0.1, 7, 61, 0, -11.90913960967,
+    2, 0.5, 1.9, 1, 25, 0.1, -49.04747420076,
+    2, 0.5, 1.9, 3, 7, -0.1, -11.28895236808,
+    2, 0.5, 1.9, 7, 11, 0, -12.0303829104,
+    3, 0.7, 1.5, 1, 57, 0.1, -14.60974176501,
+    3, 0.7, 1.5, 3, 39, -0.1, -11.33765748706,
+    3, 0.7, 1.5, 7, 43, 0, -11.63401010659,
+    3, 0.4, 0.3, 1, 99, 0.1, -13.36315126371,
+    3, 0.4, 0.3, 3, 81, -0.1, -12.40744455339,
+    3, 0.4, 0.3, 7, 85, 0, -12.50550955239,
+    3, 0.7, 0.05, 1, 23, 0.1, -71.88033766615,
+    3, 0.7, 0.05, 3, 5, -0.1, -15.97203269719,
+    3, 0.7, 0.05, 7, 9, 0, -16.68875594043,
+    1, 2, 0.1, 1, 32, 0.1, -107.9277814934,
+    1, 2, 0.1, 3, 14, -0.1, -12.88246909177,
+    1, 2, 0.1, 7, 18, 0, -13.60125192116,
+    1, 1.5, 0.2, 1, 31, 0.1, -49.27499086905,
+    1, 1.5, 0.2, 3, 13, -0.1, -12.50219142607,
+    1, 1.5, 0.2, 7, 17, 0, -13.24153807722,
+    1, 3, 0.05, 1, 46, 0.1, -135.7845438655,
+    1, 3, 0.05, 3, 28, -0.1, -14.59953865395,
+    1, 3, 0.05, 7, 32, 0, -15.31913334405
+  ),
+  ncol = 7, byrow = TRUE,
+  dimnames = list(NULL, c("dist_id", "a", "b", "pwindow", "d", "r", "log"))
+)
+
+test_that("the tail log masses are exact for the least smooth delays", {
+  for (i in seq_len(nrow(tail_exact))) {
+    case <- as.list(tail_exact[i, ])
+    out <- primarycensored_tail_lpmf_vectorized(
+      case$d, case$d, case$dist_id, c(case$a, case$b), case$pwindow,
+      if (case$r == 0) 1L else 2L, if (case$r == 0) numeric(0) else case$r
+    )[case$d]
+    expect_lt(abs(out - case$log), 1e-8, label = toString(case))
+  }
+})
+
+test_that("the log PMF and its gradient do not jump where the tail starts", {
+  skip_if_no_log_prob()
+  models <- tail_lpmf_models()
+  # The tail starts a day earlier once the bound on the survival function at 10
+  # is below 1e-4, which a small step in the rate or scale moves across
+  cases <- list(
+    list(2L, function(x) c(3, x), c(1, 3)),
+    list(2L, function(x) c(0.6, x), c(0.3, 3)),
+    list(3L, function(x) c(0.7, x), c(0.1, 2)),
+    list(1L, function(x) c(x, 0.2), c(1, 2))
+  )
+  for (case in cases) {
+    edge <- stats::uniroot(
+      function(x) {
+        primarycensored_log_survival_bound(10, case[[1]], case[[2]](x)) -
+          log(1e-4)
+      },
+      case[[3]],
+      tol = 1e-13
+    )$root
+    for (pwindow in c(1, 3)) {
+      d <- 10 + pwindow
+      params <- lapply(edge * c(1 - 1e-9, 1 + 1e-9), case[[2]])
+      starts <- vapply(params, function(p) {
+        primarycensored_tail_start(1L, 40L, case[[1]], p, pwindow, 1L)
+      }, numeric(1))
+      expect_setequal(starts, c(d, d + 1))
+      for (r in list(NULL, 0.1)) {
+        for (model in names(models)) {
+          at <- lapply(params, function(p) {
+            theta <- cpp_probe_theta(case[[1]], p, r)
+            data <- list(
+              dist_id = case[[1]], n_params = 2L, primary_id = 1L + length(r),
+              n_primary = length(r), N = 40L, max_delay = 39L,
+              pwindow = pwindow, w = as.numeric(0:39 == d)
+            )
+            c(
+              list(theta = theta),
+              stan_log_prob(models[[model]], data, list(theta = theta))
+            )
+          })
+          info <- toString(c(params[[1]], pwindow, r, model))
+          step <- at[[2]]$theta - at[[1]]$theta
+          grad <- (at[[1]]$grad + at[[2]]$grad) / 2
+          jump <- at[[2]]$lp - at[[1]]$lp - sum(grad * step)
+          expect_lt(abs(jump), 1e-10, label = info)
+          expect_lt(
+            max(abs(at[[2]]$grad - at[[1]]$grad)), 1e-6,
+            label = info
+          )
+        }
+      }
+    }
+  }
+})
+
 test_that("skipping CDFs in the tail does not change the log PMF", {
   # The per delay log PMF computes every CDF
   for (case in growth_tail_cases) {

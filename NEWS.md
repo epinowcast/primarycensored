@@ -74,7 +74,7 @@
   See #498.
 - The Stan and C++ gradients in the shape of gamma, Weibull and generalised gamma delays are now right for large shapes, also with an exponentially growing primary, and far in the upper tail.
   Before, they were `NaN` or the proposal was rejected.
-  A shape above about 1e8 is rejected near the mean, where these gradients would need more than 100,000 steps.
+  They are right for gamma shapes up to about 1e10, and their cost no longer grows with the shape.
   See #496 and #501.
 - `pprimarycensored()` and `dprimarycensored()` no longer return `NaN` for a lognormal delay with a uniform primary and an `sdlog` above about 38.
   See #495.
@@ -82,7 +82,7 @@
   See #494.
 - The Stan inverse gamma log CDF, which also gives the upper tail of gamma and Weibull delays, now stops once it has converged for a whole number shape.
   Before, it took as many steps as the shape, so one gradient at a very large shape could use all of the memory and lose the chain.
-  It now rejects a proposal that needs more than 100,000 steps.
+  Near a very large shape it now takes a fixed number of steps.
   See #499.
 - The Stan uniform primary solutions for Weibull, generalised gamma, beta and inverse gamma delays now reject a bad proposal rather than crash the sampler.
   An error raised while building their return vector aborted CmdStan.
@@ -136,11 +136,10 @@
 - Exponential, generalised gamma, chi-square, inverse gamma, inverse chi-square, scaled inverse chi-square, normal and Pareto delays with a uniform primary also have C++ versions of their log CDFs.
   A gradient in `pcd_cmdstan_model()` is 1.6 times faster for exponential, normal and Pareto delays and 3.2 to 5.7 times faster for the others.
   See #431.
-- The C++ gradients in the shape of gamma, Weibull and generalised gamma delays with a uniform primary are accurate for gamma shapes up to 1e8, and larger shapes are rejected.
+- The C++ gradients in the shape of gamma, Weibull and generalised gamma delays with a uniform primary are accurate for gamma shapes up to about 1e10.
   See #500.
 - The Stan functions `gamma_lcdf_logx()` and `gamma_lcdf_lccdf_logx()` have C++ versions with closed-form gradients.
   Models that call these functions, or `gengamma_lcdf()`, use them when compiled with the header from `pcd_stan_header()`.
-  They reject a gradient in the shape for a shape above 1e8, where it is not accurate.
 - The analytical `pcens_cdf()` methods for gamma, lognormal, Weibull and generalised gamma delays with a uniform primary are faster.
   They cost less per call and, for 64 or more points on a lattice such as the one used by `dprimarycensored()` and `fitdistdoublecens()`, evaluate the delay terms once per distinct point.
   They also return 1 for `q = Inf`, where they returned `NaN`, and are accurate far in the upper tail and for windows much narrower than the delay.
