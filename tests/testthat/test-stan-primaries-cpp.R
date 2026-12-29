@@ -244,8 +244,7 @@ for (probe_name in names(primary_probes)) {
           primary_theta(delay$dist_id, delay$params, primary),
           primary_case_info(
             primary_id, delay$dist_id, delay$params, primary, setting
-          ),
-          probe$upper_tail
+          )
         )
       }
     )

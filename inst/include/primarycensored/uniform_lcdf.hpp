@@ -64,8 +64,7 @@
  * lookup also finds them, so they are used even if the Stan bodies are
  * compiled in alongside this header.
  *
- * L_a comes from gamma_lcdf_logx_da() of exptilt.hpp, which rejects a shape
- * above 1e8.
+ * L_a comes from dlogP_da(), which rejects a shape above 1e8.
  */
 
 #include <stan/math.hpp>
@@ -78,6 +77,11 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+
+#if defined(EIGEN_VERSION_AT_LEAST) && EIGEN_VERSION_AT_LEAST(3, 4, 0)
+#include <unsupported/Eigen/SpecialFunctions>
+#define PRIMARYCENSORED_EIGEN_DPDA 1
+#endif
 
 namespace primarycensored {
 namespace internal {
@@ -133,11 +137,23 @@ inline double gamma_lcdf_logx_da(double log_x, double a, double* dlog_p);
 /**
  * Derivative of log P(a, x) with respect to a.
  *
+ * Eigen's igamma_der_a is faster than the series and continued fraction of
+ * gamma_lcdf_logx_da(). It is used where Stan uses gamma_lcdf(), if Eigen is
+ * 3.4 or later.
+ *
  * @param a Shape, at most 1e8.
  * @param log_x Log of the argument.
+ * @param log_P log P(a, exp(log_x)).
  * @return d log P(a, x) / da.
  */
-inline double dlogP_da(double a, double log_x) {
+inline double dlogP_da(double a, double log_x, double log_P) {
+#ifdef PRIMARYCENSORED_EIGEN_DPDA
+  const double x = std::exp(log_x);
+  if (x >= 0.5 * (a + 1) && a <= 50 && x <= 100) {
+    return Eigen::internal::igamma_der_a_impl<double>::run(a, x)
+           * std::exp(-log_P);
+  }
+#endif
   double dlog_p = 0;
   gamma_lcdf_logx_da(log_x, a, &dlog_p);
   return dlog_p;
@@ -260,7 +276,7 @@ inline Node gamma_node(double t, double k, double beta, bool grad) {
   nd.log_M = std::log(k) - log_beta + log_P_k1;
   if (grad) {
     // P(k, y) = P(k + 1, y) + h with dh/dk = h (log y - psi(k + 1))
-    const double L_k1 = dlogP_da(k + 1, log_y);
+    const double L_k1 = dlogP_da(k + 1, log_y, log_P_k1);
     const double L_k
         = std::exp(log_P_k1 - log_P_k) * L_k1
           + std::exp(log_h - log_P_k)
@@ -294,7 +310,7 @@ inline Node weibull_node(double t, double k, double lambda, bool grad) {
   nd.log_M = std::log(lambda) + (log_P_a + stan::math::lgamma(a));
   if (grad) {
     const double r = std::exp(nd.log_M - nd.log_tF);
-    const double L_a = dlogP_da(a, log_x);
+    const double L_a = dlogP_da(a, log_x, log_P_a);
     nd.dG[0] = r * (L_a + stan::math::digamma(a)) / (k * k);
     nd.dG[1] = -r / lambda;
   }
@@ -465,11 +481,11 @@ inline Node gengamma_node(double t, double shape, double scale, double k,
              + log_P_a;
   if (grad) {
     const double r = std::exp(nd.log_M - nd.log_tF);
-    const double L_a = dlogP_da(a, log_x);
+    const double L_a = dlogP_da(a, log_x, log_P_a);
     const double psi_a = stan::math::digamma(a);
     nd.dG[0] = r * (L_a + psi_a) / (shape * shape);
     nd.dG[1] = -r / scale;
-    nd.dG[2] = dlogP_da(k, log_x)
+    nd.dG[2] = dlogP_da(k, log_x, log_P_k)
                - r * (psi_a - stan::math::digamma(k) + L_a);
   }
   return nd;

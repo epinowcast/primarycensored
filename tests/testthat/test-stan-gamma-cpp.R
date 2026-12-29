@@ -92,6 +92,25 @@ test_that("C++ gamma log CDF gradients match Stan's autodiff", {
   }
 })
 
+test_that("Stan gamma log CDF gradients are right on each side of the switch
+  to gamma_lcdf()", {
+  skip_if_no_log_prob()
+  models <- gamma_models()
+  # The C++ gradient, checked against exact values below, does not switch
+  pts <- rbind(
+    expand.grid(a = c(49.9, 50.1), x = c(25.4, 25.6, 50, 99.9, 100.1)),
+    expand.grid(a = c(0.2, 3), x = c(0.59, 0.61, 1.99, 2.01, 99.9, 100.1))
+  )
+  data <- gamma_grid(1, rep(1, nrow(pts)))
+  data$a <- pts$a
+  data$log_x <- log(pts$x)
+  upars <- list(theta = numeric(2 * data$N))
+  stan <- stan_log_prob(models$stan, data, upars)
+  cpp <- stan_log_prob(models$cpp, data, upars)
+  expect_equal(stan$lp, cpp$lp, tolerance = 1e-12)
+  expect_lt(max(abs(stan$grad - cpp$grad)), 1e-10)
+})
+
 # log P(a, x), or log Q(a, x) with `upper`, and its derivatives in log x and a.
 # From the lower series up to a shape of 500 and from integrals of the density
 # above it, in Python's mpmath with 70 or more digits.

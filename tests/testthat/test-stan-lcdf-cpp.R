@@ -286,9 +286,7 @@ for (probe_name in names(probes)) {
     for_each_case(
       probe, function(n) rep(1, n),
       function(data, theta, info) {
-        expect_cpp_values_match(
-          models, data, theta, info, probe$upper_tail
-        )
+        expect_cpp_values_match(models, data, theta, info)
       }
     )
   })

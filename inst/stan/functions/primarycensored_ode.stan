@@ -52,8 +52,10 @@ real gamma_upper_fraction_logx(real log_x, real a) {
   * P(a, x) = x^a exp(-x) / Gamma(a + 1) * (1 + x / (a + 1) + ...) in log
   * space, and above it takes the upper tail from
   * gamma_upper_fraction_logx(). Both use elementary operations, so
-  * autodiff is exact. `gamma_lcdf()` is not used, as it underflows in the
-  * lower tail and its shape gradient is NaN or fails for large shapes.
+  * autodiff is exact. `gamma_lcdf()` is faster, but it underflows in the
+  * lower tail and its shape gradient is NaN or fails for large shapes. So it
+  * is only used for x at least (a + 1) / 2 with a up to 50 and x up to 100,
+  * where its shape gradient is right to about 1e-11.
   *
   * @param log_x Log of the argument, log(x)
   * @param a Shape parameter of the Gamma distribution (a > 0)
@@ -68,6 +70,9 @@ real gamma_lcdf_logx(real log_x, real a) {
   // The CDF is 1. An x that overflows would give a NaN gradient.
   if (log_x > 700) return 0;
   real x = exp(log_x);
+  if (x >= 0.5 * (a + 1) && a <= 50 && x <= 100) {
+    return gamma_lcdf(x | a, 1);
+  }
   if (x >= a + 1) {
     return log1m_exp(gamma_upper_fraction_logx(log_x, a));
   }

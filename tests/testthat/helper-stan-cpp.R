@@ -66,23 +66,11 @@ cpp_probe_theta <- function(dist_id, params, primary_params) {
 
 # Expects the C++ and Stan values of `out` to match, including which are
 # infinite or NaN. `theta` is the unconstrained parameter vector of the
-# probe model. C++ and Stan evaluate the gamma CDF differently, so both have
-# their own rounding error, of up to about 1e-12 of a CDF near 1. With
-# `upper_tail = TRUE` (for log PMFs) this error is relative to the PMF past
-# the mode. A log PMF below -28 there is all rounding error, and may be
-# -Inf in one of them only, so it is not compared.
-expect_cpp_values_match <- function(models, data, theta, info,
-                                    upper_tail = FALSE) {
+# probe model.
+expect_cpp_values_match <- function(models, data, theta, info) {
   init <- list(theta = theta)
   stan <- stan_gq(models$stan, data, init, "out")
   cpp <- stan_gq(models$cpp, data, init, "out")
-  if (upper_tail && data$primary_id != 2L && !all(is.nan(stan))) {
-    past_mode <- seq_along(stan) > which.max(stan)
-    noise <- past_mode & pmax(stan, cpp) < -28
-    keep <- is.na(noise) | !noise
-    stan <- stan[keep]
-    cpp <- cpp[keep]
-  }
   testthat::expect_identical(is.nan(cpp), is.nan(stan), info = info)
   testthat::expect_identical(
     is.infinite(cpp) & !is.nan(cpp), is.infinite(stan) & !is.nan(stan),
@@ -91,28 +79,11 @@ expect_cpp_values_match <- function(models, data, theta, info,
   finite <- is.finite(stan)
   # The C++ tilt transforms sum their series in a different order from Stan,
   # and the tilted direct form cancels for small tilts
-  if (data$primary_id == 2L) {
-    testthat::expect_equal(
-      cpp[finite], stan[finite],
-      tolerance = 1e-10, info = info
-    )
-  } else if (any(finite)) {
-    allowed <- cpp_rounding_error(stan, upper_tail)
-    testthat::expect_lte(
-      max(abs(cpp - stan)[finite] / allowed[finite]), 1,
-      label = info
-    )
-  }
-}
-
-# Largest difference allowed between C++ and Stan at each value of `out`.
-cpp_rounding_error <- function(out, upper_tail) {
-  amplify <- rep(1, length(out))
-  if (upper_tail) {
-    past_mode <- seq_along(out) > which.max(out)
-    amplify[past_mode] <- exp(-out[past_mode])
-  }
-  1e-13 * abs(out) + 3e-12 * amplify
+  tol <- if (data$primary_id == 2L) 1e-10 else 1e-13
+  testthat::expect_equal(
+    cpp[finite], stan[finite],
+    tolerance = tol, info = info
+  )
 }
 
 # Expects the C++ log density and gradient to match Stan's autodiff. The
@@ -151,9 +122,13 @@ expect_cpp_gradient_matches <- function(models, data, theta, info,
   # A weighted sum of log CDFs near 0 is small, so it is looser again.
   lp_tol <- if (data$primary_id == 2L) 1e-9 else 1e-12
   testthat::expect_equal(cpp$lp, stan$lp, tolerance = lp_tol, info = info)
+  # Stan's gamma_lcdf() has a shape gradient that is right to about 1e-11,
+  # and the Weibull (3) and generalised gamma (5) tilt series can amplify
+  # this by up to 1e5. The C++ gradient does not use it.
+  series <- data$primary_id == 2L && data$dist_id %in% c(3L, 5L)
   testthat::expect_equal(
     cpp$grad, stan$grad,
-    tolerance = 1e-8, info = info
+    tolerance = if (series) 1e-6 else 1e-8, info = info
   )
 }
 
