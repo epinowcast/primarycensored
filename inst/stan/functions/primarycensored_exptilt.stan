@@ -1332,6 +1332,23 @@ vector primarycensored_exptilt_lcdf_vectorized(data int start, data int n,
 }
 
 /**
+  * Log mean of exp(x (p - 1 / 2)) for p uniform on [0, 1]
+  * @ingroup exponential_tilt_solutions
+  *
+  * This is log(sinh(u) / u) with u = |x| / 2.
+  *
+  * @param x Tilt over the window
+  *
+  * @return Log of the mean, 0 for x = 0
+  */
+real primarycensored_log_mean_tilt(real x) {
+  real u = 0.5 * abs(x);
+  return u < 1e-2
+    ? log1p(square(u) / 6 * (1 + square(u) / 20))
+    : u + log1m_exp(-2 * u) - log(2 * u);
+}
+
+/**
   * Compute the exponentially tilted log survival function
   * @ingroup exponential_tilt_solutions
   *
@@ -1407,10 +1424,5 @@ real primarycensored_exptilt_lccdf(data real d, data int dist_id,
     }
     width = fmin(rest, width * fmin(4.5 / change, 2));
   }
-  // log(sinh(u) / u), the log mean of exp(rho (p - pwindow / 2))
-  real u = 0.5 * abs(rho) * pwindow;
-  real log_mean = u < 1e-2
-    ? log1p(square(u) / 6 * (1 + square(u) / 20))
-    : u + log1m_exp(-2 * u) - log(2 * u);
-  return total - log(pwindow) - log_mean;
+  return total - log(pwindow) - primarycensored_log_mean_tilt(rho * pwindow);
 }

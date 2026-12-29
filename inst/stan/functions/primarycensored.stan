@@ -728,9 +728,16 @@ vector primarycensored_sone_lpmf_vectorized(
   // Start from max(1, floor(L)) to avoid computing unused CDFs when L > 0;
   // for L <= 0 (including -inf) start at 1 since F(d) = 0 for d <= 0.
   int start_idx = (!is_inf(L) && L > 0) ? max(1, to_int(floor(L))) : 1;
-  log_cdfs = primarycensored_lcdf_vectorized(
-    start_idx, upper_interval, dist_id, params, pwindow, primary_id,
-    primary_params
+  // With a survival function the CDFs stop in the upper tail, at last_cdf.
+  int survival = check_for_survival(dist_id, primary_id);
+  int last_cdf = upper_interval;
+  if (survival && pwindow >= 1 && floor(pwindow) == pwindow) {
+    last_cdf = primarycensored_tail_start(
+      start_idx, upper_interval, dist_id, params, to_int(pwindow), primary_id
+    );
+  }
+  log_cdfs[1:last_cdf] = primarycensored_lcdf_vectorized(
+    start_idx, last_cdf, dist_id, params, pwindow, primary_id, primary_params
   );
 
   // Get CDF at lower truncation point L
@@ -738,7 +745,7 @@ vector primarycensored_sone_lpmf_vectorized(
   if (is_inf(L)) {
     // No left truncation (L = -inf sentinel)
     log_cdf_L = negative_infinity();
-  } else if (L >= 1 && L <= upper_interval && floor(L) == L) {
+  } else if (L >= 1 && L <= last_cdf && floor(L) == L) {
     // L is a positive integer within computed range, reuse cached value
     log_cdf_L = log_cdfs[to_int(L)];
   } else {
@@ -762,8 +769,15 @@ vector primarycensored_sone_lpmf_vectorized(
         positive_infinity(), primary_id, primary_params
       );
     }
-  } else {
+  } else if (last_cdf == upper_interval) {
     log_cdf_D = log_cdfs[upper_interval];
+  } else if (primarycensored_log_survival_bound(D - pwindow, dist_id, params)
+             < log(1e-13)) {
+    log_cdf_D = 0;
+  } else {
+    log_cdf_D = log1m_exp(primarycensored_analytical_lccdf(
+      D | dist_id, params, pwindow, primary_id, primary_params
+    ));
   }
 
   log_normalizer = primarycensored_lpmf_log_normalizer(
@@ -772,23 +786,23 @@ vector primarycensored_sone_lpmf_vectorized(
   );
 
   // In the upper tail the log CDFs round towards 0 and their difference
-  // cancels, so the log PMF there is taken from the log survival function
-  int tail_start = upper_interval + 1;
-  vector[upper_interval] log_ccdfs;
-  if (check_for_survival(dist_id, primary_id)) {
-    for (d in start_idx:upper_interval) {
+  // cancels, so the log PMF there comes from the delay density
+  int tail_start = last_cdf < upper_interval ? last_cdf : upper_interval + 1;
+  if (survival) {
+    for (d in start_idx:last_cdf) {
       if (primarycensored_use_survival(d, log_cdfs[d], dist_id, params,
                                        pwindow, primary_id)) {
         tail_start = d;
         break;
       }
     }
-    if (tail_start <= upper_interval) {
-      log_ccdfs = primarycensored_analytical_lccdf_vectorized(
-        tail_start, upper_interval, dist_id, params, pwindow, primary_id,
-        primary_params
-      );
-    }
+  }
+  vector[max_delay] log_tail;
+  if (tail_start <= max_delay) {
+    log_tail = primarycensored_tail_lpmf_vectorized(
+      tail_start, max_delay, dist_id, params, pwindow, primary_id,
+      primary_params
+    );
   }
 
   // Compute log PMFs: log((F(d) - F(d-1)) / (F(D) - F(L)))
@@ -800,11 +814,14 @@ vector primarycensored_sone_lpmf_vectorized(
       // L falls within interval [d-1, d), so compute mass in [L, d)
       if (primarycensored_use_survival(L, log_cdf_L, dist_id, params,
                                        pwindow, primary_id)) {
-        real log_ccdf_L = primarycensored_analytical_lccdf(
-          L | dist_id, params, pwindow, primary_id, primary_params
-        );
-        log_pmfs[d] = primarycensored_log_cdf_diff(log_ccdf_L, log_ccdfs[d])
-                      - log_normalizer;
+        log_pmfs[d] = primarycensored_log_cdf_diff(
+          primarycensored_analytical_lccdf(
+            L | dist_id, params, pwindow, primary_id, primary_params
+          ),
+          primarycensored_analytical_lccdf(
+            d | dist_id, params, pwindow, primary_id, primary_params
+          )
+        ) - log_normalizer;
       } else {
         log_pmfs[d] = primarycensored_log_cdf_diff(log_cdfs[d], log_cdf_L)
                       - log_normalizer;
@@ -824,8 +841,7 @@ vector primarycensored_sone_lpmf_vectorized(
       log_pmfs[d] = primarycensored_log_cdf_diff(log_cdfs[d], log_cdf_0)
                     - log_normalizer;
     } else if (d - 1 >= tail_start) {
-      log_pmfs[d] = primarycensored_log_cdf_diff(log_ccdfs[d-1], log_ccdfs[d])
-                    - log_normalizer;
+      log_pmfs[d] = log_tail[d - 1] - log_normalizer;
     } else {
       // Standard case: PMF = (F(d) - F(d-1)) / normalizer
       log_pmfs[d] = primarycensored_log_cdf_diff(log_cdfs[d], log_cdfs[d-1])

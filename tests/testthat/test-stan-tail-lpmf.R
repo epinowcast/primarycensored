@@ -61,6 +61,36 @@ test_that("the tail log masses are right for steep delays", {
   }
 })
 
+test_that("the tail log masses are right for a steep density in a wide
+  window and for a large growth rate over the window", {
+  # The density is too steep from the first day of the window
+  log_s <- function(t) pgamma(t, 3, 25, lower.tail = FALSE, log.p = TRUE)
+  for (primary in list(numeric(0), 0.2)) {
+    out <- primarycensored_tail_lpmf_vectorized(
+      6, 12, 2L, c(3, 25), 5, 1L + length(primary), primary
+    )
+    r <- if (length(primary)) primary else 0
+    expect_identical(which(!is.nan(out)), 6:12)
+    expect_lt(max(abs(out[6:12] - ref_growth_log_mass(log_s, 6:12, 5, r))),
+      1e-6,
+      label = r
+    )
+  }
+  # exp(r * pwindow) overflows
+  log_s <- function(t) pgamma(t, 3, 0.5, lower.tail = FALSE, log.p = TRUE)
+  out <- primarycensored_tail_lpmf_vectorized(
+    120, 122, 2L, c(3, 0.5), 80, 2L, 10
+  )[120:122]
+  # Almost every primary event is at the end of the window
+  expected <- vapply(120:122, function(d) {
+    f <- function(u) {
+      exp(log_s(d - 80 + u) - 10 * u) - exp(log_s(d - 79 + u) - 10 * u)
+    }
+    log(10 * stats::integrate(f, 0, 5, rel.tol = 1e-10, abs.tol = 0)$value)
+  }, numeric(1))
+  expect_lt(max(abs(out - expected)), 1e-6)
+})
+
 test_that("skipping CDFs in the tail does not change the log PMF", {
   # The per delay log PMF computes every CDF
   for (case in growth_tail_cases) {
@@ -84,6 +114,61 @@ test_that("skipping CDFs in the tail does not change the log PMF", {
           max(abs(out[d + 1] - expected)), 1e-6,
           label = toString(c(case$name, r, trunc))
         )
+      }
+    }
+  }
+})
+
+test_that("gradients are right on each side of each switch in the tail", {
+  skip_if_no_log_prob()
+  models <- compile_cpp_and_stan(
+    cpp_probe_code(
+      "  int max_delay;\n  real pwindow;",
+      paste(
+        "  out = primarycensored_sone_lpmf_vectorized(max_delay,",
+        "negative_infinity(), positive_infinity(), dist_id, params,",
+        "pwindow, primary_id, primary_params);"
+      )
+    ),
+    "pcdtaillpmf"
+  )
+  # The rate sets how steep the density is. 6 points a day are used up to
+  # about 2, 12 up to about 15, and then the survival function.
+  for (rate in c(0.8, 1.9, 2.2, 14, 16)) {
+    for (pwindow in c(1, 3)) {
+      for (r in list(NULL, 0.05, -0.3, 1e-13)) {
+        growth <- if (is.null(r)) 0 else r
+        log_s <- function(t, p) {
+          pgamma(t, p[1], p[2], lower.tail = FALSE, log.p = TRUE)
+        }
+        # From before the switch away from the CDF
+        d <- (pwindow + 1):60
+        at_start <- log_s(d - pwindow, c(3, rate))
+        d <- d[at_start < log(1e-2) & at_start > -400]
+        target <- function(theta) {
+          sum(ref_growth_log_mass(
+            function(t) log_s(t, exp(theta[1:2])), d, pwindow,
+            if (is.null(r)) 0 else theta[3]
+          ))
+        }
+        theta <- c(log(c(3, rate)), r)
+        # The reference cannot step over a growth rate of 0
+        steps <- if (abs(growth) == 1e-13) 1:2 else seq_along(theta)
+        expected <- vapply(steps, function(j) {
+          at <- function(e) target(replace(theta, j, theta[j] + e))
+          (8 * (at(1e-3) - at(-1e-3)) - at(2e-3) + at(-2e-3)) / 12e-3
+        }, numeric(1))
+        data <- list(
+          dist_id = 2L, n_params = 2L, primary_id = 1L + length(r),
+          n_primary = length(r), N = 61L, max_delay = 60L, pwindow = pwindow,
+          w = as.numeric(0:60 %in% d)
+        )
+        for (model in names(models)) {
+          res <- stan_log_prob(models[[model]], data, list(theta = theta))
+          info <- toString(c(rate, pwindow, growth, model))
+          expect_equal(res$lp, target(theta), tolerance = 1e-8, info = info)
+          expect_equal(res$grad[steps], expected, tolerance = 1e-6, info = info)
+        }
       }
     }
   }
