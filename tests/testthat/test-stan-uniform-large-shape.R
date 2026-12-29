@@ -138,4 +138,51 @@ test_that("the log PMF has the right gradient at a large shape where most days
     }
   }
 })
+
+test_that("the generalised gamma log PMF gradient is right when the first
+  delays are far below a large shape", {
+  skip_if_no_log_prob()
+  models <- compile_cpp_and_stan(
+    cpp_probe_code(
+      "",
+      paste(
+        "  out = primarycensored_sone_lpmf_vectorized(N - 1, 0, N, dist_id,",
+        "params, 1, primary_id, primary_params);"
+      )
+    ),
+    "pcdlargeshapepower"
+  )
+  # The mean is about 60 days, so x at a day is about exp(-41) of the shape
+  params <- c(10, 60 / 1500^0.1, 1500)
+  target <- function(theta) {
+    p <- exp(theta)
+    cdf <- function(t) pgamma((t / p[2])^p[1], p[3])
+    mass <- function(d) {
+      stats::integrate(
+        function(u) cdf(d + 1 - u) - cdf(d - u), 0, 1,
+        rel.tol = 1e-11
+      )$value
+    }
+    log(mass(59)) + log(mass(60))
+  }
+  theta <- log(params)
+  expected <- vapply(1:3, function(j) {
+    at <- function(e) target(replace(theta, j, theta[j] + e))
+    (8 * (at(1e-4) - at(-1e-4)) - at(2e-4) + at(-2e-4)) / 12e-4
+  }, numeric(1))
+  for (r in list(NULL, 1e-9)) {
+    stan_data <- list(
+      dist_id = 5L, n_params = 3L, primary_id = 1L + length(r),
+      n_primary = length(r), N = 80L, w = as.numeric(0:79 %in% 59:60)
+    )
+    for (model in names(models)) {
+      res <- stan_log_prob(
+        models[[model]], stan_data, list(theta = c(theta, r))
+      )
+      info <- toString(c(model, r))
+      expect_equal(res$lp, target(theta), tolerance = 1e-7, info = info)
+      expect_equal(res$grad[1:3], expected, tolerance = 1e-5, info = info)
+    }
+  }
+})
 # nolint end
