@@ -21,19 +21,26 @@
   * @param dist_id Distribution identifier, see check_for_survival()
   * @param params Array of distribution parameters
   *
-  * @return Log of a value that is at least the survival function at t
+  * @return Log of a value that is at least the survival function at t, or
+  * -inf where the time over the scale to the power of the shape overflows
   */
 real primarycensored_log_survival_bound(data real t, data int dist_id,
                                         array[] real params) {
   if (dist_id == 1) return std_normal_lcdf((params[1] - log(t)) / params[2] |);
   if (dist_id == 18) return std_normal_lcdf((params[1] - t) / params[2] |);
   if (dist_id == 4) return -params[1] * t;
-  if (dist_id == 3) return -pow(t / params[2], params[1]);
-  if (dist_id == 29) return -log1p(pow(t / params[1], params[2]));
-  real x = dist_id == 2 ? params[2] * t : pow(t / params[2], params[1]);
+  if (dist_id == 29) {
+    return -log1p_exp(params[2] * (log(t) - log(params[1])));
+  }
+  real log_x = dist_id == 2 ? log(params[2]) + log(t)
+                            : params[1] * (log(t) - log(params[2]));
+  // An x that overflows would give a NaN gradient
+  if (log_x > 700) return negative_infinity();
+  real x = exp(log_x);
+  if (dist_id == 3) return -x;
   real a = dist_id == 2 ? params[1] : params[3];
   if (x <= a) return 0;
-  return (a - 1) * log(x) - x - lgamma(a) - log1m(fmax(a - 1, 0) / x);
+  return (a - 1) * log_x - x - lgamma(a) - log1m(fmax(a - 1, 0) / x);
 }
 
 /**
@@ -240,10 +247,11 @@ matrix primarycensored_tail_tilted_weights(data int m, data int pw,
   * pw + 1 masses each day adds to. From the first day that is too steep for
   * the rule, or where the density is close to underflow, masses are
   * differences of primarycensored_analytical_lccdf_vectorized(), as they are
-  * for a growth rate too close to 0 to divide by or that overflows over the
-  * window. So are those of a lognormal delay with a
-  * uniform primary, where the survival function is as cheap. The masses of an
-  * exponential delay fall by the same factor each day.
+  * for a growth rate too close to 0 to divide by, and where a term of the
+  * density or the growth over the window overflows. So are those of a
+  * lognormal delay with a uniform primary, where the survival function is as
+  * cheap. The masses of an exponential delay fall by the same factor each
+  * day.
   *
   * @param start First delay to compute, where check_survival_delay() is 1
   * @param n Last delay to compute, and the length of the result
@@ -276,7 +284,8 @@ vector primarycensored_tail_lpmf_vectorized(
   real tilt = primary_id == 1 ? 0 : abs(primary_params[1]);
   if (floor(pwindow) == pwindow
       && (primary_id == 1 ? dist_id != 1
-          : tilt * pwindow > 1e-12 && tilt * pwindow < 700)) {
+          : tilt * pwindow > 1e-8 && tilt * pwindow < 700)
+      && !is_inf(primarycensored_log_survival_bound(n + 1, dist_id, params))) {
     int pw = to_int(pwindow);
     int first = start - pw;
     int n_days = n - first + 1;
