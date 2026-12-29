@@ -42,8 +42,7 @@ inline void add_adjoint(double /* x */, double /* adj */) {}
  * @return log(x f(x)), -inf where x overflows.
  */
 inline double gamma_log_xf(double log_x, double a) {
-  const double x = std::exp(log_x);
-  return std::isinf(x) ? neg_inf : a * log_x - x - stan::math::lgamma(a);
+  return log_x > 700 ? neg_inf : gamma_lead_logx(log_x, a) + std::log(a);
 }
 
 /**
@@ -129,7 +128,7 @@ inline Eigen::Matrix<stan::math::var, -1, 1> gamma_lcdf_lccdf_logx_var(
  * which is not used. The overloads below take a var for either argument.
  *
  * @param log_x Log of the argument.
- * @param a Shape, positive and finite. As a var, at most 1e8.
+ * @param a Shape, positive and finite.
  * @return log P(a, exp(log_x)).
  */
 inline double gamma_lcdf_logx(const double& log_x, const double& a,
@@ -141,7 +140,7 @@ inline double gamma_lcdf_logx(const double& log_x, const double& a,
  * Log CDF and log CCDF of a unit rate gamma from log(x).
  *
  * @param log_x Log of the argument.
- * @param a Shape, positive and finite. As a var, at most 1e8.
+ * @param a Shape, positive and finite.
  * @return [log P(a, x), log Q(a, x)].
  */
 inline Eigen::VectorXd gamma_lcdf_lccdf_logx(const double& log_x,

@@ -1,10 +1,104 @@
 /**
-  * Compute the log CCDF of a unit rate Gamma distribution from the log of x
-  * by its continued fraction
+  * Check if gamma_large_shape_tail_logx() applies
   * @ingroup delay_log_cdfs
   *
-  * Uses modified Lentz. Every step is stored for the gradient, so a shape
-  * that needs more than 100,000 steps is rejected.
+  * @param log_x Log of the argument, log(x)
+  * @param a Shape parameter of the Gamma distribution
+  *
+  * @return 1 for a shape above 1000 and x within about 20% of it, where the
+  * series and the continued fraction take up to about 12 sqrt(a) steps
+  */
+int check_for_large_shape(real log_x, real a) {
+  return a > 1000 && abs(log_x - log(a)) < 0.2;
+}
+
+/**
+  * Compute log(x^a exp(-x) / Gamma(a + 1)) from the log of x
+  * @ingroup delay_log_cdfs
+  *
+  * This is the log of P(a, x) - P(a + 1, x). Its terms
+  * cancel for a large shape near x, so Stirling's series is used there.
+  *
+  * @param log_x Log of the argument, log(x)
+  * @param a Shape parameter of the Gamma distribution
+  *
+  * @return The log of the term
+  */
+real gamma_lead_logx(real log_x, real a) {
+  if (check_for_large_shape(log_x, a)) {
+    real m = expm1(log_x - log(a));
+    return -a * (m - log1p(m)) - 0.5 * log(2 * pi() * a) - inv(12 * a);
+  }
+  return a * log_x - exp(log_x) - lgamma(a + 1);
+}
+
+/**
+  * Compute lgamma(a + s) - lgamma(a)
+  * @ingroup delay_log_cdfs
+  *
+  * The two cancel for a large a, so Stirling's series is used there.
+  *
+  * @param a Positive value
+  * @param s Positive increment
+  *
+  * @return The difference
+  */
+real lgamma_increment(real a, real s) {
+  if (a > 1000) {
+    return (a - 0.5) * log1p(s / a) + s * (log(a + s) - 1)
+           - s / (12 * a * (a + s));
+  }
+  return lgamma(a + s) - lgamma(a);
+}
+
+/**
+  * Compute the smaller log tail of a unit rate Gamma distribution with a
+  * large shape
+  * @ingroup delay_log_cdfs
+  *
+  * Temme's uniform asymptotic expansion (DiDonato and Morris 1986,
+  * https://doi.org/10.1145/22721.23109). With m = x / a - 1, z^2 / 2 =
+  * a (m - log(1 + m)), z of the sign of m and e = z / sqrt(a),
+  *   Q(a, x) = Phi(-z) + phi(z) / sqrt(a) sum_k C_k(e) / a^k.
+  * The cost does not grow with the shape.
+  *
+  * @param log_x Log of the argument, log(x)
+  * @param a Shape, see check_for_large_shape()
+  *
+  * @return log P(a, x) for x below a, and log Q(a, x) otherwise
+  */
+real gamma_large_shape_tail_logx(real log_x, real a) {
+  real m = expm1(log_x - log(a));
+  // The square root has no derivative at m = 0, so a series is used there
+  real e = abs(m) < 1e-3
+    ? m * (1 - m * (1.0 / 3 - m * (7.0 / 36 - m * (
+        73.0 / 540 - m * 1331.0 / 12960))))
+    : (m > 0 ? 1 : -1) * sqrt(2 * (m - log1p(m)));
+  real c0 = -0.33333333333333333 + e * (0.083333333333333333 + e * (
+    -0.014814814814814815 + e * (0.0011574074074074074 + e * (
+    0.0003527336860670194 + e * (-0.00017875514403292181 + e * (
+    0.39192631785224378e-4 + e * (-0.21854485106799922e-5 + e * (
+    -0.185406221071516e-5 + e * 0.8296711340953086e-6))))))));
+  real c1 = -0.0018518518518518519 + e * (-0.0034722222222222222 + e * (
+    0.0026455026455026455 + e * (-0.00099022633744855967 + e * (
+    0.00020576131687242798 + e * -0.40187757201646091e-6))));
+  real c2 = 0.0041335978835978836 + e * (-0.0026813271604938272 + e *
+    0.00077160493827160494);
+  int side = m >= 0 ? -1 : 1;
+  real z = side * e * sqrt(a);
+  real log_phi = primarycensored_log_std_normal_cdf(z);
+  real correction = (c0 + (c1 + c2 / a) / a) / sqrt(a)
+                    * exp(std_normal_lpdf(z | ) - log_phi);
+  return log_phi + log1p(-side * correction);
+}
+
+/**
+  * Compute the log CCDF of a unit rate Gamma distribution from the log of x
+  * in its upper tail
+  * @ingroup delay_log_cdfs
+  *
+  * By its continued fraction (modified Lentz), or for a large shape by
+  * gamma_large_shape_tail_logx().
   *
   * @param log_x Log of the argument, log(x), at most 700
   * @param a Shape parameter of the Gamma distribution, with x >= a + 1
@@ -12,6 +106,9 @@
   * @return log Q(a, exp(log_x))
   */
 real gamma_upper_fraction_logx(real log_x, real a) {
+  if (check_for_large_shape(log_x, a)) {
+    return gamma_large_shape_tail_logx(log_x, a);
+  }
   real x = exp(log_x);
   real b = x + 1 - a;
   real c = 1e300;
@@ -24,10 +121,6 @@ real gamma_upper_fraction_logx(real log_x, real a) {
   int i = 0;
   while (err >= 1e-15) {
     i += 1;
-    if (i > 100000) {
-      reject("gamma_upper_fraction_logx: did not converge for ",
-             "x = ", x, " and a = ", a);
-    }
     real an = -i * (i - a);
     real d_prev = d;
     b += 2;
@@ -51,7 +144,8 @@ real gamma_upper_fraction_logx(real log_x, real a) {
   * Below x = a + 1 it sums the lower series
   * P(a, x) = x^a exp(-x) / Gamma(a + 1) * (1 + x / (a + 1) + ...) in log
   * space, and above it takes the upper tail from
-  * gamma_upper_fraction_logx(). Both use elementary operations, so
+  * gamma_upper_fraction_logx(). A large shape near x uses
+  * gamma_large_shape_tail_logx(). All use elementary operations, so
   * autodiff is exact. `gamma_lcdf()` is faster, but it underflows in the
   * lower tail and its shape gradient is NaN or fails for large shapes. So it
   * is only used for x at least (a + 1) / 2 with a up to 50 and x up to 100,
@@ -61,7 +155,7 @@ real gamma_upper_fraction_logx(real log_x, real a) {
   * @param a Shape parameter of the Gamma distribution (a > 0)
   *
   * @return log P(a, exp(log_x)). Rejects a shape that is not positive and
-  * finite, or that needs more than 100,000 terms.
+  * finite.
   */
 real gamma_lcdf_logx(real log_x, real a) {
   if (!(a > 0) || is_inf(a)) {
@@ -76,16 +170,14 @@ real gamma_lcdf_logx(real log_x, real a) {
   if (x >= a + 1) {
     return log1m_exp(gamma_upper_fraction_logx(log_x, a));
   }
+  if (check_for_large_shape(log_x, a)) {
+    real log_tail = gamma_large_shape_tail_logx(log_x, a);
+    return log_x < log(a) ? log_tail : log1m_exp(log_tail);
+  }
   real term = 1;
   real total = 1;
   real n = a;
-  int n_terms = 0;
   while (term > 1e-16 * total) {
-    n_terms += 1;
-    if (n_terms > 100000) {
-      reject("gamma_lcdf_logx: series did not converge for x = ", x,
-             " and a = ", a);
-    }
     n += 1;
     term *= x / n;
     total += term;

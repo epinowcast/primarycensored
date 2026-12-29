@@ -208,7 +208,7 @@ vector primarycensored_gamma_uniform_terms(real t,
   real log_t = log(t);
   real log_y = log_t + log_rate;
   real log_F_T_kp1 = gamma_lcdf_logx(log_y, shape + 1);
-  real log_lead = shape * log_y - exp(log_y) - lgamma(shape + 1);
+  real log_lead = gamma_lead_logx(log_y, shape);
   return [
     log_t + log_sum_exp(log_F_T_kp1, log_lead),
     log_E + log_F_T_kp1
@@ -330,7 +330,7 @@ vector primarycensored_gengamma_uniform_terms(real t,
   real scale = params[2];
   real k = params[3];
   real k_shift = k + inv(shape);
-  real log_E = log(scale) + lgamma(k_shift) - lgamma(k);
+  real log_E = log(scale) + lgamma_increment(k, inv(shape));
   // Outside the vector literal, as these can reject
   real log_t_F_T = log(t) + gengamma_lcdf(t | shape, scale, k);
   real log_E_tF_T = log_E + gengamma_lcdf(t | shape, scale, k_shift);
@@ -807,69 +807,17 @@ vector primarycensored_beta_uniform_terms(real t, array[] real params) {
   * Compute the log CDF of an Inverse gamma delay
   * @ingroup delay_log_cdfs
   *
-  * The CDF is Q(alpha, x) with x = beta / y. It is evaluated on the log scale
-  * from the series for P(alpha, x) when x <= alpha + 1 and the continued
-  * fraction for Q(alpha, x) (modified Lentz) above. Unlike `inv_gamma_lcdf`
-  * it does not underflow in the lower tail.
+  * The CDF is Q(alpha, x) with x = beta / y, see gamma_lcdf_lccdf_logx().
+  * Unlike `inv_gamma_lcdf` it does not underflow in the lower tail.
   *
   * @param y Positive value at which the log CDF is evaluated
   * @param alpha Shape parameter
   * @param beta Scale parameter
   *
-  * @return Log CDF at y. Rejects if the series or continued fraction does
-  * not converge, or needs more than 100,000 terms.
+  * @return Log CDF at y
   */
 real primarycensored_inv_gamma_lcdf(real y, real alpha, real beta) {
-  real x = beta / y;
-  // Both need up to about 12 sqrt(alpha) terms, with x near alpha. Every term
-  // is stored for the gradient, so a shape that needs too many is rejected.
-  real max_terms = fmin(20 * sqrt(alpha) + 200, 1e5);
-  if (x > alpha + 1) {
-    // Within 1e-9 of an integer the fraction terminates, or nearly so, at
-    // i = round(alpha). A value that converges there does so before its shape
-    // gradient, so the loop then runs 50 terms further.
-    int near_int = abs(alpha - round(alpha)) < 1e-9;
-    real b = x + 1 - alpha;
-    // Modified Lentz starts c at infinity and floors |c| and |d| at 1e-300
-    // to avoid dividing by zero
-    real c = 1e300;
-    real d = inv(b);
-    real h = d;
-    int converged = 0;
-    int i = 0;
-    while (!converged) {
-      i += 1;
-      if (i > max_terms) {
-        reject("primarycensored_inv_gamma_lcdf: continued fraction did not ",
-               "converge for x = ", x, " and alpha = ", alpha);
-      }
-      real an = -i * (i - alpha);
-      b += 2;
-      d = an * d + b;
-      d = inv(abs(d) < 1e-300 ? 1e-300 : d);
-      c = b + an / c;
-      c = abs(c) < 1e-300 ? 1e-300 : c;
-      h *= d * c;
-      // An update within 1e-15 of 1 leaves h unchanged in double precision
-      converged = abs(d * c - 1) < 1e-15
-                  && (!near_int || i < alpha - 0.5 || i > alpha + 50);
-    }
-    return (alpha - 1) * log(x) - x - lgamma(alpha) + log(x) + log(h);
-  }
-  real term = 1;
-  real series = 1;
-  int n = 0;
-  // A term below 1e-17 of the sum leaves it unchanged in double precision
-  while (term >= 1e-17 * series) {
-    n += 1;
-    if (n > max_terms) {
-      reject("primarycensored_inv_gamma_lcdf: series did not converge for ",
-             "x = ", x, " and alpha = ", alpha);
-    }
-    term *= x / (alpha + n);
-    series += term;
-  }
-  return log1m_exp(alpha * log(x) - x - lgamma(alpha + 1) + log(series));
+  return gamma_lcdf_lccdf_logx(log(beta) - log(y), alpha)[2];
 }
 
 /**
@@ -1555,7 +1503,7 @@ real primarycensored_uniform_log_survival_integral(real t, data int dist_id,
     if (t <= 0) return log(shape) - log_rate;
     real y = params[2] * t;
     real log_q = gamma_lcdf_lccdf_logx(log(y), shape)[2];
-    real log_lead = shape * log(y) - y - lgamma(shape);
+    real log_lead = gamma_lead_logx(log(y), shape) + log(shape);
     if (y < shape) {
       return log_sum_exp(log_lead, log(shape - y) + log_q) - log_rate;
     }
@@ -1582,7 +1530,7 @@ real primarycensored_uniform_log_survival_integral(real t, data int dist_id,
     real scale = params[2];
     real k = params[3];
     real k_shift = k + inv(shape);
-    real log_E = log(scale) + lgamma(k_shift) - lgamma(k);
+    real log_E = log(scale) + lgamma_increment(k, inv(shape));
     if (t <= 0) return log_E;
     real log_x = shape * (log(t) - log(scale));
     if (log_x > 700) return negative_infinity();

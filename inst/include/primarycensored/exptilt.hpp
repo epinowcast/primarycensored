@@ -54,34 +54,120 @@ namespace primarycensored {
 namespace internal {
 
 /**
- * Largest shape with a gradient in the shape. The log CDF and log CCDF lose
- * digits as the shape grows, and the partials with them. Near the mean the
- * relative error of a partial is about 5e-7 at this shape and 1e-5 at 1e10.
+ * d log Phi(z) / dz = phi(z) / Phi(z), as Stan's autodiff through
+ * primarycensored_log_std_normal_cdf() finds it in each of its regimes.
+ *
+ * Below -37 it differentiates the asymptotic series term by term, as
+ * exp(log phi - log Phi) there loses about 13 digits to the size of the
+ * logs, which the normal tilt partials then amplify.
+ *
+ * @param z Point.
+ * @param log_Phi log Phi(z), unused.
+ * @return The derivative.
  */
-constexpr double max_grad_shape = 1e8;
+inline double dlog_std_normal_cdf(double z, double /* log_Phi */) {
+  if (z >= 0) {
+    return stan::math::INV_SQRT_TWO_PI * std::exp(-0.5 * z * z)
+           / stan::math::Phi(z);
+  }
+  if (z > -37) {
+    // d log erfc(x) / dz with x = -z / sqrt(2)
+    const double x = -z / std::sqrt(2.0);
+    return stan::math::SQRT_TWO_OVER_SQRT_PI * std::exp(-x * x)
+           / stan::math::erfc(x);
+  }
+  // log Phi = log phi(z) - log(-z) + log(series(u)), u = 1 / z^2, with
+  // series(u) = 1 - u (1 - 3 u (1 - 5 u (...)))
+  const double u = 1 / (z * z);
+  double series = 1 - 13 * u;
+  double dseries = -13;
+  for (int j = 11; j >= 1; j -= 2) {
+    dseries = -j * (series + u * dseries);
+    series = 1 - j * u * series;
+  }
+  // du / dz = -2 / z^3
+  return -z - 1 / z + dseries * (-2 * u / z) / series;
+}
 
 /**
- * Most steps of the continued fraction, as in Stan. It takes about 70,000
- * near the mean at `max_grad_shape`.
+ * Smaller log tail of a unit rate gamma with a large shape, as
+ * gamma_large_shape_tail_logx() in Stan, with its derivatives.
+ *
+ * @param log_x Log of the argument.
+ * @param a Shape.
+ * @return {log tail, its derivative in log x, its derivative in a}, for
+ *   the lower tail P where x is below a and the upper tail Q otherwise.
  */
-constexpr int max_gamma_steps = 100000;
-
-inline std::array<double, 2> gamma_lcdf_lccdf_logx(
-    double log_x, double a, std::array<double, 2>* da,
-    double* dlog_q_dlog_x = nullptr);
+inline std::array<double, 3> gamma_large_shape_tail(double log_x, double a) {
+  const double m = std::expm1(log_x - std::log(a));
+  // e and de / dm, with e de/dm = m / (1 + m)
+  double e;
+  double de;
+  if (std::fabs(m) < 1e-3) {
+    e = m * (1 - m * (1.0 / 3 - m * (7.0 / 36 - m * (
+        73.0 / 540 - m * 1331.0 / 12960))));
+    de = 1 - m * (2.0 / 3 - m * (7.0 / 12 - m * (
+        73.0 / 135 - m * 1331.0 / 2592)));
+  } else {
+    e = (m > 0 ? 1 : -1) * std::sqrt(2 * (m - std::log1p(m)));
+    de = m / ((1 + m) * e);
+  }
+  static constexpr double c0[] = {
+      -0.33333333333333333, 0.083333333333333333, -0.014814814814814815,
+      0.0011574074074074074, 0.0003527336860670194,
+      -0.00017875514403292181, 0.39192631785224378e-4,
+      -0.21854485106799922e-5, -0.185406221071516e-5,
+      0.8296711340953086e-6};
+  static constexpr double c1[] = {
+      -0.0018518518518518519, -0.0034722222222222222,
+      0.0026455026455026455, -0.00099022633744855967,
+      0.00020576131687242798, -0.40187757201646091e-6};
+  static constexpr double c2[] = {
+      0.0041335978835978836, -0.0026813271604938272,
+      0.00077160493827160494};
+  // Value and derivative of a polynomial in e
+  auto poly = [e](const double* c, int n) {
+    double val = 0;
+    double der = 0;
+    for (int j = n - 1; j >= 0; --j) {
+      der = der * e + val;
+      val = val * e + c[j];
+    }
+    return std::array<double, 2>{{val, der}};
+  };
+  const auto p0 = poly(c0, 10);
+  const auto p1 = poly(c1, 6);
+  const auto p2 = poly(c2, 3);
+  const double s = m >= 0 ? -1 : 1;
+  const double root = std::sqrt(a);
+  const double z = s * e * root;
+  const double log_phi = log_std_normal_cdf(z);
+  const double hazard = dlog_std_normal_cdf(z, log_phi);
+  const double sum = (p0[0] + (p1[0] + p2[0] / a) / a) / root;
+  const double dsum_e = (p0[1] + (p1[1] + p2[1] / a) / a) / root;
+  const double dsum_a
+      = -(0.5 * p0[0] + (1.5 * p1[0] + 2.5 * p2[0] / a) / a) / (root * a);
+  const double kept = 1 - s * sum * hazard;
+  // d hazard / dz = -hazard (z + hazard)
+  const double dz = hazard + s * sum * hazard * (z + hazard) / kept;
+  const double by_e = dz * s * root - s * dsum_e * hazard / kept;
+  const double by_a = dz * 0.5 * z / a - s * dsum_a * hazard / kept;
+  const double dm = (1 + m) * de;
+  return {{log_phi + std::log(kept), by_e * dm, by_a - by_e * dm / a}};
+}
 
 /**
  * Log CDF of a unit rate gamma from log(x), as gamma_lcdf_logx() in Stan,
  * with its derivative in the shape.
  *
  * Below x = a + 1 the derivative is that of the lower series, term by term,
- * and above it that of the continued fraction. Stan's shape gradient of
+ * and above it that of the continued fraction. For a large shape near x it is
+ * that of gamma_large_shape_tail(). Stan's shape gradient of
  * gamma_lcdf() is not used, as it is NaN or fails for large shapes.
  *
  * @param log_x Log of the argument.
  * @param a Shape, positive and finite.
- * @param dlog_p Set to d log P / da if not null. A shape above
- * `max_grad_shape` is then rejected.
+ * @param dlog_p Set to d log P / da if not null.
  * @return log P(a, exp(log_x)).
  */
 inline double gamma_lcdf_logx_da(double log_x, double a, double* dlog_p) {
@@ -89,12 +175,8 @@ inline double gamma_lcdf_logx_da(double log_x, double a, double* dlog_p) {
   if (!dlog_p) {
     return log_p;
   }
-  if (a > max_grad_shape) {
-    throw std::domain_error(
-        "gamma log CDF: no accurate gradient for a shape above 1e8");
-  }
   const double x = std::exp(log_x);
-  if (x >= a + 1) {
+  if (x >= a + 1 || check_for_large_shape(log_x, a)) {
     std::array<double, 2> da;
     gamma_lcdf_lccdf_logx(log_x, a, &da);
     *dlog_p = da[0];
@@ -124,8 +206,7 @@ inline double gamma_lcdf_logx_da(double log_x, double a, double* dlog_p) {
  *
  * @param log_x Log of the argument.
  * @param a Shape, positive and finite.
- * @param da If not null, set to {d log P / da, d log Q / da}. A shape above
- * `max_grad_shape` is then rejected.
+ * @param da If not null, set to {d log P / da, d log Q / da}.
  * @param dlog_q_dlog_x If not null, set to d log Q / d log(x). In the upper
  * tail this comes from the continued fraction, as log(x f(x)) - log Q loses
  * its precision to cancellation for large x.
@@ -139,9 +220,23 @@ inline std::array<double, 2> gamma_lcdf_lccdf_logx(double log_x, double a,
     throw std::domain_error(
         "gamma_lcdf_lccdf_logx: shape must be positive finite");
   }
-  if (da && a > max_grad_shape) {
-    throw std::domain_error(
-        "gamma log CDF: no accurate gradient for a shape above 1e8");
+  if (check_for_large_shape(log_x, a)) {
+    const std::array<double, 3> tail = gamma_large_shape_tail(log_x, a);
+    const double other = log1m_exp(tail[0]);
+    // d log1m_exp(u) / du = -1 / expm1(-u)
+    const double flip = -1 / std::expm1(-tail[0]);
+    const bool upper = std::expm1(log_x - std::log(a)) >= 0;
+    if (da) {
+      (*da)[upper] = tail[2];
+      (*da)[!upper] = flip * tail[2];
+    }
+    if (dlog_q_dlog_x) {
+      *dlog_q_dlog_x = upper ? tail[1] : flip * tail[1];
+    }
+    if (upper) {
+      return {other, tail[0]};
+    }
+    return {tail[0], other};
   }
   const double x = std::exp(log_x);
   if (!(x >= a + 1)) {
@@ -179,10 +274,6 @@ inline std::array<double, 2> gamma_lcdf_lccdf_logx(double log_x, double a,
   int i = 0;
   while (err >= 1e-15) {
     i += 1;
-    if (i > max_gamma_steps) {
-      throw std::domain_error(
-          "gamma_lcdf_lccdf_logx: continued fraction did not converge");
-    }
     const double an = -i * (i - a);
     const double dan = i;
     const double d_prev = d;
@@ -217,42 +308,6 @@ inline std::array<double, 2> gamma_lcdf_lccdf_logx(double log_x, double a,
     *dlog_q_dlog_x = -1 / h;
   }
   return {log1m_exp(log_q), log_q};
-}
-
-/**
- * d log Phi(z) / dz = phi(z) / Phi(z), as Stan's autodiff through
- * primarycensored_log_std_normal_cdf() finds it in each of its regimes.
- *
- * Below -37 it differentiates the asymptotic series term by term, as
- * exp(log phi - log Phi) there loses about 13 digits to the size of the
- * logs, which the normal tilt partials then amplify.
- *
- * @param z Point.
- * @param log_Phi log Phi(z), unused.
- * @return The derivative.
- */
-inline double dlog_std_normal_cdf(double z, double /* log_Phi */) {
-  if (z >= 0) {
-    return stan::math::INV_SQRT_TWO_PI * std::exp(-0.5 * z * z)
-           / stan::math::Phi(z);
-  }
-  if (z > -37) {
-    // d log erfc(x) / dz with x = -z / sqrt(2)
-    const double x = -z / std::sqrt(2.0);
-    return stan::math::SQRT_TWO_OVER_SQRT_PI * std::exp(-x * x)
-           / stan::math::erfc(x);
-  }
-  // log Phi = log phi(z) - log(-z) + log(series(u)), u = 1 / z^2, with
-  // series(u) = 1 - u (1 - 3 u (1 - 5 u (...)))
-  const double u = 1 / (z * z);
-  double series = 1 - 13 * u;
-  double dseries = -13;
-  for (int j = 11; j >= 1; j -= 2) {
-    dseries = -j * (series + u * dseries);
-    series = 1 - j * u * series;
-  }
-  // du / dz = -2 / z^3
-  return -z - 1 / z + dseries * (-2 * u / z) / series;
 }
 
 /**
@@ -346,8 +401,7 @@ inline TiltPair gamma_tilt_pair(double t, double xi, double shape,
     return out;
   }
   // log of y f(y), f the unit rate gamma density
-  const double log_yf
-      = shape * log_y - std::exp(log_y) - stan::math::lgamma(shape);
+  const double log_yf = gamma_lead_logx(log_y, shape) + std::log(shape);
   // d log P / d log y and d log Q / d log y
   const double dlog_y[2] = {std::exp(log_yf - pq[0]), dlog_q};
   const double tot_xi = shape / tilted_rate;
@@ -437,7 +491,7 @@ inline TiltPair stacy_tilt_pair(double t, double xi, double shape,
     out.val[0] = pq[0];
     out.val[1] = pq[1];
     if (grad) {
-      const double log_xf = k * log_x - std::exp(log_x) - stan::math::lgamma(k);
+      const double log_xf = gamma_lead_logx(log_x, k) + std::log(k);
       const double dlog_x[2] = {std::exp(log_xf - pq[0]), dlog_q};
       for (int i = 0; i < 2; ++i) {
         out.grad[i][1] = dlog_x[i] * log_ts;
