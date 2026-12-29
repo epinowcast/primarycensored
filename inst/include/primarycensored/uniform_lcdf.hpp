@@ -525,15 +525,12 @@ inline T inv_gamma_lcdf(double y, const T& alpha, double beta) {
   using stan::math::value_of;
   const double x = beta / y;
   const double a = value_of(alpha);
-  // Both need about 9 sqrt(alpha) terms at worst, near x = alpha + 1
-  double max_terms = 20 * std::sqrt(a) + 200;
+  // Both need up to about 12 sqrt(alpha) terms, see the Stan code
+  const double max_terms = std::min(20 * std::sqrt(a) + 200, 1e5);
   if (x > a + 1) {
     // Near an integer alpha the shape gradient converges after the value,
     // see the Stan code
     const bool near_int = std::abs(a - std::round(a)) < 1e-9;
-    if (near_int) {
-      max_terms += a + 50;
-    }
     // Modified Lentz, with |c| and |d| floored at 1e-300
     T b = x + 1 - alpha;
     T c = 1e300;
@@ -556,7 +553,7 @@ inline T inv_gamma_lcdf(double y, const T& alpha, double beta) {
       c = std::abs(value_of(c)) < 1e-300 ? T(1e-300) : c;
       h *= d * c;
       converged = std::abs(value_of(d * c) - 1) < 1e-15
-                  && (!near_int || i > a + 50);
+                  && (!near_int || i < a - 0.5 || i > a + 50);
     }
     return (alpha - 1) * std::log(x) - x - stan::math::lgamma(alpha)
            + std::log(x) + stan::math::log(h);

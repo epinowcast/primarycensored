@@ -817,18 +817,18 @@ vector primarycensored_beta_uniform_terms(real t, array[] real params) {
   * @param beta Scale parameter
   *
   * @return Log CDF at y. Rejects if the series or continued fraction does
-  * not converge.
+  * not converge, or needs more than 100,000 terms.
   */
 real primarycensored_inv_gamma_lcdf(real y, real alpha, real beta) {
   real x = beta / y;
-  // Both need about 9 sqrt(alpha) terms at worst, near x = alpha + 1
-  real max_terms = 20 * sqrt(alpha) + 200;
+  // Both need up to about 12 sqrt(alpha) terms, with x near alpha. Every term
+  // is stored for the gradient, so a shape that needs too many is rejected.
+  real max_terms = fmin(20 * sqrt(alpha) + 200, 1e5);
   if (x > alpha + 1) {
     // Within 1e-9 of an integer the fraction terminates, or nearly so, at
-    // i = round(alpha). Its value has then converged but its shape gradient
-    // has not, so the loop runs 50 terms past alpha before it stops.
+    // i = round(alpha). A value that converges there does so before its shape
+    // gradient, so the loop then runs 50 terms further.
     int near_int = abs(alpha - round(alpha)) < 1e-9;
-    if (near_int) max_terms += alpha + 50;
     real b = x + 1 - alpha;
     // Modified Lentz starts c at infinity and floors |c| and |d| at 1e-300
     // to avoid dividing by zero
@@ -851,7 +851,8 @@ real primarycensored_inv_gamma_lcdf(real y, real alpha, real beta) {
       c = abs(c) < 1e-300 ? 1e-300 : c;
       h *= d * c;
       // An update within 1e-15 of 1 leaves h unchanged in double precision
-      converged = abs(d * c - 1) < 1e-15 && (!near_int || i > alpha + 50);
+      converged = abs(d * c - 1) < 1e-15
+                  && (!near_int || i < alpha - 0.5 || i > alpha + 50);
     }
     return (alpha - 1) * log(x) - x - lgamma(alpha) + log(x) + log(h);
   }
