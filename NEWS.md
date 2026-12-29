@@ -79,7 +79,7 @@
   See #495.
 - `new_pcens()` and `update()` now give an error for a delay with `log.p = TRUE` or `log.p = 1`, which gave wrong values from `pcens_cdf()`.
   See #494.
-- The Stan inverse gamma log CDF, which also gave the upper tail of gamma and Weibull delays, now stops once it has converged for a whole number shape.
+- The Stan inverse gamma log CDF, which also gives the upper tail of gamma and Weibull delays, now stops once it has converged for a whole number shape.
   Before, it took as many steps as the shape, so one gradient at a very large shape could use all of the memory and lose the chain.
   It now rejects a proposal that needs more than 100,000 steps.
   See #499.
