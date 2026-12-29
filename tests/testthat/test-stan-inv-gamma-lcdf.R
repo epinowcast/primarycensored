@@ -66,8 +66,12 @@ test_that("the inverse gamma log CDF stores few values at a large shape", {
     stored <- inv_gamma_at(model, shape, 1.5)$stored
     expect_lt(stored, 1e4, label = paste("values stored at shape", shape))
   }
-  # The series needs too many terms just below such a shape
-  expect_true(inv_gamma_at(model, 1e14, 1 - 1e-8)$rejected)
+  for (shape in c(1e4, 1e6, 1e8, 1e10, 1e14)) {
+    for (z in c(-1, 0.1, 1)) {
+      stored <- inv_gamma_at(model, shape, 1 + z / sqrt(shape))$stored
+      expect_lt(stored, 1e3, label = paste("values stored at", shape, z))
+    }
+  }
 })
 
 test_that("the inverse gamma log CDF and its gradient are exact at whole number

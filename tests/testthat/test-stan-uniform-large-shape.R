@@ -1,7 +1,7 @@
 skip_on_cran()
 
 # The C++ uniform primary log CDF of gamma type delays has to have the right
-# gradient at every shape a sampler can try, or reject it.
+# gradient at every shape a sampler can try.
 
 # nolint start: object_usage_linter.
 # theta moves the logs of the shape and rate. A generalised gamma with a
@@ -49,7 +49,15 @@ large_shape_exact <- matrix(
     1e7, -3, -14.3220166106, -0.00111744756043, 0.00558963988184,
     1e7, -0.5, -8.07006188427, -0.000493276982928, 0.00246632987906,
     1e7, 0.2, -7.12910901566, -0.000361353177986, 0.00180645877643,
-    1e7, 3, -5.35181801366, -0.000105253038481, 0.000525766036508
+    1e7, 3, -5.35181801366, -0.000105253038481, 0.000525766036508,
+    1e8, -3, -15.4714484227, -0.000353276167807, 0.00176662085366,
+    1e8, -0.5, -9.22139839052, -0.000155987492635, 0.000779931960966,
+    1e8, 0.2, -8.28036943284, -0.000114274180682, 0.00057134019038,
+    1e8, 3, -6.50246260146, -3.32840451383e-5, 0.000166370277644,
+    1e10, -3, -17.7732595843, -3.53237992543e-5, 0.000176621395614,
+    1e10, -0.5, -11.5240017835, -1.55987332598e-5, 7.79936112827e-5,
+    1e10, 0.2, -10.582941154, -1.14275959277e-5, 5.71376725011e-5,
+    1e10, 3, -8.80477787199, -3.32840916759e-6, 1.66415462223e-5
   ),
   ncol = 5, byrow = TRUE,
   dimnames = list(NULL, c("k", "z", "log", "by_k", "by_rate"))
@@ -74,20 +82,6 @@ test_that("the C++ uniform primary log CDF has an exact gradient at a large
       expect_lt(abs(out$lp / exact[["log"]] - 1), tolerance, label = info)
       expect_lt(max(abs(out$grad / grad - 1)), tolerance, label = info)
     }
-  }
-})
-
-test_that("the C++ uniform primary log CDF rejects a gradient for a shape
-  above 1e8", {
-  skip_if_no_log_prob()
-  model <- large_shape_models()$cpp
-  for (dist_id in c(2L, 5L)) {
-    data <- list(dist_id = dist_id, k = 1.01e8, rate = 1.01e8 / 5)
-    expect_error(
-      stan_log_prob(model, data, list(theta = c(0, 0))),
-      "shape above 1e8",
-      fixed = TRUE
-    )
   }
 })
 # nolint end
