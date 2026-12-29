@@ -507,14 +507,20 @@ real primarycensored_lpmf(data int d, data int dist_id, array[] real params,
   real log_mass;
   if (primarycensored_use_survival(d, log_cdf_lower, dist_id, params,
                                    pwindow, primary_id)) {
-    log_mass = primarycensored_log_cdf_diff(
-      primarycensored_analytical_lccdf(
-        d | dist_id, params, pwindow, primary_id, primary_params
-      ),
-      primarycensored_analytical_lccdf(
-        d_upper | dist_id, params, pwindow, primary_id, primary_params
-      )
-    );
+    if (d_upper == d + 1 && d >= 1) {
+      log_mass = primarycensored_tail_lpmf_vectorized(
+        d, d, dist_id, params, pwindow, primary_id, primary_params
+      )[d];
+    } else {
+      log_mass = primarycensored_log_cdf_diff(
+        primarycensored_analytical_lccdf(
+          d | dist_id, params, pwindow, primary_id, primary_params
+        ),
+        primarycensored_analytical_lccdf(
+          d_upper | dist_id, params, pwindow, primary_id, primary_params
+        )
+      );
+    }
   } else {
     log_mass = primarycensored_log_cdf_diff(log_cdf_upper, log_cdf_lower);
   }
@@ -740,6 +746,26 @@ vector primarycensored_sone_lpmf_vectorized(
     start_idx, last_cdf, dist_id, params, pwindow, primary_id, primary_params
   );
 
+  // In the upper tail the log CDFs round towards 0 and their difference
+  // cancels, so the log PMF there comes from the delay density
+  int tail_start = last_cdf < upper_interval ? last_cdf : upper_interval + 1;
+  if (survival) {
+    for (d in start_idx:last_cdf) {
+      if (primarycensored_use_survival(d, log_cdfs[d], dist_id, params,
+                                       pwindow, primary_id)) {
+        tail_start = d;
+        break;
+      }
+    }
+  }
+  vector[max_delay] log_tail;
+  if (tail_start <= max_delay) {
+    log_tail = primarycensored_tail_lpmf_vectorized(
+      tail_start, max_delay, dist_id, params, pwindow, primary_id,
+      primary_params
+    );
+  }
+
   // Get CDF at lower truncation point L
   real log_cdf_L;
   if (is_inf(L)) {
@@ -771,39 +797,16 @@ vector primarycensored_sone_lpmf_vectorized(
     }
   } else if (last_cdf == upper_interval) {
     log_cdf_D = log_cdfs[upper_interval];
-  } else if (primarycensored_log_survival_bound(D - pwindow, dist_id, params)
-             < log(1e-13)) {
-    log_cdf_D = 0;
   } else {
-    log_cdf_D = log1m_exp(primarycensored_analytical_lccdf(
-      D | dist_id, params, pwindow, primary_id, primary_params
-    ));
+    log_cdf_D = log_sum_exp(
+      append_row(log_cdfs[last_cdf], log_tail[last_cdf:max_delay])
+    );
   }
 
   log_normalizer = primarycensored_lpmf_log_normalizer(
     log_cdf_D, log_cdf_L, L, D, dist_id, params, pwindow, primary_id,
     primary_params
   );
-
-  // In the upper tail the log CDFs round towards 0 and their difference
-  // cancels, so the log PMF there comes from the delay density
-  int tail_start = last_cdf < upper_interval ? last_cdf : upper_interval + 1;
-  if (survival) {
-    for (d in start_idx:last_cdf) {
-      if (primarycensored_use_survival(d, log_cdfs[d], dist_id, params,
-                                       pwindow, primary_id)) {
-        tail_start = d;
-        break;
-      }
-    }
-  }
-  vector[max_delay] log_tail;
-  if (tail_start <= max_delay) {
-    log_tail = primarycensored_tail_lpmf_vectorized(
-      tail_start, max_delay, dist_id, params, pwindow, primary_id,
-      primary_params
-    );
-  }
 
   // Compute log PMFs: log((F(d) - F(d-1)) / (F(D) - F(L)))
   for (d in 1:upper_interval) {
