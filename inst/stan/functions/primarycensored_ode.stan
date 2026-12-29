@@ -17,15 +17,15 @@ int check_for_large_shape(real log_x, real a) {
   * @ingroup delay_log_cdfs
   *
   * This is the log of P(a, x) - P(a + 1, x). Its terms
-  * cancel for a large shape near x, so Stirling's series is used there.
+  * cancel for a large shape, so Stirling's series is used there.
   *
-  * @param log_x Log of the argument, log(x)
+  * @param log_x Log of the argument, log(x), at most 700
   * @param a Shape parameter of the Gamma distribution
   *
   * @return The log of the term
   */
 real gamma_lead_logx(real log_x, real a) {
-  if (check_for_large_shape(log_x, a)) {
+  if (a > 1000) {
     real m = expm1(log_x - log(a));
     return -a * (m - log1p(m)) - 0.5 * log(2 * pi() * a) - inv(12 * a);
   }
@@ -133,7 +133,7 @@ real gamma_upper_fraction_logx(real log_x, real a) {
     delta = d * c;
     h *= delta;
   }
-  return a * log_x - x - lgamma(a) + log(h);
+  return gamma_lead_logx(log_x, a) + log(a) + log(h);
 }
 
 /**
@@ -182,7 +182,7 @@ real gamma_lcdf_logx(real log_x, real a) {
     term *= x / n;
     total += term;
   }
-  return a * log_x - x - lgamma(a + 1) + log(total);
+  return gamma_lead_logx(log_x, a) + log(total);
 }
 
 /**

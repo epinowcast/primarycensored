@@ -251,7 +251,7 @@ inline std::array<double, 2> gamma_lcdf_lccdf_logx(double log_x, double a,
     const double log_q = log1m_exp(log_p);
     if (dlog_q_dlog_x) {
       *dlog_q_dlog_x
-          = -std::exp(a * log_x - x - stan::math::lgamma(a) - log_q);
+          = -std::exp(gamma_lead_logx(log_x, a) + std::log(a) - log_q);
     }
     return {log_p, log_q};
   }
@@ -298,7 +298,7 @@ inline std::array<double, 2> gamma_lcdf_lccdf_logx(double log_x, double a,
     dh = dh * delta + h * ddelta;
     h *= delta;
   }
-  const double log_q = a * log_x - x - stan::math::lgamma(a) + std::log(h);
+  const double log_q = gamma_lead_logx(log_x, a) + std::log(a) + std::log(h);
   if (da) {
     (*da)[1] = log_x - stan::math::digamma(a) + dh / h;
     (*da)[0] = -(*da)[1] / std::expm1(-log_q);
@@ -508,7 +508,6 @@ inline TiltPair stacy_tilt_pair(double t, double xi, double shape,
   }
   const double log_ts = std::log(t) - std::log(scale);
   const double log_x = shape * log_ts;
-  const double x = std::exp(log_x);
   const bool alternating = xi < 0;
   const double log_z = std::log(std::fabs(xi)) + std::log(scale);
   const double log_w = std::log(std::fabs(xi)) + std::log(t);
@@ -522,7 +521,6 @@ inline TiltPair stacy_tilt_pair(double t, double xi, double shape,
   if (w >= 400) {
     return unreliable();
   }
-  const double log_k = stan::math::lgamma(k);
   const double digamma_k = grad ? stan::math::digamma(k) : 0;
   double log_pos = 0;
   double log_neg = neg_inf;
@@ -537,7 +535,7 @@ inline TiltPair stacy_tilt_pair(double t, double xi, double shape,
     double dlog_p = 0;
     const double log_p = gamma_lcdf_logx_da(log_x, s, grad ? &dlog_p : nullptr);
     const double log_term = n * log_z - stan::math::lgamma(n + 1)
-                            + stan::math::lgamma(s) - log_k + log_p;
+                            + lgamma_increment(k, n / shape) + log_p;
     const bool is_neg = alternating && n % 2 == 1;
     if (n == 0) {
       log_first = log_term;
@@ -550,7 +548,7 @@ inline TiltPair stacy_tilt_pair(double t, double xi, double shape,
     if (grad) {
       // d log P(s, x) / d log x
       const double dlog_x
-          = std::exp(s * log_x - x - stan::math::lgamma(s) - log_p);
+          = std::exp(gamma_lead_logx(log_x, s) + std::log(s) - log_p);
       const double ds = stan::math::digamma(s) + dlog_p;
       log_terms.push_back(log_term);
       negative.push_back(is_neg);

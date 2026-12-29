@@ -109,7 +109,7 @@ inline bool check_for_large_shape(double log_x, double a) {
 
 /// log(x^a exp(-x) / Gamma(a + 1)), as gamma_lead_logx() in Stan.
 inline double gamma_lead_logx(double log_x, double a) {
-  if (check_for_large_shape(log_x, a)) {
+  if (a > 1000) {
     const double m = std::expm1(log_x - std::log(a));
     return -a * (m - std::log1p(m))
            - 0.5 * std::log(2 * stan::math::pi() * a) - 1 / (12 * a);
@@ -160,7 +160,7 @@ inline double gamma_lcdf_logx(double log_x, double a) {
     term *= x / n;
     total += term;
   }
-  return a * log_x - x - stan::math::lgamma(a + 1) + std::log(total);
+  return gamma_lead_logx(log_x, a) + std::log(total);
 }
 
 /**
@@ -915,7 +915,7 @@ inline Point combine(const Node& nd, const Node& nq, double log_w,
   Point pt;
   const double log_A = stan::math::log_sum_exp(nd.log_tF, nq.log_M);
   const double log_B = stan::math::log_sum_exp(nq.log_tF, nd.log_M);
-  if (log_A == neg_inf && log_B == neg_inf) {
+  if (log_A <= log_B) {
     return pt;
   }
   const double log_den = stan::math::log_diff_exp(log_A, log_B);

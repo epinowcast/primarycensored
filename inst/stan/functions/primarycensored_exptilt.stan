@@ -108,14 +108,12 @@ vector primarycensored_stacy_series(real t, real xi, real shape, real scale,
   real w = exp(log_w);
   vector[2] unreliable = rep_vector(not_a_number(), 2);
   if (w >= 400) return unreliable;
-  real log_k = lgamma(k);
   real log_pos = 0;
   real log_neg = negative_infinity();
   real log_first = 0;
   for (n in 0:400) {
-    real s = k + n / shape;
-    real log_term = n * log_z - lgamma(n + 1) + lgamma(s) - log_k
-                    + gamma_lcdf_logx(log_x, s);
+    real log_term = n * log_z - lgamma(n + 1) + lgamma_increment(k, n / shape)
+                    + gamma_lcdf_logx(log_x, k + n / shape);
     if (n == 0) {
       log_first = log_term;
       log_pos = log_term;
@@ -781,21 +779,12 @@ vector primarycensored_gamma_tilt_moments(real t, real shape, real rate) {
 vector primarycensored_stacy_tilt_moments(real t, real shape, real scale,
                                           real k) {
   real log_x = shape * (log(t) - log(scale));
-  real k1 = k + 1 / shape;
-  real k2 = k + 2 / shape;
-  real k3 = k + 3 / shape;
-  real log_k = lgamma(k);
-  real log_t = log(t);
-  real log_m0 = gamma_lcdf_logx(log_x, k);
-  real log_m1 = log(scale) + lgamma(k1) - log_k
-                + gamma_lcdf_logx(log_x, k1);
-  real log_m2 = 2 * log(scale) + lgamma(k2) - log_k
-                + gamma_lcdf_logx(log_x, k2);
-  real log_m3 = 3 * log(scale) + lgamma(k3) - log_k
-                + gamma_lcdf_logx(log_x, k3);
-  return primarycensored_moments_from_partial(
-    log_t, [log_m0, log_m1, log_m2, log_m3]'
-  );
+  vector[4] log_m;
+  for (n in 0:3) {
+    log_m[n + 1] = n * log(scale) + lgamma_increment(k, n / shape)
+                   + gamma_lcdf_logx(log_x, k + n / shape);
+  }
+  return primarycensored_moments_from_partial(log(t), log_m);
 }
 
 /**

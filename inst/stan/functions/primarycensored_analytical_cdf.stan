@@ -168,10 +168,10 @@ real primarycensored_uniform_lcdf_from_terms(vector terms_d, vector terms_q,
                                              data real pwindow) {
   real log_A = log_sum_exp(terms_d[1], terms_q[2]);
   real log_B = log_sum_exp(terms_q[1], terms_d[2]);
-  // Deep enough into the lower tail every term underflows together. Both
-  // are then `-inf` and `log_diff_exp` would give NaN, so return the limit
-  // directly.
-  if (log_A == negative_infinity() && log_B == negative_infinity()) {
+  // Deep enough into the lower tail every term underflows together, or the
+  // two agree to rounding. `log_diff_exp` would then give NaN, so return the
+  // limit directly.
+  if (log_A <= log_B) {
     return negative_infinity();
   }
   real log_cdf = log_diff_exp(log_A, log_B) - log(pwindow);
