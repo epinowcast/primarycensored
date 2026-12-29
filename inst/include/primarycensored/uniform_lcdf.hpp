@@ -110,8 +110,8 @@ inline bool check_for_large_shape(double log_x, double a) {
 /// log(x^a exp(-x) / Gamma(a + 1)), as gamma_lead_logx() in Stan.
 inline double gamma_lead_logx(double log_x, double a) {
   if (a > 1000) {
-    const double m = std::expm1(log_x - std::log(a));
-    return -a * (m - std::log1p(m))
+    const double u = log_x - std::log(a);
+    return -a * (std::expm1(u) - u)
            - 0.5 * std::log(2 * stan::math::pi() * a) - 1 / (12 * a);
   }
   return a * log_x - std::exp(log_x) - stan::math::lgamma(a + 1);

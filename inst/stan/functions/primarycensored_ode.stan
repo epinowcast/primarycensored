@@ -26,8 +26,8 @@ int check_for_large_shape(real log_x, real a) {
   */
 real gamma_lead_logx(real log_x, real a) {
   if (a > 1000) {
-    real m = expm1(log_x - log(a));
-    return -a * (m - log1p(m)) - 0.5 * log(2 * pi() * a) - inv(12 * a);
+    real u = log_x - log(a);
+    return -a * (expm1(u) - u) - 0.5 * log(2 * pi() * a) - inv(12 * a);
   }
   return a * log_x - exp(log_x) - lgamma(a + 1);
 }
