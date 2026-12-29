@@ -1,6 +1,6 @@
 skip_on_cran()
 
-# The C++ uniform primary log CDF of gamma type delays has to have the right
+# The uniform primary log CDF of gamma type delays has to have the right
 # gradient at every shape a sampler can try.
 
 # nolint start: object_usage_linter.
@@ -63,24 +63,78 @@ large_shape_exact <- matrix(
   dimnames = list(NULL, c("k", "z", "log", "by_k", "by_rate"))
 )
 
-test_that("the C++ uniform primary log CDF has an exact gradient at a large
+test_that("the uniform primary log CDF has an exact gradient at a large
   shape", {
   skip_if_no_log_prob()
-  model <- large_shape_models()$cpp
+  models <- large_shape_models()
   for (i in seq_len(nrow(large_shape_exact))) {
     exact <- large_shape_exact[i, ]
     rate <- large_shape_rate(exact[["k"]], exact[["z"]])
     grad <- exact[c("by_k", "by_rate")] * c(exact[["k"]], rate)
+    # The two terms of the log CDF cancel more as the shape grows
+    tolerance <- max(1e-6, 1e-13 * exact[["k"]])
     for (dist_id in c(2L, 5L)) {
-      # The generalised gamma terms cancel more as the shape grows
-      tolerance <- if (dist_id == 2L) 1e-6 else 5e-11 * exact[["k"]] + 1e-8
-      out <- stan_log_prob(
-        model, list(dist_id = dist_id, k = exact[["k"]], rate = rate),
-        list(theta = c(0, 0))
+      for (model in names(models)) {
+        out <- stan_log_prob(
+          models[[model]],
+          list(dist_id = dist_id, k = exact[["k"]], rate = rate),
+          list(theta = c(0, 0))
+        )
+        info <- toString(c(model, exact[c("k", "z")], dist_id))
+        expect_lt(abs(out$lp / exact[["log"]] - 1), tolerance, label = info)
+        expect_lt(max(abs(out$grad / grad - 1)), tolerance, label = info)
+      }
+    }
+  }
+})
+
+test_that("the log PMF has the right gradient at a large shape where most days
+  have next to no mass", {
+  skip_if_no_log_prob()
+  models <- compile_cpp_and_stan(
+    cpp_probe_code(
+      "",
+      paste(
+        "  out = primarycensored_sone_lpmf_vectorized(N - 1, 0, N, dist_id,",
+        "params, 1, primary_id, primary_params);"
       )
-      info <- toString(c(exact[c("k", "z")], dist_id))
-      expect_lt(abs(out$lp / exact[["log"]] - 1), tolerance, label = info)
-      expect_lt(max(abs(out$grad / grad - 1)), tolerance, label = info)
+    ),
+    "pcdlargeshapelpmf"
+  )
+  # The mass of a delay of 4 is the CDF at 5. The delays are so close to 5 days
+  # that a growing primary only scales it by its density at 0.
+  growth <- 0.1
+  shapes <- large_shape_exact[, "k"]
+  for (i in which(shapes %in% c(1e6, 1e8, 1e10))) {
+    exact <- large_shape_exact[i, ]
+    k <- exact[["k"]]
+    rate <- large_shape_rate(k, exact[["z"]])
+    grad <- exact[c("by_k", "by_rate")] * c(k, rate)
+    for (dist_id in c(2L, 5L)) {
+      params <- if (dist_id == 2L) c(k, rate) else c(1, 1 / rate, k)
+      by <- if (dist_id == 2L) 1:2 else 3:2
+      sign <- if (dist_id == 2L) c(1, 1) else c(1, -1)
+      for (r in list(NULL, growth)) {
+        lp <- exact[["log"]] +
+          if (is.null(r)) 0 else log(growth / expm1(growth))
+        data <- list(
+          dist_id = dist_id, n_params = length(params),
+          primary_id = 1L + length(r), n_primary = length(r), N = 10L,
+          w = as.numeric(0:9 == 4)
+        )
+        for (model in names(models)) {
+          info <- toString(c(model, k, exact[["z"]], dist_id, r))
+          res <- stan_log_prob(
+            models[[model]], data, list(theta = c(log(params), r))
+          )
+          expect_true(all(is.finite(res$grad)), info = info)
+          expect_equal(res$lp, lp, tolerance = 1e-3, info = info)
+          expect_equal(
+            res$grad[by] * sign, unname(grad),
+            tolerance = 2e-3, info = info
+          )
+        }
+      }
     }
   }
 })
