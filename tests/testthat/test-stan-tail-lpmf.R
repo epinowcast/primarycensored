@@ -184,14 +184,14 @@ test_that("the log PMF and its gradient do not jump where the tail starts", {
         for (model in names(models)) {
           at <- lapply(params, function(p) {
             theta <- cpp_probe_theta(case[[1]], p, r)
-            data <- list(
+            stan_data <- list(
               dist_id = case[[1]], n_params = 2L, primary_id = 1L + length(r),
               n_primary = length(r), N = 40L, max_delay = 39L,
               pwindow = pwindow, w = as.numeric(0:39 == d)
             )
             c(
               list(theta = theta),
-              stan_log_prob(models[[model]], data, list(theta = theta))
+              stan_log_prob(models[[model]], stan_data, list(theta = theta))
             )
           })
           info <- toString(c(params[[1]], pwindow, r, model))
