@@ -327,14 +327,13 @@ pcens_cdf.pcens_pgengamma_dexpgrowth <- function(
   log_terms <- log_survival(rep(window_start, each = length(at)) + at)
   log_terms <- matrix(log_terms, ncol = length(window_start)) +
     .lnorm_rule$log_w - rho * (at - 0.5 * pwindow)
-  largest <- apply(log_terms, 2, max)
-  area <- largest + log(colSums(exp(sweep(log_terms, 2, largest))))
+  area <- .log_sum_exp_rows(t(log_terms))
   u <- 0.5 * abs(rho) * pwindow
   # log(sinh(u) / u), the log mean of exp(-rho (at - pwindow / 2))
   log_mean <- if (u < 1e-2) {
     log1p(u^2 / 6 * (1 + u^2 / 20))
   } else {
-    u + log1p(-exp(-2 * u)) - log(2 * u)
+    u + .log1m_exp(-2 * u) - log(2 * u)
   }
   area + log(0.5 * width / pwindow) - log_mean
 }
@@ -371,7 +370,7 @@ pcens_cdf.pcens_pgengamma_dexpgrowth <- function(
     panel <- .exptilt_log_panel(
       log_survival, window_start, from, width, pwindow, rho
     )
-    total <- max(total, panel) + log1p(exp(-abs(total - panel)))
+    total <- .log_sum_exp(total, panel)
     from <- from + width
     log_s <- log_s_end
     rest <- pwindow - from
