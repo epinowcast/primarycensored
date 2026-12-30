@@ -33,8 +33,8 @@ pcens_pmf <- function(
 #' Computes the PMF by differencing [pcens_cdf()] at `x` and
 #' `min(x + swindow, D)`, normalised over \[L, D\]. Where `swindow = 0` the
 #' primary event censored density at `x` is returned instead. Where almost no
-#' delay is below `D`, the masses are calculated on the log scale if the
-#' delay's CDF has a `log.p` argument. See [dprimarycensored()] for the
+#' delay is below `D`, the masses are calculated on the log scale if the CDF
+#' of the delay has a `log.p` argument. See [dprimarycensored()] for the
 #' details.
 #'
 #' @inheritParams pcens_pmf
