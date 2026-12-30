@@ -20,7 +20,8 @@
 #' @param ... Additional arguments to be passed to the distribution function
 #'
 #' @return Vector of primary event censored PMFs, normalized over \[L, D\] if
-#' truncation is applied
+#' truncation is applied. They are 0 where no mass is left between L and D at
+#' double precision.
 #'
 #' @aliases dpcens
 #'
@@ -121,19 +122,20 @@
 #'   pwindow = c(1, 2, 1), D = c(10, 10, Inf), shape = 1.5, scale = 2.0
 #' )
 dprimarycensored <- function(
-    x,
-    pdist,
-    pwindow = 1,
-    swindow = 1,
-    L = -Inf,
-    D = Inf,
-    dprimary = dunif,
-    primary_args = NULL,
-    pprimary = NULL,
-    dprimary_args = NULL,
-    log = FALSE,
-    ...,
-    check = TRUE) {
+  x,
+  pdist,
+  pwindow = 1,
+  swindow = 1,
+  L = -Inf,
+  D = Inf,
+  dprimary = dunif,
+  primary_args = NULL,
+  pprimary = NULL,
+  dprimary_args = NULL,
+  log = FALSE,
+  ...,
+  check = TRUE
+) {
   .check_truncation_bounds(L, D, vector = TRUE)
 
   primary_args <- .resolve_primary_args(

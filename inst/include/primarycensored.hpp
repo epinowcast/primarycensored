@@ -6,5 +6,6 @@
 // before the model code, for example as a cmdstanr user_header.
 #include "primarycensored/uniform_lcdf.hpp"
 #include "primarycensored/exptilt.hpp"
+#include "primarycensored/gamma_lcdf.hpp"
 
 #endif

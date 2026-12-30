@@ -7,8 +7,8 @@
   * @ingroup tilt_transforms
   *
   * Below x = a + 1 the CCDF is `log1m_exp()` of `gamma_lcdf_logx()`. Above,
-  * Q(a, x) comes from its continued fraction (modified Lentz) and the CDF
-  * from `log1m_exp()` of it. The shape gradient of `gamma_lccdf()` is not
+  * Q(a, x) comes from gamma_upper_fraction_logx() and the CDF from
+  * `log1m_exp()` of it. The shape gradient of `gamma_lccdf()` is not
   * used as it can be wrong by 40% or `NaN` for shapes above about 100.
   *
   * @param log_x Log of the argument, log(x)
@@ -20,36 +20,14 @@ vector gamma_lcdf_lccdf_logx(real log_x, real a) {
   if (!(a > 0) || is_inf(a)) {
     reject("gamma_lcdf_lccdf_logx: shape must be positive finite, found ", a);
   }
+  // The CDF is 1. An x that overflows would give a NaN gradient.
+  if (log_x > 700) return [0, negative_infinity()]';
   real x = exp(log_x);
   if (!(x >= a + 1)) {
     real log_p = gamma_lcdf_logx(log_x, a);
     return [log_p, log1m_exp(log_p)]';
   }
-  if (is_inf(x)) return [0, negative_infinity()]';
-  real b = x + 1 - a;
-  real c = 1e300;
-  real d = 1 / b;
-  real h = d;
-  real delta = 1;
-  // err bounds |delta - 1|. Flooring |i - a| at 1 keeps it above 0 at an
-  // integer shape, where the fraction ends but its shape gradient does not.
-  real err = 1;
-  int i = 0;
-  while (err >= 1e-15) {
-    i += 1;
-    real an = -i * (i - a);
-    real d_prev = d;
-    b += 2;
-    d = an * d + b;
-    if (abs(d) < 1e-300) d = 1e-300;
-    c = b + an / c;
-    if (abs(c) < 1e-300) c = 1e-300;
-    d = 1 / d;
-    err *= i * fmax(abs(i - a), 1) * abs(d * d_prev / delta);
-    delta = d * c;
-    h *= delta;
-  }
-  real log_q = a * log_x - x - lgamma(a) + log(h);
+  real log_q = gamma_upper_fraction_logx(log_x, a);
   return [log1m_exp(log_q), log_q]';
 }
 
@@ -130,14 +108,12 @@ vector primarycensored_stacy_series(real t, real xi, real shape, real scale,
   real w = exp(log_w);
   vector[2] unreliable = rep_vector(not_a_number(), 2);
   if (w >= 400) return unreliable;
-  real log_k = lgamma(k);
   real log_pos = 0;
   real log_neg = negative_infinity();
   real log_first = 0;
   for (n in 0:400) {
-    real s = k + n / shape;
-    real log_term = n * log_z - lgamma(n + 1) + lgamma(s) - log_k
-                    + gamma_lcdf_logx(log_x, s);
+    real log_term = n * log_z - lgamma(n + 1) + lgamma_increment(k, n / shape)
+                    + gamma_lcdf_logx(log_x, k + n / shape);
     if (n == 0) {
       log_first = log_term;
       log_pos = log_term;
@@ -803,21 +779,12 @@ vector primarycensored_gamma_tilt_moments(real t, real shape, real rate) {
 vector primarycensored_stacy_tilt_moments(real t, real shape, real scale,
                                           real k) {
   real log_x = shape * (log(t) - log(scale));
-  real k1 = k + 1 / shape;
-  real k2 = k + 2 / shape;
-  real k3 = k + 3 / shape;
-  real log_k = lgamma(k);
-  real log_t = log(t);
-  real log_m0 = gamma_lcdf_logx(log_x, k);
-  real log_m1 = log(scale) + lgamma(k1) - log_k
-                + gamma_lcdf_logx(log_x, k1);
-  real log_m2 = 2 * log(scale) + lgamma(k2) - log_k
-                + gamma_lcdf_logx(log_x, k2);
-  real log_m3 = 3 * log(scale) + lgamma(k3) - log_k
-                + gamma_lcdf_logx(log_x, k3);
-  return primarycensored_moments_from_partial(
-    log_t, [log_m0, log_m1, log_m2, log_m3]'
-  );
+  vector[4] log_m;
+  for (n in 0:3) {
+    log_m[n + 1] = n * log(scale) + lgamma_increment(k, n / shape)
+                   + gamma_lcdf_logx(log_x, k + n / shape);
+  }
+  return primarycensored_moments_from_partial(log(t), log_m);
 }
 
 /**
@@ -1351,4 +1318,100 @@ vector primarycensored_exptilt_lcdf_vectorized(data int start, data int n,
     }
   }
   return log_cdfs;
+}
+
+/**
+  * Log mean of exp(x (p - 1 / 2)) for p uniform on [0, 1]
+  * @ingroup exponential_tilt_solutions
+  *
+  * This is log(sinh(u) / u) with u = |x| / 2.
+  *
+  * @param x Tilt over the window
+  *
+  * @return Log of the mean, 0 for x = 0
+  */
+real primarycensored_log_mean_tilt(real x) {
+  real u = 0.5 * abs(x);
+  return u < 1e-2
+    ? log1p(square(u) / 6 * (1 + square(u) / 20))
+    : u + log1m_exp(-2 * u) - log(2 * u);
+}
+
+/**
+  * Compute the exponentially tilted log survival function
+  * @ingroup exponential_tilt_solutions
+  *
+  * The integral of the delay survival function S_T(d - p) times the density
+  * exp(rho p) rho / (exp(rho pwindow) - 1) of the primary over the window, by
+  * the 8 point Gauss-Legendre rule. The integrand is positive, so the result
+  * keeps its relative precision in the upper tail, for any tilt. The window
+  * is split into panels that follow how steep the integrand is.
+  *
+  * @param d Delay. d - pwindow must not be below the support of the delay
+  * @param dist_id Distribution identifier, see check_for_exptilt()
+  * @param params Array of distribution parameters
+  * @param pwindow Primary event window, positive
+  * @param rho Tilt, the exponential growth rate of the primary
+  *
+  * @return Log of the primary event censored survival function at d
+  */
+real primarycensored_exptilt_lccdf(data real d, data int dist_id,
+                                   array[] real params, data real pwindow,
+                                   real rho) {
+  // The tilt pair for a tilt of 0 has the log survival function second.
+  // Panels run up from the start of the window, where the survival function
+  // is largest.
+  real start = d - pwindow;
+  real log_s = primarycensored_tilt_pair(start, dist_id, 0, params)[2];
+  if (log_s == negative_infinity()) return negative_infinity();
+  vector[8] nodes = [
+    -0.96028985649753623, -0.79666647741362674, -0.52553240991632899,
+    -0.18343464249564980, 0.18343464249564980, 0.52553240991632899,
+    0.79666647741362674, 0.96028985649753623
+  ]';
+  vector[8] log_weights = log([
+    0.10122853629037626, 0.22238103445337447, 0.31370664587788729,
+    0.36268378337836198, 0.36268378337836198, 0.31370664587788729,
+    0.22238103445337447, 0.10122853629037626
+  ]');
+  real total = negative_infinity();
+  real a = 0;
+  real width = pwindow;
+  int n_panels = 0;
+  while (a < pwindow) {
+    n_panels += 1;
+    // The log integrand changes by at most 5 over a panel. This is given up
+    // after 100 panels, which only a very large tilt needs.
+    if (n_panels > 100) width = pwindow - a;
+    real log_s_end;
+    real change;
+    while (1) {
+      log_s_end = primarycensored_tilt_pair(
+        start + a + width, dist_id, 0, params
+      )[2];
+      change = log_s - log_s_end + abs(rho) * width;
+      if (is_nan(change)) return not_a_number();
+      if (change <= 5 || width <= 1e-10 * pwindow || n_panels > 100) break;
+      width = fmax(width * fmax(fmin(4.5 / change, 0.5), 1e-3),
+                   1e-10 * pwindow);
+    }
+    vector[8] terms;
+    for (i in 1:8) {
+      real s = a + 0.5 * width * (1 + nodes[i]);
+      terms[i] = log_weights[i] + rho * (0.5 * pwindow - s)
+        + primarycensored_tilt_pair(start + s, dist_id, 0, params)[2];
+    }
+    total = log_sum_exp(total, log(0.5 * width) + log_sum_exp(terms));
+    a += width;
+    log_s = log_s_end;
+    // Stop once the rest of the window is below rounding error
+    real rest = pwindow - a;
+    if (rest <= 1e-12 * pwindow || log_s == negative_infinity()
+        || log_s + fmax(rho * (0.5 * pwindow - a), -0.5 * rho * pwindow)
+           + log(rest) < total - 40) {
+      break;
+    }
+    width = fmin(rest, width * fmin(4.5 / change, 2));
+  }
+  return total - log(pwindow) - primarycensored_log_mean_tilt(rho * pwindow);
 }

@@ -21,7 +21,8 @@ useful for testing purposes or for settings where the analytical solution
 breaks down.}
 }
 \value{
-Vector of CDFs.
+Vector of CDFs. If \code{object$survival} is \code{TRUE} the survival
+function from \code{\link[=.exptilt_ccdf]{.exptilt_ccdf()}} is in its \code{"ccdf"} attribute.
 }
 \description{
 Shared implementation of the \link{pcens_cdf_exptilt} methods.

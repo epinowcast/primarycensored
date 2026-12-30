@@ -63,8 +63,10 @@ test_that("grouped primarycensored_lpmf matches the summed per-row one", {
     list(dist_id = 1L, params = c(1.2, 0.6)),
     list(dist_id = 2L, params = c(2, 0.5)),
     list(dist_id = 3L, params = c(1.5, 4)),
-    list(dist_id = 1L, params = c(1.2, 0.6), primary_id = 2L,
-         primary_params = 0.2)
+    list(
+      dist_id = 1L, params = c(1.2, 0.6), primary_id = 2L,
+      primary_params = 0.2
+    )
   )
   bounds <- list(c(-Inf, Inf), c(0, Inf), c(0, 12), c(-Inf, 10.5))
   for (case in cases) {
@@ -78,8 +80,10 @@ test_that("grouped primarycensored_lpmf matches the summed per-row one", {
         expect_equal(
           do.call(grouped_lpmf, args), do.call(per_row_lpmf, args),
           tolerance = 1e-10,
-          info = paste("dist", case$dist_id, "primary", primary_id,
-                       "pwindow", pwindow, "L", b[1], "D", b[2])
+          info = paste(
+            "dist", case$dist_id, "primary", primary_id,
+            "pwindow", pwindow, "L", b[1], "D", b[2]
+          )
         )
       }
     }
@@ -104,9 +108,48 @@ test_that("grouped primarycensored_lpmf keeps upper tail masses", {
   }
 })
 
+test_that("grouped primarycensored_lpmf matches the per-row one through the
+  upper tail", {
+  days <- data.frame(d = 0:39, swindow = 1, n = rep(1:2, 20))
+  rows <- list(
+    days,
+    # Few delays, and intervals over several days that start before the tail,
+    # in it and above it
+    data.frame(d = c(3, 5, 12, 20, 38), swindow = c(30, 7, 2, 14, 1), n = 1:5),
+    # Not a whole number of days
+    data.frame(d = c(2, 15, 30), swindow = c(0.5, 1.5, 1), n = 1:3)
+  )
+  cases <- growth_tail_cases
+  cases$below <- list(dist_id = 18L, params = c(-9, 1), name = "normal below 0")
+  for (case in cases) {
+    for (r in list(numeric(0), 0.1)) {
+      # The normal and log-logistic uniform solutions have no survival form
+      if (!length(r) && case$dist_id %in% c(18L, 29L)) next
+      for (pwindow in c(1, 3)) {
+        for (b in list(c(0, 60), c(-Inf, Inf), c(2, 60))) {
+          for (x in rows) {
+            x <- x[x$d >= b[1], ]
+            args <- list(
+              x, case$dist_id, case$params, pwindow, b[1], b[2],
+              1L + length(r), r
+            )
+            expect_equal(
+              do.call(grouped_lpmf, args), do.call(per_row_lpmf, args),
+              tolerance = 1e-9,
+              info = toString(c(case$name, r, pwindow, b, nrow(x)))
+            )
+          }
+        }
+      }
+    }
+  }
+})
+
 test_that("grouped primarycensored_lpmf matches for a delay on the reals", {
-  rows <- data.frame(d = c(-2, -1, -1, 0, 3), swindow = c(1, 1, 1, 2, 1),
-                     n = c(1, 2, 3, 4, 5))
+  rows <- data.frame(
+    d = c(-2, -1, -1, 0, 3), swindow = c(1, 1, 1, 2, 1),
+    n = c(1, 2, 3, 4, 5)
+  )
   for (b in list(c(-Inf, Inf), c(-3, 6))) {
     args <- list(rows, 18L, c(0.5, 2), 1, b[1], b[2])
     expect_equal(

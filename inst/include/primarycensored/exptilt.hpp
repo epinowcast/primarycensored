@@ -54,11 +54,116 @@ namespace primarycensored {
 namespace internal {
 
 /**
- * Log CDF of a unit rate gamma from log(x), as gamma_lcdf_logx() in Stan,
- * with its derivative in the shape as Stan's autodiff finds it.
+ * d log Phi(z) / dz = phi(z) / Phi(z), as Stan's autodiff through
+ * primarycensored_log_std_normal_cdf() finds it in each of its regimes.
  *
- * The series is differentiated term by term. Elsewhere the derivative is
- * that of Stan's gamma_lcdf(), by nested autodiff.
+ * Below -37 it differentiates the asymptotic series term by term, as
+ * exp(log phi - log Phi) there loses about 13 digits to the size of the
+ * logs, which the normal tilt partials then amplify.
+ *
+ * @param z Point.
+ * @param log_Phi log Phi(z), unused.
+ * @return The derivative.
+ */
+inline double dlog_std_normal_cdf(double z, double /* log_Phi */) {
+  if (z >= 0) {
+    return stan::math::INV_SQRT_TWO_PI * std::exp(-0.5 * z * z)
+           / stan::math::Phi(z);
+  }
+  if (z > -37) {
+    // d log erfc(x) / dz with x = -z / sqrt(2)
+    const double x = -z / std::sqrt(2.0);
+    return stan::math::SQRT_TWO_OVER_SQRT_PI * std::exp(-x * x)
+           / stan::math::erfc(x);
+  }
+  // log Phi = log phi(z) - log(-z) + log(series(u)), u = 1 / z^2, with
+  // series(u) = 1 - u (1 - 3 u (1 - 5 u (...)))
+  const double u = 1 / (z * z);
+  double series = 1 - 13 * u;
+  double dseries = -13;
+  for (int j = 11; j >= 1; j -= 2) {
+    dseries = -j * (series + u * dseries);
+    series = 1 - j * u * series;
+  }
+  // du / dz = -2 / z^3
+  return -z - 1 / z + dseries * (-2 * u / z) / series;
+}
+
+/**
+ * Smaller log tail of a unit rate gamma with a large shape, as
+ * gamma_large_shape_tail_logx() in Stan, with its derivatives.
+ *
+ * @param log_x Log of the argument.
+ * @param a Shape.
+ * @return {log tail, its derivative in log x, its derivative in a}, for
+ *   the lower tail P where x is below a and the upper tail Q otherwise.
+ */
+inline std::array<double, 3> gamma_large_shape_tail(double log_x, double a) {
+  const double m = std::expm1(log_x - std::log(a));
+  // e and de / dm, with e de/dm = m / (1 + m)
+  double e;
+  double de;
+  if (std::fabs(m) < 1e-3) {
+    e = m * (1 - m * (1.0 / 3 - m * (7.0 / 36 - m * (
+        73.0 / 540 - m * 1331.0 / 12960))));
+    de = 1 - m * (2.0 / 3 - m * (7.0 / 12 - m * (
+        73.0 / 135 - m * 1331.0 / 2592)));
+  } else {
+    e = (m > 0 ? 1 : -1) * std::sqrt(2 * (m - std::log1p(m)));
+    de = m / ((1 + m) * e);
+  }
+  static constexpr double c0[] = {
+      -0.33333333333333333, 0.083333333333333333, -0.014814814814814815,
+      0.0011574074074074074, 0.0003527336860670194,
+      -0.00017875514403292181, 0.39192631785224378e-4,
+      -0.21854485106799922e-5, -0.185406221071516e-5,
+      0.8296711340953086e-6};
+  static constexpr double c1[] = {
+      -0.0018518518518518519, -0.0034722222222222222,
+      0.0026455026455026455, -0.00099022633744855967,
+      0.00020576131687242798, -0.40187757201646091e-6};
+  static constexpr double c2[] = {
+      0.0041335978835978836, -0.0026813271604938272,
+      0.00077160493827160494};
+  // Value and derivative of a polynomial in e
+  auto poly = [e](const double* c, int n) {
+    double val = 0;
+    double der = 0;
+    for (int j = n - 1; j >= 0; --j) {
+      der = der * e + val;
+      val = val * e + c[j];
+    }
+    return std::array<double, 2>{{val, der}};
+  };
+  const auto p0 = poly(c0, 10);
+  const auto p1 = poly(c1, 6);
+  const auto p2 = poly(c2, 3);
+  const double s = m >= 0 ? -1 : 1;
+  const double root = std::sqrt(a);
+  const double z = s * e * root;
+  const double log_phi = log_std_normal_cdf(z);
+  const double hazard = dlog_std_normal_cdf(z, log_phi);
+  const double sum = (p0[0] + (p1[0] + p2[0] / a) / a) / root;
+  const double dsum_e = (p0[1] + (p1[1] + p2[1] / a) / a) / root;
+  const double dsum_a
+      = -(0.5 * p0[0] + (1.5 * p1[0] + 2.5 * p2[0] / a) / a) / (root * a);
+  const double kept = 1 - s * sum * hazard;
+  // d hazard / dz = -hazard (z + hazard)
+  const double dz = hazard + s * sum * hazard * (z + hazard) / kept;
+  const double by_e = dz * s * root - s * dsum_e * hazard / kept;
+  const double by_a = dz * 0.5 * z / a - s * dsum_a * hazard / kept;
+  const double dm = (1 + m) * de;
+  return {{log_phi + std::log(kept), by_e * dm, by_a - by_e * dm / a}};
+}
+
+/**
+ * Log CDF of a unit rate gamma from log(x), as gamma_lcdf_logx() in Stan,
+ * with its derivative in the shape.
+ *
+ * Below x = a + 1 the derivative is that of the lower series, term by term,
+ * and above it that of the continued fraction. For a large shape near x it is
+ * that of gamma_large_shape_tail(). Stan's shape gradient of
+ * gamma_lcdf() is not used, as it is NaN or fails for large shapes.
  *
  * @param log_x Log of the argument.
  * @param a Shape, positive and finite.
@@ -66,21 +171,16 @@ namespace internal {
  * @return log P(a, exp(log_x)).
  */
 inline double gamma_lcdf_logx_da(double log_x, double a, double* dlog_p) {
+  const double log_p = gamma_lcdf_logx(log_x, a);
   if (!dlog_p) {
-    return gamma_lcdf_logx(log_x, a);
-  }
-  if (!(a > 0) || std::isinf(a)) {
-    throw std::domain_error(
-        "gamma_lcdf_logx: shape must be positive finite");
+    return log_p;
   }
   const double x = std::exp(log_x);
-  if (!(x < 0.5 * (a + 1))) {
-    stan::math::nested_rev_autodiff nested;
-    stan::math::var a_v = a;
-    stan::math::var log_p = stan::math::gamma_lcdf(x, a_v, 1.0);
-    log_p.grad();
-    *dlog_p = a_v.adj();
-    return log_p.val();
+  if (x >= a + 1 || check_for_large_shape(log_x, a)) {
+    std::array<double, 2> da;
+    gamma_lcdf_lccdf_logx(log_x, a, &da);
+    *dlog_p = da[0];
+    return log_p;
   }
   double term = 1;
   double total = 1;
@@ -96,26 +196,47 @@ inline double gamma_lcdf_logx_da(double log_x, double a, double* dlog_p) {
     dtotal += dterm;
   }
   *dlog_p = log_x - stan::math::digamma(a + 1) + dtotal / total;
-  return a * log_x - x - stan::math::lgamma(a + 1) + std::log(total);
+  return log_p;
 }
 
 /**
  * Log CDF and log CCDF of a unit rate gamma from log(x), as
- * gamma_lcdf_lccdf_logx() in Stan, with their derivatives in the shape as
- * Stan's autodiff finds them. The continued fraction is differentiated
- * step by step.
+ * gamma_lcdf_lccdf_logx() in Stan, with their derivatives in the shape. The
+ * lower series and the continued fraction are differentiated step by step.
  *
  * @param log_x Log of the argument.
  * @param a Shape, positive and finite.
  * @param da If not null, set to {d log P / da, d log Q / da}.
+ * @param dlog_q_dlog_x If not null, set to d log Q / d log(x). In the upper
+ * tail this comes from the continued fraction, as log(x f(x)) - log Q loses
+ * its precision to cancellation for large x.
  * @return {log P(a, x), log Q(a, x)}.
  */
 inline std::array<double, 2> gamma_lcdf_lccdf_logx(double log_x, double a,
-                                                   std::array<double, 2>* da) {
+                                                   std::array<double, 2>* da,
+                                                   double* dlog_q_dlog_x) {
   using stan::math::log1m_exp;
   if (!(a > 0) || std::isinf(a)) {
     throw std::domain_error(
         "gamma_lcdf_lccdf_logx: shape must be positive finite");
+  }
+  if (check_for_large_shape(log_x, a)) {
+    const std::array<double, 3> tail = gamma_large_shape_tail(log_x, a);
+    const double other = log1m_exp(tail[0]);
+    // d log1m_exp(u) / du = -1 / expm1(-u)
+    const double flip = -1 / std::expm1(-tail[0]);
+    const bool upper = std::expm1(log_x - std::log(a)) >= 0;
+    if (da) {
+      (*da)[upper] = tail[2];
+      (*da)[!upper] = flip * tail[2];
+    }
+    if (dlog_q_dlog_x) {
+      *dlog_q_dlog_x = upper ? tail[1] : flip * tail[1];
+    }
+    if (upper) {
+      return {other, tail[0]};
+    }
+    return {tail[0], other};
   }
   const double x = std::exp(log_x);
   if (!(x >= a + 1)) {
@@ -127,9 +248,17 @@ inline std::array<double, 2> gamma_lcdf_lccdf_logx(double log_x, double a,
       (*da)[0] = dlog_p;
       (*da)[1] = -dlog_p / std::expm1(-log_p);
     }
-    return {log_p, log1m_exp(log_p)};
+    const double log_q = log1m_exp(log_p);
+    if (dlog_q_dlog_x) {
+      *dlog_q_dlog_x
+          = -std::exp(gamma_lead_logx(log_x, a) + std::log(a) - log_q);
+    }
+    return {log_p, log_q};
   }
-  if (std::isinf(x)) {
+  if (log_x > 700) {
+    if (dlog_q_dlog_x) {
+      *dlog_q_dlog_x = 0;
+    }
     if (da) {
       *da = {0, 0};
     }
@@ -169,48 +298,16 @@ inline std::array<double, 2> gamma_lcdf_lccdf_logx(double log_x, double a,
     dh = dh * delta + h * ddelta;
     h *= delta;
   }
-  const double log_q = a * log_x - x - stan::math::lgamma(a) + std::log(h);
+  const double log_q = gamma_lead_logx(log_x, a) + std::log(a) + std::log(h);
   if (da) {
     (*da)[1] = log_x - stan::math::digamma(a) + dh / h;
     (*da)[0] = -(*da)[1] / std::expm1(-log_q);
   }
+  if (dlog_q_dlog_x) {
+    // Q(a, x) = x f(x) h
+    *dlog_q_dlog_x = -1 / h;
+  }
   return {log1m_exp(log_q), log_q};
-}
-
-/**
- * d log Phi(z) / dz = phi(z) / Phi(z), as Stan's autodiff through
- * primarycensored_log_std_normal_cdf() finds it in each of its regimes.
- *
- * Below -37 it differentiates the asymptotic series term by term, as
- * exp(log phi - log Phi) there loses about 13 digits to the size of the
- * logs, which the normal tilt partials then amplify.
- *
- * @param z Point.
- * @param log_Phi log Phi(z), unused.
- * @return The derivative.
- */
-inline double dlog_std_normal_cdf(double z, double /* log_Phi */) {
-  if (z >= 0) {
-    return stan::math::INV_SQRT_TWO_PI * std::exp(-0.5 * z * z)
-           / stan::math::Phi(z);
-  }
-  if (z > -37) {
-    // d log erfc(x) / dz with x = -z / sqrt(2)
-    const double x = -z / std::sqrt(2.0);
-    return stan::math::SQRT_TWO_OVER_SQRT_PI * std::exp(-x * x)
-           / stan::math::erfc(x);
-  }
-  // log Phi = log phi(z) - log(-z) + log(series(u)), u = 1 / z^2, with
-  // series(u) = 1 - u (1 - 3 u (1 - 5 u (...)))
-  const double u = 1 / (z * z);
-  double series = 1 - 13 * u;
-  double dseries = -13;
-  for (int j = 11; j >= 1; j -= 2) {
-    dseries = -j * (series + u * dseries);
-    series = 1 - j * u * series;
-  }
-  // du / dz = -2 / z^3
-  return -z - 1 / z + dseries * (-2 * u / z) / series;
 }
 
 /**
@@ -294,19 +391,19 @@ inline TiltPair gamma_tilt_pair(double t, double xi, double shape,
   }
   const double log_y = std::log(t) + std::log(tilted_rate);
   std::array<double, 2> pq_da;
+  double dlog_q = 0;
   const std::array<double, 2> pq
-      = gamma_lcdf_lccdf_logx(log_y, shape, grad ? &pq_da : nullptr);
+      = gamma_lcdf_lccdf_logx(log_y, shape, grad ? &pq_da : nullptr,
+                              grad ? &dlog_q : nullptr);
   out.val[0] = log_total + pq[0];
   out.val[1] = log_total + pq[1];
   if (!grad) {
     return out;
   }
   // log of y f(y), f the unit rate gamma density
-  const double log_yf
-      = shape * log_y - std::exp(log_y) - stan::math::lgamma(shape);
+  const double log_yf = gamma_lead_logx(log_y, shape) + std::log(shape);
   // d log P / d log y and d log Q / d log y
-  const double dlog_y[2]
-      = {std::exp(log_yf - pq[0]), -std::exp(log_yf - pq[1])};
+  const double dlog_y[2] = {std::exp(log_yf - pq[0]), dlog_q};
   const double tot_xi = shape / tilted_rate;
   const double tot_rate = shape * (1 / rate - 1 / tilted_rate);
   for (int i = 0; i < 2; ++i) {
@@ -387,14 +484,15 @@ inline TiltPair stacy_tilt_pair(double t, double xi, double shape,
     const double log_ts = std::log(t) - std::log(scale);
     const double log_x = shape * log_ts;
     std::array<double, 2> pq_da;
+    double dlog_q = 0;
     const std::array<double, 2> pq
-        = gamma_lcdf_lccdf_logx(log_x, k, grad ? &pq_da : nullptr);
+        = gamma_lcdf_lccdf_logx(log_x, k, grad ? &pq_da : nullptr,
+                                grad ? &dlog_q : nullptr);
     out.val[0] = pq[0];
     out.val[1] = pq[1];
     if (grad) {
-      const double log_xf = k * log_x - std::exp(log_x) - stan::math::lgamma(k);
-      const double dlog_x[2]
-          = {std::exp(log_xf - pq[0]), -std::exp(log_xf - pq[1])};
+      const double log_xf = gamma_lead_logx(log_x, k) + std::log(k);
+      const double dlog_x[2] = {std::exp(log_xf - pq[0]), dlog_q};
       for (int i = 0; i < 2; ++i) {
         out.grad[i][1] = dlog_x[i] * log_ts;
         out.grad[i][2] = -dlog_x[i] * shape / scale;
@@ -410,7 +508,6 @@ inline TiltPair stacy_tilt_pair(double t, double xi, double shape,
   }
   const double log_ts = std::log(t) - std::log(scale);
   const double log_x = shape * log_ts;
-  const double x = std::exp(log_x);
   const bool alternating = xi < 0;
   const double log_z = std::log(std::fabs(xi)) + std::log(scale);
   const double log_w = std::log(std::fabs(xi)) + std::log(t);
@@ -424,7 +521,6 @@ inline TiltPair stacy_tilt_pair(double t, double xi, double shape,
   if (w >= 400) {
     return unreliable();
   }
-  const double log_k = stan::math::lgamma(k);
   const double digamma_k = grad ? stan::math::digamma(k) : 0;
   double log_pos = 0;
   double log_neg = neg_inf;
@@ -439,7 +535,7 @@ inline TiltPair stacy_tilt_pair(double t, double xi, double shape,
     double dlog_p = 0;
     const double log_p = gamma_lcdf_logx_da(log_x, s, grad ? &dlog_p : nullptr);
     const double log_term = n * log_z - stan::math::lgamma(n + 1)
-                            + stan::math::lgamma(s) - log_k + log_p;
+                            + lgamma_increment(k, n / shape) + log_p;
     const bool is_neg = alternating && n % 2 == 1;
     if (n == 0) {
       log_first = log_term;
@@ -452,7 +548,7 @@ inline TiltPair stacy_tilt_pair(double t, double xi, double shape,
     if (grad) {
       // d log P(s, x) / d log x
       const double dlog_x
-          = std::exp(s * log_x - x - stan::math::lgamma(s) - log_p);
+          = std::exp(gamma_lead_logx(log_x, s) + std::log(s) - log_p);
       const double ds = stan::math::digamma(s) + dlog_p;
       log_terms.push_back(log_term);
       negative.push_back(is_neg);

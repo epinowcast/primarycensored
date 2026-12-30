@@ -233,7 +233,8 @@ pcens_cdf.pcens_pgengamma_dexpgrowth <- function(
 #'
 #' @inheritParams pcens_cdf
 #'
-#' @return Vector of CDFs.
+#' @return Vector of CDFs. If `object$survival` is `TRUE` the survival
+#'   function from [.exptilt_ccdf()] is in its `"ccdf"` attribute.
 #'
 #' @keywords internal
 .pcens_cdf_exptilt <- function(object, q, pwindow, use_numeric) {
@@ -241,9 +242,161 @@ pcens_cdf.pcens_pgengamma_dexpgrowth <- function(
     return(pcens_cdf.default(object, q, pwindow, use_numeric))
   }
   rho <- .exptilt_rho(object)
+  result <- .exptilt_cdf(object, q, pwindow, rho)
+  if (isTRUE(object$survival)) {
+    attr(result, "ccdf") <- .exptilt_ccdf(object, q, pwindow, rho, result)
+  }
+  result
+}
+
+#' Survival function for an exponentially tilted primary in the upper tail
+#'
+#' Where the survival function is below 1e-4 and the window starts past the
+#' lower bound of the delay, this is the integral over the window of the delay
+#' survival function times the primary density.
+#' The integrand is positive, so it keeps its relative precision in the
+#' upper tail.
+#' It uses the 32 point Gauss-Legendre rule, on several panels where the
+#' integrand is steep.
+#' `primarycensored_exptilt_lccdf()` in Stan uses an 8 point rule, which needs
+#' fewer evaluations for most delays.
+#' Elsewhere it is one minus the CDF.
+#'
+#' @inheritParams .exptilt_cdf_finite
+#'
+#' @param cdf CDF values at `q`.
+#'
+#' @return Vector of survival function values.
+#'
+#' @keywords internal
+.exptilt_ccdf <- function(object, q, pwindow, rho, cdf) {
+  ccdf <- 1 - as.numeric(cdf)
+  if (length(pwindow) != 1L || !is.finite(pwindow) || pwindow <= 0 ||
+    !.pcens_tilt_available(object, 0)) {
+    return(ccdf)
+  }
+  in_tail <- which(
+    is.finite(q) & ccdf < .survival_tail &
+      q - pwindow > .pcens_tilt_lower(object)
+  )
+  if (length(in_tail) == 0L) {
+    return(ccdf)
+  }
+  log_survival <- function(t) .pcens_tilt_pair(object, t, 0)[, 2]
+  window_start <- q[in_tail] - pwindow
+  log_start <- log_survival(window_start)
+  change <- log_start - log_survival(q[in_tail]) + abs(rho) * pwindow
+  # Most delays need one panel, so these are evaluated together
+  one <- which(change <= 25)
+  if (length(one) > 0L) {
+    ccdf[in_tail[one]] <- exp(.exptilt_log_panel(
+      log_survival, window_start[one], 0, pwindow, pwindow, rho
+    ))
+  }
+  for (k in setdiff(seq_along(in_tail), one)) {
+    ccdf[in_tail[k]] <- if (log_start[k] == -Inf) {
+      0
+    } else {
+      exp(.exptilt_log_panels(
+        log_survival, window_start[k], log_start[k], pwindow, rho
+      ))
+    }
+  }
+  ccdf
+}
+
+#' Log integral of the survival function over one panel of the window
+#'
+#' @param log_survival Function giving the log survival function.
+#'
+#' @param window_start Vector of the starts of the windows.
+#'
+#' @param from Start of the panel, from the start of the window.
+#'
+#' @param width Width of the panel.
+#'
+#' @inheritParams .exptilt_ccdf
+#'
+#' @return Vector of the logs of the integrals of the delay survival
+#'   function times the primary density.
+#'
+#' @keywords internal
+.exptilt_log_panel <- function(log_survival, window_start, from, width, pwindow,
+                               rho) {
+  at <- from + 0.5 * width * (1 + .lnorm_rule$x)
+  log_terms <- log_survival(rep(window_start, each = length(at)) + at)
+  log_terms <- matrix(log_terms, ncol = length(window_start)) +
+    .lnorm_rule$log_w - rho * (at - 0.5 * pwindow)
+  area <- .log_sum_exp_rows(t(log_terms))
+  u <- 0.5 * abs(rho) * pwindow
+  # log(sinh(u) / u), the log mean of exp(-rho (at - pwindow / 2))
+  log_mean <- if (u < 1e-2) {
+    log1p(u^2 / 6 * (1 + u^2 / 20))
+  } else {
+    u + .log1m_exp(-2 * u) - log(2 * u)
+  }
+  area + log(0.5 * width / pwindow) - log_mean
+}
+
+#' Log survival function at one delay from panels of the window
+#'
+#' The panels run up from the start of the window, where the delay survival
+#' function is largest, and follow how steep the integrand is.
+#' They stop where the rest of the window is below rounding error.
+#'
+#' @param window_start Start of the window.
+#'
+#' @param log_s Log survival function at `window_start`.
+#'
+#' @inheritParams .exptilt_log_panel
+#'
+#' @return Log survival function.
+#'
+#' @keywords internal
+.exptilt_log_panels <- function(log_survival, window_start, log_s, pwindow,
+                                rho) {
+  total <- -Inf
+  from <- 0
+  width <- pwindow
+  smallest <- 1e-10 * pwindow
+  for (n in 1:101) {
+    if (n > 100) width <- pwindow - from
+    repeat {
+      log_s_end <- log_survival(window_start + from + width)
+      change <- log_s - log_s_end + abs(rho) * width
+      if (change <= 25 || width <= smallest || n > 100) break
+      width <- max(width * max(min(22 / change, 0.5), 1e-3), smallest)
+    }
+    panel <- .exptilt_log_panel(
+      log_survival, window_start, from, width, pwindow, rho
+    )
+    total <- .log_sum_exp(total, panel)
+    from <- from + width
+    log_s <- log_s_end
+    rest <- pwindow - from
+    # The primary density is below exp(|rho| pwindow) / pwindow
+    if (rest <= 1e-12 * pwindow || log_s == -Inf ||
+      log_s + max(0, -rho) * pwindow < total - 40) {
+      break
+    }
+    width <- min(rest, width * min(22 / change, 2))
+  }
+  total
+}
+
+#' Exponentially tilted CDF
+#'
+#' Uses the closed forms where they apply and the numerical method elsewhere.
+#'
+#' @inheritParams .exptilt_cdf_finite
+#'
+#' @return Vector of CDFs.
+#'
+#' @keywords internal
+.exptilt_cdf <- function(object, q, pwindow, rho) {
   if (length(pwindow) != 1L || !is.finite(pwindow) || pwindow <= 0 ||
     !.pcens_tilt_available(object, -rho)) {
-    return(pcens_cdf.default(object, q, pwindow, use_numeric))
+    return(pcens_cdf.default(object, q, pwindow))
   }
 
   result <- rep(NA_real_, length(q))
@@ -258,7 +411,7 @@ pcens_cdf.pcens_pgengamma_dexpgrowth <- function(
     )
     if (!all(fits)) {
       result[finite[!fits]] <- pcens_cdf.default(
-        object, q[finite[!fits]], pwindow, use_numeric
+        object, q[finite[!fits]], pwindow
       )
     }
   }

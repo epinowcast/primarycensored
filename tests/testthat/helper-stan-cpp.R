@@ -3,10 +3,8 @@
 
 # Compiles `model_code` (a model without a functions block) with the Stan
 # bodies (`stan`), and with the C++ functions declared and the header
-# included (`cpp`). With `fallback = TRUE` it also builds the C++ version
-# with the nested autodiff dP/da instead of Eigen's (`fallback`). Returns a
-# named list of CmdStanModel objects.
-compile_cpp_and_stan <- function(model_code, name, fallback = FALSE) {
+# included (`cpp`). Returns a named list of CmdStanModel objects.
+compile_cpp_and_stan <- function(model_code, name) {
   testthat::skip_if_not_installed("cmdstanr")
   testthat::skip_if(
     is.null(cmdstanr::cmdstan_version(error_on_NA = FALSE))
@@ -27,26 +25,11 @@ compile_cpp_and_stan <- function(model_code, name, fallback = FALSE) {
     if (cpp) {
       model_args$user_header <- pcd_stan_header() # nolint: object_usage_linter.
     }
-    if (variant == "fallback") {
-      header <- file.path(model_dir, "fallback.hpp")
-      writeLines(
-        c(
-          "#define PRIMARYCENSORED_STAN_DPDA",
-          paste0("#include \"", model_args$user_header, "\"")
-        ),
-        header
-      )
-      model_args$user_header <- header
-    }
     suppressMessages(suppressWarnings(
       do.call(cmdstanr::cmdstan_model, model_args)
     ))
   }
-  models <- list(stan = build(FALSE, "stan"), cpp = build(TRUE, "cpp"))
-  if (fallback) {
-    models$fallback <- build(TRUE, "fallback")
-  }
-  models
+  list(stan = build(FALSE, "stan"), cpp = build(TRUE, "cpp"))
 }
 
 # Code for a probe model. Its parameters are on the unconstrained scale, so
@@ -139,9 +122,13 @@ expect_cpp_gradient_matches <- function(models, data, theta, info,
   # A weighted sum of log CDFs near 0 is small, so it is looser again.
   lp_tol <- if (data$primary_id == 2L) 1e-9 else 1e-12
   testthat::expect_equal(cpp$lp, stan$lp, tolerance = lp_tol, info = info)
+  # Stan's gamma_lcdf() has a shape gradient that is right to about 1e-11,
+  # and the Weibull (3) and generalised gamma (5) tilt series can amplify
+  # this by up to 1e5. The C++ gradient does not use it.
+  series <- data$primary_id == 2L && data$dist_id %in% c(3L, 5L)
   testthat::expect_equal(
     cpp$grad, stan$grad,
-    tolerance = 1e-8, info = info
+    tolerance = if (series) 1e-6 else 1e-8, info = info
   )
 }
 

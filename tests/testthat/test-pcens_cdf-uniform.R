@@ -490,10 +490,10 @@ test_that("the normal method handles infinite q and is continuous across the
 test_that("the exponential, normal, chi-square and beta methods use the
   numerical path for arguments they do not handle, rather than ignoring them", {
   q <- c(0.5, 2, 6)
-  # A non-zero ncp, lower.tail and log.p change what pdist returns
+  # A non-zero ncp and lower.tail change what pdist returns
   objs <- list(
     new_pcens(pexp, dunif, list(), rate = 0.4, lower.tail = FALSE),
-    new_pcens(pnorm, dunif, list(), mean = 2, log.p = TRUE),
+    new_pcens(pnorm, dunif, list(), mean = 2, lower.tail = FALSE),
     new_pcens(pchisq, dunif, list(), df = 3, lower.tail = FALSE),
     new_pcens(pchisq, dunif, list(), df = 3, ncp = 1),
     new_pcens(pbeta, dunif, list(), shape1 = 2, shape2 = 3, lower.tail = FALSE),

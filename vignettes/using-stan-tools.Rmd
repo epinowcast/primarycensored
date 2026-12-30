@@ -182,6 +182,7 @@ They cover lognormal, gamma, Weibull, exponential, generalised gamma, chi-square
 Their gradients are 1.6 to 5.7 times faster than the Stan versions.
 The tilt transforms behind the exponentially tilted primary solutions also have a C++ version, `primarycensored_tilt_pair()`.
 It covers exponential, gamma, normal, Weibull, generalised gamma and log-logistic delays, and lognormal delays except the quadrature used for a positive tilt.
+So do the log CDF and log survival function of a gamma delay, `gamma_lcdf_logx()` and `gamma_lcdf_lccdf_logx()`.
 
 `pcd_load_stan_functions()` declares these functions without a body by default.
 

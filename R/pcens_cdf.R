@@ -761,10 +761,12 @@ pcens_cdf.pcens_plnorm_dunif <- function(
   }
 
   # The partial expectation distribution has meanlog + sdlog^2, which gives
-  # z - sdlog for the standardised log delay z
+  # z - sdlog for the standardised log delay z. The mean can overflow where
+  # its product with the CDF is finite, so the product is on the log scale.
   terms_fn <- function(t, p) {
     z <- (log(t) - p$mu) / p$sigma
-    t * stats::pnorm(z) - p$mean * stats::pnorm(z - p$sigma)
+    t * stats::pnorm(z) -
+      exp(p$log_mean + stats::pnorm(z - p$sigma, log.p = TRUE))
   }
   upper_fn <- function(t, p) {
     z <- (log(t) - p$mu) / p$sigma
@@ -773,9 +775,10 @@ pcens_cdf.pcens_plnorm_dunif <- function(
   }
   delay_cdf <- function(t, p) stats::plnorm(t, p$mu, p$sigma)
 
+  log_mean <- mu + 0.5 * sigma^2
   .pcens_cdf_uniform(
     q, pwindow, terms_fn, upper_fn, delay_cdf,
-    list(mu = mu, sigma = sigma, mean = exp(mu + 0.5 * sigma^2)),
+    list(mu = mu, sigma = sigma, mean = exp(log_mean), log_mean = log_mean),
     survival = isTRUE(object$survival)
   )
 }
