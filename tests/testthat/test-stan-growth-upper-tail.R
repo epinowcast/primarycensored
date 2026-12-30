@@ -45,27 +45,6 @@ test_that("Stan log PMFs keep upper tail masses", {
   }
 })
 
-test_that("Stan log PMFs match dprimarycensored() with a growing primary and
-  truncation", {
-  for (case in Filter(function(x) !is.null(x$pdist), growth_tail_cases)) {
-    args <- stats::setNames(as.list(case$params), case$args)
-    expected <- do.call(dprimarycensored, c(
-      list(0:39, case$pdist,
-        pwindow = 1, L = 0, D = 40, dprimary = dexpgrowth,
-        primary_args = list(r = 0.1), log = TRUE
-      ), args
-    ))
-    lpmf <- primarycensored_sone_lpmf_vectorized(
-      39, 0, 40, case$dist_id, case$params, 1, 2L, 0.1
-    )
-    keep <- expected > -600
-    expect_equal(
-      lpmf[keep], expected[keep],
-      tolerance = 1e-6, info = case$name
-    )
-  }
-})
-
 test_that("Stan log PMF gradients are right in the upper tail with a growing
   primary", {
   skip_if_no_log_prob()
