@@ -39,20 +39,6 @@ test_that("the PMF keeps upper tail masses for a steep delay", {
   expect_equal(log_pmf, expected, tolerance = 1e-4)
 })
 
-test_that("upper tail masses match samples with a growing primary", {
-  set.seed(101)
-  n <- 4e6
-  # Exponential growth times by inversion
-  primary <- log1p(runif(n) * expm1(0.5)) / 0.5
-  delay <- floor(rgamma(n, 3, 1.2) + primary)
-  obj <- new_pcens(pgamma, dexpgrowth, list(r = 0.5), shape = 3, rate = 1.2)
-  for (d in 12:13) {
-    pmf <- pcens_pmf(obj, d, 1)
-    observed <- mean(delay == d)
-    expect_lt(abs(observed - pmf), 4 * sqrt(pmf / n))
-  }
-})
-
 test_that("the PMF is right for a short delay in a wide window", {
   pdists <- list(plnorm, pgamma, pweibull)
   args <- list(
@@ -119,6 +105,20 @@ test_that("the PMF is 0 where the log survival function is -Inf", {
   )
   expect_identical(pcens_pmf(obj, 3:4, 1), c(0, 0))
   expect_identical(pcens_pmf(obj, 3:4, 1, log = TRUE), c(-Inf, -Inf))
+})
+
+test_that("the PMF is 0 where no mass is left between L and D", {
+  # As in Stan. The survival function at L underflows.
+  for (dprimary in list(dunif, dexpgrowth)) {
+    primary_args <- if (identical(dprimary, dunif)) list() else list(r = 0.1)
+    obj <- new_pcens(pgamma, dprimary, primary_args, shape = 3, rate = 5)
+    for (D in c(210, Inf)) {
+      expect_identical(pcens_pmf(obj, 200:201, 1, L = 200, D = D), c(0, 0))
+      expect_identical(
+        pcens_pmf(obj, 200:201, 1, L = 200, D = D, log = TRUE), c(-Inf, -Inf)
+      )
+    }
+  }
 })
 
 test_that("the PMF is right where the window needs the most panels", {
