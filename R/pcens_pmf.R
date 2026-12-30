@@ -216,9 +216,9 @@ pcens_pmf.default <- function(
   out <- numeric(length(rows))
   for (i in do.call(.row_groups, c(list(pwindow), keys))) {
     at <- .row_object(object, row_args, rows[i[1]])
-    q <- c(lower[i], upper[i], L[i], D[i])
-    log_cdf <- .pcens_log_cdf(at, unique(q), pwindow[i[1]])
-    log_cdf <- matrix(log_cdf[match(q, unique(q))], ncol = 4)
+    ends <- c(lower[i], upper[i], L[i], D[i])
+    log_cdf <- .pcens_log_cdf(at, unique(ends), pwindow[i[1]])
+    log_cdf <- matrix(log_cdf[match(ends, unique(ends))], ncol = 4)
     # Every value is relative to F(D), the largest
     relative <- exp(log_cdf - log_cdf[, 4])
     mass <- (relative[, 2] - relative[, 1]) / (1 - relative[, 3])
