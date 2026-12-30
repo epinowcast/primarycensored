@@ -10,11 +10,11 @@ growth_tail_label <- function(case, r, pwindow, ...) {
 test_that("Stan log PMFs keep upper tail masses", {
   for (case in growth_tail_cases) {
     log_s <- function(t) case$log_s(t, case$params)
-    rates <- c(-2, -0.1, -1e-6, 1e-9, 0.1, 2)
-    settings <- expand.grid(r = rates, pwindow = c(1, 3), primary_id = 2L)
-    if (case$dist_id %in% 4:5) {
+    rates <- c(-2, -0.1, -0.005, -1e-6, 1e-9, 0.005, 0.1, 2)
+    settings <- expand.grid(r = rates, pwindow = c(1, 3, 7), primary_id = 2L)
+    if (case$dist_id %in% 1:5) {
       settings <- rbind(
-        settings, expand.grid(r = 0, pwindow = c(1, 3), primary_id = 1L)
+        settings, expand.grid(r = 0, pwindow = c(1, 3, 7), primary_id = 1L)
       )
     }
     for (i in seq_len(nrow(settings))) {
@@ -29,7 +29,7 @@ test_that("Stan log PMFs keep upper tail masses", {
         60, -Inf, Inf, case$dist_id, case$params, pwindow, primary_id,
         primary_params
       )[d + 1]
-      expect_lt(max(abs(vectorized - expected)), 1e-6, label = label)
+      expect_lt(max(abs(vectorized - expected)), 1e-8, label = label)
       ends <- unique(range(d))
       scalar <- vapply(ends, function(x) {
         primarycensored_lpmf(

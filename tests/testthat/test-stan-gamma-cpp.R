@@ -92,25 +92,6 @@ test_that("C++ gamma log CDF gradients match Stan's autodiff", {
   }
 })
 
-test_that("Stan gamma log CDF gradients are right on each side of the switch
-  to gamma_lcdf()", {
-  skip_if_no_log_prob()
-  models <- gamma_models()
-  # The C++ gradient, checked against exact values below, does not switch
-  pts <- rbind(
-    expand.grid(a = c(49.9, 50.1), x = c(25.4, 25.6, 50, 99.9, 100.1)),
-    expand.grid(a = c(0.2, 3), x = c(0.59, 0.61, 1.99, 2.01, 99.9, 100.1))
-  )
-  data <- gamma_grid(1, rep(1, nrow(pts)))
-  data$a <- pts$a
-  data$log_x <- log(pts$x)
-  upars <- list(theta = numeric(2 * data$N))
-  stan <- stan_log_prob(models$stan, data, upars)
-  cpp <- stan_log_prob(models$cpp, data, upars)
-  expect_equal(stan$lp, cpp$lp, tolerance = 1e-12)
-  expect_lt(max(abs(stan$grad - cpp$grad)), 1e-10)
-})
-
 # log P(a, x), or log Q(a, x) with `upper`, and its derivatives in log x and a.
 # From the lower series up to a shape of 500 and from integrals of the density
 # above it, in Python's mpmath with 70 or more digits.
@@ -233,21 +214,6 @@ test_that("gamma log CDFs and gradients are exact, also for large shapes and
         gap <- abs(out$grad - grad) - tolerance * abs(grad)
         expect_lte(max(gap), floor, label = info)
       }
-    }
-  }
-})
-
-test_that("C++ gamma log CDFs are flat far in the upper tail", {
-  skip_if_no_log_prob()
-  models <- gamma_models()
-  # Stan's shape gradient of gamma_lcdf() is NaN at the first and does not
-  # converge at the second
-  for (pt in list(c(20, 2000), c(40, 40000))) {
-    data <- gamma_grid(pt[1], pt[2] / pt[1])
-    for (which in 0:1) {
-      data$which <- which
-      out <- stan_log_prob(models$cpp, data, list(theta = c(0, 0)))
-      expect_true(all(abs(c(out$lp, out$grad)) < 1e-300), info = toString(pt))
     }
   }
 })

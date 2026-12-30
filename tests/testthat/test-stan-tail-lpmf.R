@@ -18,32 +18,6 @@ tail_lpmf_models <- function() {
   )
 }
 
-test_that("the tail log masses match integrals of the survival function", {
-  for (case in growth_tail_cases) {
-    log_s <- function(t) case$log_s(t, case$params)
-    for (pwindow in c(1, 3, 7)) {
-      d <- growth_tail_delays(case, pwindow)
-      for (r in c(-0.5, -0.005, 0, 1e-6, 0.005, 0.5)) {
-        # The log-logistic and normal have no uniform primary survival form
-        if (r == 0 && case$dist_id %in% c(18L, 29L)) next
-        primary_id <- if (r == 0) 1L else 2L
-        primary_params <- if (r == 0) numeric(0) else r
-        start <- min(d)
-        n <- max(d)
-        out <- primarycensored_tail_lpmf_vectorized(
-          start, n, case$dist_id, case$params, pwindow, primary_id,
-          primary_params
-        )[start:n]
-        expect_lt(
-          max(abs(out - ref_growth_log_mass(log_s, start:n, pwindow, r))),
-          1e-8,
-          label = sprintf("%s, r = %g, pwindow = %g", case$name, r, pwindow)
-        )
-      }
-    }
-  }
-})
-
 test_that("the tail log masses are right for steep delays", {
   # The density changes too much over a day for the rule, from the first day
   # or from a later one
