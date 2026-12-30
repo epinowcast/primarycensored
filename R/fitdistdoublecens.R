@@ -104,9 +104,10 @@
 #'  day 0 is excluded, particularly when used in renewal models. (default:
 #'  "L"). If the column is not present in censdata, L = -Inf is assumed.
 #'
-#' @param D Column name for maximum delay (upper truncation point). If finite,
-#'  the distribution is truncated at D. If set to Inf, no upper truncation is
-#'  applied. (default: "D"). Observations whose secondary censoring interval
+#' @param D Column name for the upper truncation point, on the delay from the
+#'  start of the primary event window to the exact secondary event time, before
+#'  secondary censoring. Use `D = Inf` for no upper truncation.
+#'  (default: "D"). Observations whose secondary censoring interval
 #'  straddles `D` (`left < D <= right`) are accepted: the upper endpoint is
 #'  internally clipped to `D` and the likelihood becomes
 #'  `P(X in [left, min(right, D)] | L <= X <= D)`. This is a no-op for the
@@ -212,22 +213,23 @@
 #' )
 #' }
 fitdistdoublecens <- function(
-    censdata,
-    distr,
-    left = "left",
-    right = "right",
-    pwindow = "pwindow",
-    L = "L",
-    D = "D",
-    dprimary = dunif,
-    primary_args = NULL,
-    pprimary = NULL,
-    dprimary_args = NULL,
-    truncation_check_multiplier = 2,
-    prior = NULL,
-    hazard_model = c("rw", "re"),
-    check = TRUE,
-    ...) {
+  censdata,
+  distr,
+  left = "left",
+  right = "right",
+  pwindow = "pwindow",
+  L = "L",
+  D = "D",
+  dprimary = dunif,
+  primary_args = NULL,
+  pprimary = NULL,
+  dprimary_args = NULL,
+  truncation_check_multiplier = 2,
+  prior = NULL,
+  hazard_model = c("rw", "re"),
+  check = TRUE,
+  ...
+) {
   hazard_model <- match.arg(hazard_model)
   if (!requireNamespace("fitdistrplus", quietly = TRUE)) {
     stop(
@@ -521,14 +523,15 @@ fitdistdoublecens <- function(
 #' truncation times, and lower truncation times for each element in x.
 #' @keywords internal
 .dpcens <- function(
-    x,
-    params,
-    pdist,
-    dprimary,
-    primary_args = NULL,
-    pprimary = NULL,
-    check = TRUE,
-    ...) {
+  x,
+  params,
+  pdist,
+  dprimary,
+  primary_args = NULL,
+  pprimary = NULL,
+  check = TRUE,
+  ...
+) {
   params <- .recycle_params(params, length(x))
   # Wrap in `suppressMessages` so the per-call upper-clip notice from
   # pcens_pmf() is not emitted on every fitdistrplus iteration.

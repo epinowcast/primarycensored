@@ -22,9 +22,11 @@ rather than a probability (see Details).}
 meaning no left truncation. For any finite value of L the distribution
 is left-truncated at L.}
 
-\item{D}{Maximum delay (upper truncation point). If finite, the distribution
-is truncated at D. If set to Inf, no upper truncation is applied. Defaults
-to Inf.}
+\item{D}{Upper truncation point, on the delay from the start of the primary
+event window to the exact secondary event time. Only delays below D can be
+observed. This is before secondary censoring, so a recorded delay is at most
+\code{D - swindow} when D is a multiple of \code{swindow}. With daily data and
+\code{D = 10} the largest is 9. Defaults to Inf, meaning no upper truncation.}
 
 \item{log}{Logical; if TRUE, probabilities p are given as log(p)}
 
