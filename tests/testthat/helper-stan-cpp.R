@@ -1,35 +1,49 @@
 # Helpers for testing the C++ versions of Stan functions (see
 # pcd_stan_header()) against their Stan bodies.
 
-# Compiles `model_code` (a model without a functions block) with the Stan
-# bodies (`stan`), and with the C++ functions declared and the header
-# included (`cpp`). Returns a named list of CmdStanModel objects.
-compile_cpp_and_stan <- function(model_code, name) {
+# Compiles the Stan program `code`, with the C++ header `user_header` if it
+# is given. Models are shared by every test file of a session. The file name
+# is a hash of the code and of all the C++ files beside the header, so
+# cmdstanr reuses a model until one of them changes. `code` holds the text of
+# the Stan functions, so it changes with their files.
+compile_test_model <- function(code, user_header = NULL) {
   testthat::skip_if_not_installed("cmdstanr")
   testthat::skip_if(
     is.null(cmdstanr::cmdstan_version(error_on_NA = FALSE))
   )
-  build <- function(cpp, variant) {
+  headers <- character(0)
+  if (!is.null(user_header)) {
+    headers <- list.files(
+      dirname(user_header),
+      pattern = "[.]hpp$", recursive = TRUE, full.names = TRUE
+    )
+  }
+  # write_stan_file() only leaves an unchanged file alone if it gets lines
+  path <- suppressWarnings(cmdstanr::write_stan_file(
+    unlist(strsplit(code, "\n", fixed = TRUE)),
+    dir = file.path(tempdir(), "pcdtestmodels"),
+    hash_salt = toString(tools::md5sum(headers))
+  ))
+  model_args <- list(path)
+  model_args$user_header <- user_header
+  suppressMessages(suppressWarnings(
+    do.call(cmdstanr::cmdstan_model, model_args)
+  ))
+}
+
+# Compiles `model_code` (a model without a functions block) with the Stan
+# bodies (`stan`), and with the C++ functions declared and the header
+# included (`cpp`). Returns a named list of CmdStanModel objects.
+compile_cpp_and_stan <- function(model_code) {
+  build <- function(cpp) {
     # nolint next: object_usage_linter.
     functions <- pcd_load_stan_functions(wrap_in_block = TRUE, cpp = cpp)
-    model_dir <- file.path(tempdir(), paste0(name, variant))
-    dir.create(model_dir, showWarnings = FALSE)
-    path <- file.path(model_dir, paste0(name, ".stan"))
-    code <- paste0(functions, "\n", model_code)
-    # Rewriting an unchanged file would make cmdstanr recompile the model
-    code_lines <- strsplit(code, "\n", fixed = TRUE)[[1]]
-    if (!file.exists(path) || !identical(readLines(path), code_lines)) {
-      writeLines(code, path)
-    }
-    model_args <- list(path, dir = model_dir)
-    if (cpp) {
-      model_args$user_header <- pcd_stan_header() # nolint: object_usage_linter.
-    }
-    suppressMessages(suppressWarnings(
-      do.call(cmdstanr::cmdstan_model, model_args)
-    ))
+    compile_test_model(
+      paste0(functions, "\n", model_code),
+      if (cpp) pcd_stan_header() # nolint: object_usage_linter.
+    )
   }
-  list(stan = build(FALSE, "stan"), cpp = build(TRUE, "cpp"))
+  list(stan = build(FALSE), cpp = build(TRUE))
 }
 
 # Code for a probe model. Its parameters are on the unconstrained scale, so
@@ -191,25 +205,22 @@ skip_if_no_log_prob <- function() {
   )
 }
 
-# Log density and its gradient at parameters `upars` (a named list with
-# `theta`), from CmdStan's log_prob method at full precision. The probe
-# models have only unconstrained parameters, so these are on the
-# unconstrained scale.
-stan_log_prob <- function(model, data, upars) {
-  # A 1d array, so one parameter is not written to JSON as a scalar
-  upars$theta <- array(upars$theta, dim = length(upars$theta))
-  run_dir <- tempfile("logprob")
-  dir.create(run_dir)
+# Runs the program of `model` with `args`, a function of the paths of its data
+# and parameter files, and returns its output. Every run has its own
+# directory, and a run that fails is an error.
+run_test_model <- function(model, data, pars, args) {
+  run_dir <- withr::local_tempdir()
   data_file <- file.path(run_dir, "data.json")
   pars_file <- file.path(run_dir, "pars.json")
   out_file <- file.path(run_dir, "out.csv")
+  # A 1d array, so one parameter is not written to JSON as a scalar
+  pars$theta <- array(pars$theta, dim = length(pars$theta))
   cmdstanr::write_stan_json(data, data_file)
-  cmdstanr::write_stan_json(upars, pars_file)
+  cmdstanr::write_stan_json(pars, pars_file)
   run_log <- suppressWarnings(system2(
     model$exe_file(),
     c(
-      "log_prob", paste0("constrained_params=", pars_file),
-      "data", paste0("file=", data_file),
+      args(pars_file), "data", paste0("file=", data_file),
       "output", paste0("file=", out_file), "sig_figs=18"
     ),
     stdout = TRUE, stderr = TRUE
@@ -218,17 +229,46 @@ stan_log_prob <- function(model, data, upars) {
     stop(paste(run_log, collapse = "\n"), call. = FALSE)
   }
   out <- utils::read.csv(out_file, comment.char = "#")
-  list(lp = out$lp__[1], grad = unlist(out[1, -1], use.names = FALSE))
+  if (nrow(out) != 1L) {
+    stop("The model wrote ", nrow(out), " rows, not 1", call. = FALSE)
+  }
+  out
+}
+
+# Log density and its gradient at parameters `upars` (a named list with
+# `theta`), from CmdStan's log_prob method at full precision. The probe
+# models have only unconstrained parameters, so these are on the
+# unconstrained scale.
+stan_log_prob <- function(model, data, upars) {
+  out <- run_test_model(model, data, upars, function(pars_file) {
+    c("log_prob", paste0("constrained_params=", pars_file))
+  })
+  list(lp = out$lp__, grad = unlist(out[1, -1], use.names = FALSE))
 }
 
 # Generated quantities named `name` at parameters `init` (a named list with
-# `theta`), at full precision.
+# `theta`), at full precision. The program is run directly, as the setup of
+# $sample() takes far longer than the run. On Windows that needs the TBB
+# library on the path, see skip_if_no_log_prob(), so $sample() is used.
 stan_gq <- function(model, data, init, name) {
-  init$theta <- array(init$theta, dim = length(init$theta))
-  fit <- model$sample(
-    data = data, init = list(init), fixed_param = TRUE, chains = 1,
-    iter_sampling = 1, sig_figs = 18, refresh = 0, show_messages = FALSE,
-    show_exceptions = FALSE
-  )
-  as.vector(fit$draws(name, format = "draws_matrix"))
+  if (.Platform$OS.type == "windows") {
+    init$theta <- array(init$theta, dim = length(init$theta))
+    fit <- model$sample(
+      data = data, init = list(init), fixed_param = TRUE, chains = 1,
+      iter_sampling = 1, sig_figs = 18, refresh = 0, show_messages = FALSE,
+      show_exceptions = FALSE
+    )
+    return(as.vector(fit$draws(name, format = "draws_matrix")))
+  }
+  out <- run_test_model(model, data, init, function(pars_file) {
+    c(
+      "sample", "num_samples=1", "algorithm=fixed_param",
+      paste0("init=", pars_file)
+    )
+  })
+  columns <- startsWith(names(out), paste0(name, "."))
+  if (!any(columns)) {
+    stop("The model has no vector ", name, call. = FALSE)
+  }
+  as.numeric(unlist(out[1, columns], use.names = FALSE))
 }

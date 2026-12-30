@@ -38,8 +38,7 @@ gamma_models <- function() {
       "model {\n  vector[3 * N] out;\n", out_code, "\n",
       "  target += sum(out[(which * N + 1):((which + 1) * N)]);\n}\n",
       "generated quantities {\n  vector[3 * N] out;\n", out_code, "\n}\n"
-    ),
-    "pcdcppgamma"
+    )
   )
 }
 

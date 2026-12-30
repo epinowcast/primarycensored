@@ -44,9 +44,7 @@ weibull_gradient_probe_model <- function() {
     "  );\n",
     "}\n"
   )
-  path <- file.path(tempdir(), "pcd_weibull_tail_gradient.stan")
-  writeLines(code, path)
-  suppressMessages(suppressWarnings(cmdstanr::cmdstan_model(path)))
+  compile_test_model(code) # nolint: object_usage_linter.
 }
 
 # Log PMF of a Weibull delay with a uniform primary event, computed from

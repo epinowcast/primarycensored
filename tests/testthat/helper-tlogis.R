@@ -137,9 +137,7 @@ tlogis_gradient_model <- function() {
     "  }\n",
     "}\n"
   )
-  path <- file.path(tempdir(), "pcd_tlogis_cdf_gradient.stan")
-  writeLines(code, path)
-  suppressMessages(suppressWarnings(cmdstanr::cmdstan_model(path)))
+  compile_test_model(code) # nolint: object_usage_linter.
 }
 
 tlogis_gradient_at <- function(model, case, d, pwindow, location, scale,

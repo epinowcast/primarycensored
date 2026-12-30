@@ -32,9 +32,7 @@ gengamma_probe_model <- function() {
     "  );\n",
     "}\n"
   )
-  path <- file.path(tempdir(), "pcd_gengamma_tail_gradient.stan")
-  writeLines(code, path)
-  suppressMessages(suppressWarnings(cmdstanr::cmdstan_model(path)))
+  compile_test_model(code) # nolint: object_usage_linter.
 }
 
 gengamma_gradient_at <- function(model, d, params, pwindow = 1, L = 0,

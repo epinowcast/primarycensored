@@ -101,8 +101,7 @@ scalar_models <- function() {
         "dist_id == 18 ? negative_infinity() : 0, positive_infinity(),",
         "primary_id, pp);"
       )
-    ),
-    "pcdcppprimscalar"
+    )
   )
 }
 
@@ -132,8 +131,7 @@ vectorized_models <- function() {
         "  }",
         sep = "\n"
       )
-    ),
-    "pcdcppprimvec"
+    )
   )
 }
 
@@ -154,8 +152,7 @@ pmf_models <- function() {
         "  out = primarycensored_sone_lpmf_vectorized(",
         "max_delay, L, D, dist_id, params, pwindow, primary_id, pp);"
       )
-    ),
-    "pcdcppprimpmf"
+    )
   )
 }
 

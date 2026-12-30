@@ -5,8 +5,7 @@ skip_on_cran()
 # has to stay small for every shape a sampler can try.
 
 inv_gamma_model <- function() {
-  path <- file.path(tempdir(), "pcdinvgammasteps.stan")
-  writeLines(c(
+  compile_test_model(c( # nolint: object_usage_linter.
     pcd_load_stan_functions(wrap_in_block = TRUE, cpp = FALSE),
     "data { real t; }",
     "parameters { real shape; real scale; }",
@@ -15,8 +14,7 @@ inv_gamma_model <- function() {
     "    target += primarycensored_inv_gamma_lcdf(1 | shape, scale * t);",
     "  }",
     "}"
-  ), path)
-  suppressMessages(cmdstanr::cmdstan_model(path))
+  ))
 }
 
 # The log CDF at 1 of an inverse gamma with this shape and a scale of

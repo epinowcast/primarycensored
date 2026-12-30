@@ -91,8 +91,7 @@ vectorized_models <- function() {
         "  out = primarycensored_analytical_lcdf_vectorized(start, N,",
         "dist_id, params, pwindow, primary_id, primary_params);"
       )
-    ),
-    "pcdcppvec"
+    )
   )
 }
 
@@ -106,8 +105,7 @@ scalar_models <- function() {
         "dist_id, params, pwindow, 0, positive_infinity(), primary_id,",
         "primary_params);"
       )
-    ),
-    "pcdcppscalar"
+    )
   )
 }
 
@@ -120,8 +118,7 @@ pmf_models <- function() {
         "  out = primarycensored_sone_lpmf_vectorized(max_delay, L, D,",
         "dist_id, params, pwindow, primary_id, primary_params);"
       )
-    ),
-    "pcdcpppmf"
+    )
   )
 }
 
@@ -147,8 +144,7 @@ pair_models <- function() {
         "  }",
         sep = "\n"
       )
-    ),
-    "pcdcpptiltpair"
+    )
   )
 }
 
@@ -539,8 +535,7 @@ test_that("C++ functions reject invalid arguments as Stan does", {
         )
       ),
       fixed = TRUE
-    ),
-    "pcdcppraw"
+    )
   )
   data <- vectorized_data(1L, c(1, 10, 1), rep(1, 10))
   for (sdlog in c(-1, -0.5, 0, Inf)) {
@@ -569,15 +564,10 @@ test_that("C++ and Stan lognormal tilt series are nan if unsettled", {
       "  vector[3] out = primarycensored_tilt_pair(2, 1, 0.5, {0, 1e300});",
       "}",
       sep = "\n"
-    ),
-    "pcdcpptiltnan"
+    )
   )
   outs <- lapply(models, function(model) {
-    fit <- model$sample(
-      fixed_param = TRUE, chains = 1, iter_sampling = 1, refresh = 0,
-      show_messages = FALSE, show_exceptions = FALSE
-    )
-    as.vector(fit$draws("out", format = "draws_matrix"))
+    stan_gq(model, list(N = 0L), list(theta = numeric(0)), "out")
   })
   for (out in outs) {
     expect_true(is.nan(out[1]))

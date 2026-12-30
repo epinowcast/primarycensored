@@ -56,8 +56,7 @@ test_that("Stan log PMF gradients are right in the upper tail with a growing
         "negative_infinity(), positive_infinity(), dist_id, params,",
         "pwindow, primary_id, primary_params);"
       )
-    ),
-    "pcdgrowthtail"
+    )
   )
   for (case in growth_tail_cases) {
     d <- growth_tail_delays(case, 1)
@@ -166,8 +165,7 @@ test_that("C++ gradients match Stan far in the upper tail", {
         "negative_infinity(), positive_infinity(), primary_id,",
         "primary_params);"
       )
-    ),
-    "pcdfartail"
+    )
   )
   cases <- list(
     list(3L, c(20, 5)), list(3L, c(10, 1)), list(2L, c(3, 1e8)),

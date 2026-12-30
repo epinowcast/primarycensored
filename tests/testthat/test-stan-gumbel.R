@@ -125,7 +125,8 @@ test_that("the Gumbel series is checked for the delay and parameters", {
   for (case in cases) {
     expect_identical(
       check_for_gumbel_params(18L, case[[1]], case[[2]], case[[3]]),
-      case[[4]], info = toString(unlist(case))
+      case[[4]],
+      info = toString(unlist(case))
     )
   }
   # The exponential and gamma series need every tilt below the rate
@@ -278,7 +279,8 @@ test_that("primarycensored_lcdf and primarycensored_cdf use the series and
             case$d, pwindow, mu, beta, cdf, positive
           )
           expect_lt(
-            gumbel_error(ode, reference, floor = 1e-8), 1e-7, label = info
+            gumbel_error(ode, reference, floor = 1e-8), 1e-7,
+            label = info
           )
           accepted <- rep(FALSE, length(case$d))
           if (analytic) {
@@ -288,7 +290,8 @@ test_that("primarycensored_lcdf and primarycensored_cdf use the series and
             accepted <- fit$error <= .gumbel_tol
           }
           expect_lt(
-            gumbel_error(plain, reference, floor = 1e-8), 1e-7, label = info
+            gumbel_error(plain, reference, floor = 1e-8), 1e-7,
+            label = info
           )
           expect_lt(
             max(0, abs(plain - reference)[accepted]), 1e-8,
@@ -371,7 +374,8 @@ test_that("the ODE path resolves a narrow spike of the window density", {
         case$dist_id, case$params, s[["w"]], primary[1], primary[2]
       )
       expect_lt(
-        gumbel_error(ode, reference, floor = 1e-8), 1e-7, label = label
+        gumbel_error(ode, reference, floor = 1e-8), 1e-7,
+        label = label
       )
       plain <- vapply(
         family$q, primarycensored_cdf, numeric(1),
@@ -379,7 +383,8 @@ test_that("the ODE path resolves a narrow spike of the window density", {
         if (family$positive) 0 else -Inf, Inf, 4L, primary
       )
       expect_lt(
-        gumbel_error(plain, reference, floor = 1e-8), 1e-7, label = label
+        gumbel_error(plain, reference, floor = 1e-8), 1e-7,
+        label = label
       )
       lcdf <- vapply(
         family$q, primarycensored_lcdf, numeric(1),
@@ -390,7 +395,8 @@ test_that("the ODE path resolves a narrow spike of the window density", {
       expect_true(all(lcdf <= 0), label = label)
       keep <- reference > 1e-12
       expect_equal(
-        exp(lcdf[keep]), reference[keep], tolerance = 1e-7, info = label
+        exp(lcdf[keep]), reference[keep],
+        tolerance = 1e-7, info = label
       )
     }
   }
@@ -432,7 +438,8 @@ test_that("the ODE path handles a location far below the window", {
         function(z) {
           pexp(d - z, 1) * dtgumbel(z, 0, s[["w"]], s[["mu"]], s[["beta"]])
         },
-        0, min(d, s[["w"]]), rel.tol = 1e-12
+        0, min(d, s[["w"]]),
+        rel.tol = 1e-12
       )$value
     }, numeric(1))
     expect_true(all(ode >= 0 & ode <= 1), info = toString(s))
@@ -461,7 +468,8 @@ test_that("the ODE log CDF is accurate far in the lower tail", {
         function(x) pnorm(x, 3, 2), FALSE
       )
       expect_equal(
-        lcdf, log(reference), tolerance = 1e-8,
+        lcdf, log(reference),
+        tolerance = 1e-8,
         info = paste(toString(pt), "d", d)
       )
     }
@@ -770,9 +778,7 @@ gumbel_gradient_model <- function() {
     "  }\n",
     "}\n"
   )
-  path <- file.path(tempdir(), "pcd_gumbel_gradient.stan")
-  writeLines(code, path)
-  suppressMessages(suppressWarnings(cmdstanr::cmdstan_model(path)))
+  compile_test_model(code) # nolint: object_usage_linter.
 }
 
 gumbel_gradient_at <- function(model, case, d, pwindow, mu, beta,
@@ -1021,7 +1027,8 @@ test_that("the Stan numerical path matches the reference for chi-square
     cdf <- gumbel_case_cdf(case)
     for (s in settings) {
       d <- c(0.5, 1, 2.5, 5, 12)
-      lcdf <- vapply(d, primarycensored_lcdf, numeric(1),
+      lcdf <- vapply(
+        d, primarycensored_lcdf, numeric(1),
         case$dist_id, case$params, s[["w"]], 0, Inf, 4L,
         c(s[["mu"]], s[["beta"]])
       )
@@ -1073,7 +1080,8 @@ test_that("the Stan numerical path matches rprimarycensored draws", {
       )
       ecdf_q <- vapply(q, function(x) mean(draws <= x), numeric(1))
       lower <- if (fam$dist_id == 17L) -Inf else 0
-      stan_cdf <- exp(vapply(q, primarycensored_lcdf, numeric(1),
+      stan_cdf <- exp(vapply(
+        q, primarycensored_lcdf, numeric(1),
         fam$dist_id, fam$params, 1, lower, Inf, 4L,
         c(primary$mu, primary$beta)
       ))
@@ -1103,7 +1111,8 @@ test_that("the Stan numerical path is -inf, not an error, where the delay
         for (i in 1:2) {
           if (r_cdf[i] > 1e-200) {
             expect_equal(
-              lcdf[i], log(r_cdf[i]), tolerance = 1e-6, info = label
+              lcdf[i], log(r_cdf[i]),
+              tolerance = 1e-6, info = label
             )
           } else {
             expect_lt(lcdf[i], log(1e-200), label = label)
@@ -1134,18 +1143,30 @@ test_that("the vectorised Gumbel log PMF does not reject a delay that starts
 test_that("the Stan numerical path keeps the lower tail on the log scale", {
   # References are an independent log scale integral and R
   cases <- list(
-    list(id = 4L, par = 1, d = 1 / 3, w = 1, mu = 1.5, beta = 0.3,
-         ref = -48.6807),
-    list(id = 4L, par = 1, d = 1, w = 3, mu = 1.5, beta = 0.1,
-         ref = -155.72),
-    list(id = 2L, par = c(5, 1), d = 2, w = 4, mu = 3, beta = 0.3,
-         ref = -51.1984),
-    list(id = 18L, par = c(1, 0.1), d = 1, w = 3, mu = 0.9, beta = 0.1,
-         ref = -32.9165),
-    list(id = 18L, par = c(0, 1), d = -10, w = 10, mu = 45, beta = 10,
-         ref = -108.60),
-    list(id = 18L, par = c(0, 1), d = -3, w = 10, mu = 45, beta = 10,
-         ref = -51.684)
+    list(
+      id = 4L, par = 1, d = 1 / 3, w = 1, mu = 1.5, beta = 0.3,
+      ref = -48.6807
+    ),
+    list(
+      id = 4L, par = 1, d = 1, w = 3, mu = 1.5, beta = 0.1,
+      ref = -155.72
+    ),
+    list(
+      id = 2L, par = c(5, 1), d = 2, w = 4, mu = 3, beta = 0.3,
+      ref = -51.1984
+    ),
+    list(
+      id = 18L, par = c(1, 0.1), d = 1, w = 3, mu = 0.9, beta = 0.1,
+      ref = -32.9165
+    ),
+    list(
+      id = 18L, par = c(0, 1), d = -10, w = 10, mu = 45, beta = 10,
+      ref = -108.60
+    ),
+    list(
+      id = 18L, par = c(0, 1), d = -3, w = 10, mu = 45, beta = 10,
+      ref = -51.684
+    )
   )
   for (pt in cases) {
     info <- toString(unlist(pt[c("id", "par", "d", "w", "mu", "beta")]))
@@ -1154,8 +1175,7 @@ test_that("the Stan numerical path keeps the lower tail on the log scale", {
       pt$d, pt$id, pt$par, pt$w, lower, Inf, 4L, c(pt$mu, pt$beta)
     )
     expect_equal(lcdf, pt$ref, tolerance = 1e-4, info = info)
-    family <- switch(
-      as.character(pt$id),
+    family <- switch(as.character(pt$id),
       "4" = list(pdist = pexp, args = list(rate = pt$par)),
       "2" = list(
         pdist = pgamma, args = list(shape = pt$par[1], rate = pt$par[2])
@@ -1165,7 +1185,8 @@ test_that("the Stan numerical path keeps the lower tail on the log scale", {
       )
     )
     r_cdf <- pcens_cdf(
-      gumbel_object(family, pt$mu, pt$beta), pt$d, pt$w, use_numeric = TRUE
+      gumbel_object(family, pt$mu, pt$beta), pt$d, pt$w,
+      use_numeric = TRUE
     )
     expect_equal(lcdf, log(r_cdf), tolerance = 1e-8, info = info)
     numeric_lcdf <- primarycensored_gumbel_numeric_lcdf(

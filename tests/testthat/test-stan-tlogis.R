@@ -130,9 +130,7 @@ test_that("tlogis_lcdf and tlogis_lpdf have finite gradients in the location
     "  }\n",
     "}\n"
   )
-  path <- file.path(tempdir(), "pcd_tlogis_gradient.stan")
-  writeLines(code, path)
-  model <- suppressMessages(suppressWarnings(cmdstanr::cmdstan_model(path)))
+  model <- compile_test_model(code) # nolint: object_usage_linter.
   points <- list(
     list(x = 0.3, xmin = 0, xmax = 1, location = 0.5, scale = 0.2),
     list(x = 0.8, xmin = 0, xmax = 1, location = -0.5, scale = 0.2),
@@ -170,12 +168,18 @@ test_that("tlogis_lcdf and tlogis_lpdf have finite gradients in the location
 
 test_that("the ODE path integrates against the truncated logistic primary", {
   cases <- list(
-    list(dist_id = 2L, params = c(2.5, 0.4), pdist = pgamma,
-         args = list(shape = 2.5, rate = 0.4), pos = TRUE),
-    list(dist_id = 4L, params = 0.3, pdist = pexp,
-         args = list(rate = 0.3), pos = TRUE),
-    list(dist_id = 18L, params = c(3, 2), pdist = pnorm,
-         args = list(mean = 3, sd = 2), pos = FALSE)
+    list(
+      dist_id = 2L, params = c(2.5, 0.4), pdist = pgamma,
+      args = list(shape = 2.5, rate = 0.4), pos = TRUE
+    ),
+    list(
+      dist_id = 4L, params = 0.3, pdist = pexp,
+      args = list(rate = 0.3), pos = TRUE
+    ),
+    list(
+      dist_id = 18L, params = c(3, 2), pdist = pnorm,
+      args = list(mean = 3, sd = 2), pos = FALSE
+    )
   )
   for (case in cases) {
     for (window in list(c(1, 0.5, 0.2), c(2, 1.5, 0.3), c(1, -0.5, 1))) {

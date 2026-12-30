@@ -13,8 +13,7 @@ tail_lpmf_models <- function() {
         "negative_infinity(), positive_infinity(), dist_id, params,",
         "pwindow, primary_id, primary_params);"
       )
-    ),
-    "pcdtaillpmf"
+    )
   )
 }
 

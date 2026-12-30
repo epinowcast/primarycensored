@@ -12,8 +12,7 @@ shape_gradient_models <- function() {
         "  for (i in 1:N) out[i] = primarycensored_lcdf(d[i] | dist_id,",
         "params, 1, 0, positive_infinity(), primary_id, primary_params);"
       )
-    ),
-    "pcdshapegradient"
+    )
   )
 }
 

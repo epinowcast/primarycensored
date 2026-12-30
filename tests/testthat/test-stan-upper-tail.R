@@ -229,8 +229,7 @@ test_that("primarycensored_sone_lpmf_vectorized has accurate upper tail
         "negative_infinity(), positive_infinity(), dist_id, params,",
         "pwindow, primary_id, primary_params);"
       )
-    ),
-    "pcdupperpmf"
+    )
   )
   for (case in upper_tail_cases) {
     pwindow <- 1
@@ -309,8 +308,7 @@ test_that("the lognormal log PMF has the right gradient more than 38 log SDs
         "params, pwindow, d[i] + 1, negative_infinity(),",
         "positive_infinity(), primary_id, primary_params);"
       )
-    ),
-    "pcdfarlognormal"
+    )
   )
   for (i in seq_len(nrow(far_lognormal_cases))) {
     case <- far_lognormal_cases[i, ]

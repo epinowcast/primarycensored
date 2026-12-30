@@ -3,7 +3,7 @@ skip_on_cran()
 # Gradients are only observable from a compiled model, so these build
 # minimal ones and use `stan_gradient_at()` from helper-stan-gradient.R.
 
-gamma_probe_model <- function(target, parameters, name) {
+gamma_probe_model <- function(target, parameters) {
   testthat::skip_if_not_installed("cmdstanr")
   testthat::skip_if(
     is.null(cmdstanr::cmdstan_version(error_on_NA = FALSE))
@@ -22,9 +22,7 @@ gamma_probe_model <- function(target, parameters, name) {
     "parameters {\n", parameters, "}\n",
     "model {\n  target += ", target, ";\n}\n"
   )
-  path <- file.path(tempdir(), paste0(name, ".stan"))
-  writeLines(code, path)
-  suppressMessages(suppressWarnings(cmdstanr::cmdstan_model(path)))
+  compile_test_model(code) # nolint: object_usage_linter.
 }
 
 # Gamma delay with a uniform primary through the analytical solution
@@ -35,15 +33,14 @@ gamma_delay_probe_model <- function() {
       "    d | 2, {shape, rate}, pwindow, L, D, 1, rep_array(0.0, 0)\n",
       "  )"
     ),
-    "  real<lower=0> shape;\n  real<lower=0> rate;\n",
-    "pcd_gamma_tail_gradient"
+    "  real<lower=0> shape;\n  real<lower=0> rate;\n"
   )
 }
 
 # An expression in (d, a) on its own, with d standing in for log x. The shape
 # is unconstrained so that the gradient is with respect to the shape itself.
-gamma_logx_probe_model <- function(target, name) {
-  gamma_probe_model(target, "  real a;\n", name)
+gamma_logx_probe_model <- function(target) {
+  gamma_probe_model(target, "  real a;\n")
 }
 
 # Shape gradient of `target` at log x = d
@@ -176,9 +173,7 @@ test_that("primarycensored_lcdf has finite gradients with truncation when
 
 test_that("gamma_lcdf_logx shape gradient is accurate in the lower tail and
    bulk", {
-  model <- gamma_logx_probe_model(
-    "gamma_lcdf_logx(d, a)", "pcd_gamma_lcdf_logx_gradient"
-  )
+  model <- gamma_logx_probe_model("gamma_lcdf_logx(d, a)")
   for (a in c(0.7, 1, 2, 5, 5.5, 9.5, 20, 100)) {
     for (frac in c(1e-4, 0.05, 0.2, 0.45, 0.55, 0.8, 1, 1.5, 3)) {
       x <- frac * (a + 1)
@@ -209,7 +204,7 @@ test_that("summed shape gradient of the Gamma uniform primary PMF matches the
       "    rep_array(0.0, 0)\n",
       "  ))"
     ),
-    "  real a;\n", "pcd_gamma_pmf_shape_gradient"
+    "  real a;\n"
   )
   for (case in list(c(1, -5.194901), c(3, -6.466540))) {
     res <- stan_gradient_at( # nolint: object_usage_linter.
