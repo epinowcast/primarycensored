@@ -124,6 +124,9 @@
   This affects `dist_lcdf()`, `gengamma_lcdf()` and the analytical solutions with a uniform primary.
   A Gamma rate that is not positive and finite is now rejected, as is a negative `y` in `gengamma_lcdf()`.
   See #363 and #395.
+- `dprimarycensored()` no longer returns zero for every delay when almost none are below `D`, for a delay whose CDF has a `log.p` argument.
+  It also no longer stops with an error for a Weibull or generalised gamma delay whose CDF underflows, with an exponentially growing primary event.
+  See #509.
 
 ## Performance
 

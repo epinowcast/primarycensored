@@ -1,6 +1,7 @@
 test_that("pcens_pmf matches dprimarycensored", {
   obj <- new_pcens(
-    pweibull, dexpgrowth, list(r = 0.3), shape = 1.5, scale = 2
+    pweibull, dexpgrowth, list(r = 0.3),
+    shape = 1.5, scale = 2
   )
   x <- 0:9
   expected <- dprimarycensored(
@@ -77,4 +78,78 @@ test_that(".row_groups groups rows by their combined values", {
 
 test_that(".row_groups does not overflow for many unique combinations", {
   expect_length(.row_groups(0:49999, 1:50000), 50000)
+})
+
+test_that("pcens_pmf sums to one when almost no delay is below D", {
+  # The probability of a delay below D underflows for each of these
+  expect_total_one <- function(..., D = 30) {
+    pmf <- dpcens(0:(D - 1), ..., D = D)
+    expect_equal(sum(pmf), 1, tolerance = 1e-8)
+    expect_gt(pmf[D], 0.99)
+  }
+  expect_total_one(plnorm, L = 0, meanlog = 4.1587, sdlog = 0.0038877)
+  expect_total_one(pgamma, shape = 5000, rate = 50)
+  expect_total_one(pweibull, shape = 400, scale = 300)
+  expect_total_one(
+    plnorm,
+    dprimary = dexpgrowth, primary_args = list(r = 0.2),
+    meanlog = 4.1587, sdlog = 0.0038877
+  )
+  expect_total_one(
+    pweibull,
+    dprimary = dexpgrowth, primary_args = list(r = 0.2),
+    shape = 400, scale = 300
+  )
+})
+
+test_that("pcens_pmf shares a tiny mass between days as the delay CDF does", {
+  # Far below its scale the CDF of a Weibull delay is a power of the delay,
+  # so the masses for no primary window are known.
+  x <- 0:4
+  pmf <- dpcens(
+    x, pweibull,
+    pwindow = 0, D = 5, shape = 3, scale = 1e110
+  )
+  expect_equal(pmf, ((x + 1)^3 - x^3) / 5^3, tolerance = 1e-10)
+  # With a window of a day the CDF is the mean of that power over the day
+  power <- function(q) (q^4 - pmax(q - 1, 0)^4) / 4
+  pmf <- dpcens(x, pweibull, D = 5, shape = 3, scale = 1e110)
+  expect_equal(pmf, (power(x + 1) - power(x)) / power(5), tolerance = 1e-8)
+})
+
+test_that(".pcens_log_cdf matches the CDF where both can be calculated", {
+  q <- c(0.5, 2, 5, 12)
+  growth <- list(r = 0.3)
+  for (object in list(
+    new_pcens(plnorm, dunif, list(), meanlog = 3, sdlog = 0.4),
+    new_pcens(pgamma, dunif, list(), shape = 8, rate = 0.4),
+    new_pcens(plnorm, dexpgrowth, growth, meanlog = 3, sdlog = 0.4),
+    new_pcens(pweibull, dexpgrowth, growth, shape = 6, scale = 20)
+  )) {
+    expect_equal(
+      .pcens_log_cdf(object, q, 2), log(pcens_cdf(object, q, 2)),
+      tolerance = 1e-6
+    )
+  }
+})
+
+test_that("pcens_pmf takes parameters per row when no mass is below D", {
+  meanlog <- c(1.5, 4.1587, 4.2)
+  together <- dpcens(
+    c(5, 29, 29), plnorm,
+    D = 30, meanlog = meanlog, sdlog = 0.0038877
+  )
+  alone <- vapply(1:3, function(i) {
+    dpcens(
+      c(5, 29, 29)[i], plnorm,
+      D = 30, meanlog = meanlog[i], sdlog = 0.0038877
+    )
+  }, numeric(1))
+  expect_equal(together, alone, tolerance = 1e-12)
+})
+
+test_that("pcens_pmf is zero without a log CDF when no mass is below D", {
+  delay <- function(q, mean, sd) plnorm(q, mean, sd)
+  pmf <- dpcens(0:29, delay, D = 30, mean = 4.1587, sd = 0.0038877)
+  expect_identical(pmf, rep(0, 30))
 })
