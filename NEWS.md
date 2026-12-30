@@ -59,6 +59,10 @@
 
 ## Bug fixes
 
+- The Stan log PMFs with an exponentially growing or declining primary are now right for an `L` close to the upper tail where the CDF comes from the ODE solver.
+  They could be off by up to about 1e-3.
+  With `L > 0` they now use the survival function once it is below one half, which also makes most of these calls faster.
+  See #506.
 - The Stan and C++ log CDFs of a lognormal delay with a uniform primary were wrong for `sdlog` above about 38, where the partial expectation was dropped although it is not small.
   The C++ gradient was also far too large there, so a chain that reached such a value in warm-up could stay there.
   The two terms are now both kept on the log scale.
