@@ -148,6 +148,42 @@ test_that("the Stan log PMF is right for a non-integer L in the upper tail", {
   expect_equal(lpmf[41:42], expected, tolerance = 1e-8)
 })
 
+test_that("Stan log PMFs are right for an L close to the upper tail", {
+  # The CDFs of these come from the ODE solver. Rate 1 with r = -1 has no
+  # closed form, and that of the Weibull cancels.
+  cases <- list(
+    list(
+      dist_id = 4L, params = 1, pwindow = 3, r = -1, L = c(4.5, 7, 9.5),
+      log_s = function(t) pexp(t, 1, FALSE, TRUE)
+    ),
+    list(
+      dist_id = 3L, params = c(1.5, 3), pwindow = 7, r = 1,
+      L = c(9.5, 14, 17.5),
+      log_s = function(t) pweibull(t, 1.5, 3, FALSE, TRUE)
+    )
+  )
+  for (case in cases) {
+    for (L in case$L) {
+      d <- ceiling(L)
+      log_total <- ref_growth_log_mass(
+        case$log_s, L + 0:60, case$pwindow, case$r
+      )
+      expected <- ref_growth_log_mass(
+        case$log_s, d, case$pwindow, case$r
+      ) - log(sum(exp(log_total)))
+      label <- toString(c(case$dist_id, case$r, L))
+      vectorized <- primarycensored_sone_lpmf_vectorized(
+        d, L, Inf, case$dist_id, case$params, case$pwindow, 2L, case$r
+      )[d + 1]
+      expect_lt(abs(vectorized - expected), 1e-8, label = label)
+      scalar <- primarycensored_lpmf(
+        d, case$dist_id, case$params, case$pwindow, d + 1, L, Inf, 2L, case$r
+      )
+      expect_lt(abs(scalar - expected), 1e-8, label = label)
+    }
+  }
+})
+
 test_that("Stan log PMFs are -Inf where no mass is left after L", {
   # The chi-square has no log survival function
   lpmf <- primarycensored_sone_lpmf_vectorized(
