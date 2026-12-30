@@ -16,14 +16,15 @@
 #'
 #' @export
 pcens_pmf <- function(
-    object,
-    x,
-    pwindow,
-    swindow = 1,
-    L = -Inf,
-    D = Inf,
-    log = FALSE,
-    ...) {
+  object,
+  x,
+  pwindow,
+  swindow = 1,
+  L = -Inf,
+  D = Inf,
+  log = FALSE,
+  ...
+) {
   UseMethod("pcens_pmf")
 }
 
@@ -50,14 +51,15 @@ pcens_pmf <- function(
 #' )
 #' pcens_pmf(obj, x = 0:9, pwindow = 1, D = 10)
 pcens_pmf.default <- function(
-    object,
-    x,
-    pwindow,
-    swindow = 1,
-    L = -Inf,
-    D = Inf,
-    log = FALSE,
-    ...) {
+  object,
+  x,
+  pwindow,
+  swindow = 1,
+  L = -Inf,
+  D = Inf,
+  log = FALSE,
+  ...
+) {
   if (!inherits(object, "pcens")) {
     stop(
       "object must be a pcens object as created by new_pcens().",
@@ -149,8 +151,8 @@ pcens_pmf.default <- function(
   normaliser[upper_L] <- (ccdf[[3]] - ccdf[[4]])[upper_L]
   if (any(normaliser != 1)) {
     result <- result / normaliser
-    # No mass is left between L and D at double precision
-    result[rep_len(normaliser == 0, length(result))] <- NaN
+    # No mass is left between L and D at double precision, as in Stan
+    result[rep_len(normaliser == 0, length(result))] <- 0
   }
   result <- pmax(0, result)
 
@@ -290,7 +292,7 @@ pcens_pmf.default <- function(
   lapply(setNames(nm = names(sets)), function(set) {
     x <- object[[set]]
     if (n <= 1L || length(x) == 0L ||
-          !is.null(attr(sets[[set]], "vector_param"))) {
+      !is.null(attr(sets[[set]], "vector_param"))) {
       return(list())
     }
     nms <- names(x)

@@ -68,7 +68,8 @@
 - `dprimarycensored()` and the Stan log PMFs now also keep upper tail masses with an exponentially growing or declining primary, for every delay with an analytical solution.
   The Stan log PMFs also do so for exponential and generalised gamma delays with a uniform primary.
   Before, these masses were 0 or rounding noise.
-  Truncation at an `L` in the upper tail now uses the same method, where it gave `NaN`, `Inf` or rounding noise.
+  In `dprimarycensored()` and the Stan log PMFs, truncation at an `L` in the upper tail now uses the same method, where it gave `NaN`, `Inf` or rounding noise.
+  The PMF is 0 where no mass is left between `L` and `D`.
   `primarycensored_sone_lpmf_vectorized()` and the model used by `pcd_cmdstan_model()` no longer compute the CDF in the upper tail, so most of their gradients over 40 days are about twice as fast in Stan.
   `primarycensored_sone_lpmf_vectorized()` is a little slower in C++ for a generalised gamma delay with a uniform primary.
   See #498.
