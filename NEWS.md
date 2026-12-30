@@ -157,6 +157,8 @@
   By default it keeps the first, so the functions can be exposed to R with cmdstanr.
   With `dependencies = TRUE` it now also includes functions passed as arguments, such as ODE right-hand sides.
   See #378 and #421.
+- `pcd_load_stan_functions(dependencies = TRUE)` and `pcd_stan_function_deps()` take about 0.1 seconds rather than several, with the same output.
+  Packages that build their Stan code with them, such as `epidist`, paid this on every call.
 
 ## Documentation
 
