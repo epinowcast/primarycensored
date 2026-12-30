@@ -160,6 +160,8 @@
 
 ## Documentation
 
+- The help for `D` says that it truncates the delay before secondary censoring, so the largest recorded delay is below it.
+  See #236.
 - A new vignette, `vignette("analytical-gradients")`, explains with schematics how the C++ versions compute the gradients of the analytical solutions, how they are tested, how much faster they are, and how to use them in your own Stan code.
 - The "Analytic solutions" vignette now covers every primary event window and delay with an analytic solution, written as sums of transforms of the delay density.
   See #375.

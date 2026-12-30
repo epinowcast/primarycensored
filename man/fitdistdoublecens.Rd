@@ -49,9 +49,10 @@ left truncation. This is useful for modelling generation intervals where
 day 0 is excluded, particularly when used in renewal models. (default:
 "L"). If the column is not present in censdata, L = -Inf is assumed.}
 
-\item{D}{Column name for maximum delay (upper truncation point). If finite,
-the distribution is truncated at D. If set to Inf, no upper truncation is
-applied. (default: "D"). Observations whose secondary censoring interval
+\item{D}{Column name for the upper truncation point, on the delay from the
+start of the primary event window to the exact secondary event time, before
+secondary censoring. Use \code{D = Inf} for no upper truncation.
+(default: "D"). Observations whose secondary censoring interval
 straddles \code{D} (\verb{left < D <= right}) are accepted: the upper endpoint is
 internally clipped to \code{D} and the likelihood becomes
 \verb{P(X in [left, min(right, D)] | L <= X <= D)}. This is a no-op for the

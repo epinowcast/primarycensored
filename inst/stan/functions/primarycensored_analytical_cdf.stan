@@ -1150,7 +1150,7 @@ real primarycensored_analytical_lcdf_raw(data real d, int dist_id,
   * @param params Array of distribution parameters
   * @param pwindow Primary event window
   * @param L Minimum delay (lower truncation point)
-  * @param D Maximum delay (upper truncation point)
+  * @param D Upper truncation point, before secondary censoring
   * @param primary_id Primary distribution identifier
   * @param primary_params Primary distribution parameters
   *
@@ -1195,7 +1195,7 @@ real primarycensored_analytical_lcdf(data real d, int dist_id,
   * @param params Array of distribution parameters
   * @param pwindow Primary event window
   * @param L Minimum delay (lower truncation point)
-  * @param D Maximum delay (upper truncation point)
+  * @param D Upper truncation point, before secondary censoring
   * @param primary_id Primary distribution identifier
   * @param primary_params Primary distribution parameters
   *

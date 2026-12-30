@@ -21,9 +21,11 @@
 #'  meaning no left truncation. For any finite value of L the distribution
 #'  is left-truncated at L.
 #'
-#' @param D Maximum delay (upper truncation point). If finite, the distribution
-#'  is truncated at D. If set to Inf, no upper truncation is applied. Defaults
-#'  to Inf.
+#' @param D Upper truncation point, on the delay from the start of the primary
+#'  event window to the exact secondary event time. Only delays below D can be
+#'  observed. This is before secondary censoring, so a recorded delay is at most
+#'  `D - swindow` when D is a multiple of `swindow`. With daily data and
+#'  `D = 10` the largest is 9. Defaults to Inf, meaning no upper truncation.
 #'
 #' @param dprimary Function to generate the probability density function
 #'  (PDF) of primary event times. This function should take a value `x` and a
@@ -136,17 +138,18 @@
 #'   meanlog = 0, sdlog = 1
 #' )
 pprimarycensored <- function(
-    q,
-    pdist,
-    pwindow = 1,
-    L = -Inf,
-    D = Inf,
-    dprimary = dunif,
-    primary_args = NULL,
-    pprimary = NULL,
-    dprimary_args = NULL,
-    ...,
-    check = TRUE) {
+  q,
+  pdist,
+  pwindow = 1,
+  L = -Inf,
+  D = Inf,
+  dprimary = dunif,
+  primary_args = NULL,
+  pprimary = NULL,
+  dprimary_args = NULL,
+  ...,
+  check = TRUE
+) {
   .check_truncation_bounds(L, D, vector = TRUE)
 
   primary_args <- .resolve_primary_args(
@@ -185,8 +188,8 @@ pprimarycensored <- function(
     return(numeric(0))
   }
   if (all(lengths(list(pwindow, L, D)) == 1L) &&
-        length(unlist(.row_args(object, length(q)))) == 0L &&
-        (length(q) < 64L || !anyDuplicated(q))) {
+    length(unlist(.row_args(object, length(q)))) == 0L &&
+    (length(q) < 64L || !anyDuplicated(q))) {
     # Pooling only pays for long inputs with repeated points
     bounds <- c(L, D)
     cdf_bounds <- c(0, 1)

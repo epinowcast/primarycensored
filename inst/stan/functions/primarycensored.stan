@@ -282,7 +282,7 @@ real primarycensored_numeric_cdf(data real d, data int dist_id,
   * @param params Array of distribution parameters
   * @param pwindow Primary event window
   * @param L Minimum delay (lower truncation point)
-  * @param D Maximum delay (upper truncation point)
+  * @param D Upper truncation point, before secondary censoring
   * @param primary_id Primary distribution identifier
   * @param primary_params Primary distribution parameters
   *
@@ -350,7 +350,7 @@ real primarycensored_cdf(data real d, data int dist_id, array[] real params,
   * @param params Array of distribution parameters
   * @param pwindow Primary event window
   * @param L Minimum delay (lower truncation point)
-  * @param D Maximum delay (upper truncation point)
+  * @param D Upper truncation point, before secondary censoring
   * @param primary_id Primary distribution identifier
   * @param primary_params Primary distribution parameters
   *
@@ -440,7 +440,7 @@ real primarycensored_lcdf(data real d, data int dist_id, array[] real params,
   * @param pwindow Primary event window
   * @param d_upper Upper bound for the delay interval
   * @param L Minimum delay (lower truncation point)
-  * @param D Maximum delay (upper truncation point)
+  * @param D Upper truncation point, before secondary censoring
   * @param primary_id Primary distribution identifier
   * @param primary_params Primary distribution parameters
   *
@@ -580,7 +580,7 @@ real primarycensored_lpmf(data int d, data int dist_id, array[] real params,
   * @param pwindow Primary event window
   * @param d_upper Upper bound for the delay interval
   * @param L Minimum delay (lower truncation point)
-  * @param D Maximum delay (upper truncation point)
+  * @param D Upper truncation point, before secondary censoring
   * @param primary_id Primary distribution identifier
   * @param primary_params Primary distribution parameters
   *
@@ -674,7 +674,7 @@ vector primarycensored_lcdf_vectorized(data int start, data int n,
   *
   * @param max_delay Maximum delay to compute PMF for
   * @param L Minimum delay (lower truncation point)
-  * @param D Maximum delay (upper truncation point), must be at least max_delay + 1
+  * @param D Upper truncation point, before secondary censoring, must be at least max_delay + 1
   * @param dist_id Distribution identifier
   * @param params Array of distribution parameters
   * @param pwindow Primary event window
@@ -861,7 +861,7 @@ vector primarycensored_sone_lpmf_vectorized(
   *
   * @param max_delay Maximum delay to compute PMF for
   * @param L Minimum delay (lower truncation point)
-  * @param D Maximum delay (upper truncation point), must be at least max_delay + 1
+  * @param D Upper truncation point, before secondary censoring, must be at least max_delay + 1
   * @param dist_id Distribution identifier
   * @param params Array of distribution parameters
   * @param pwindow Primary event window
@@ -927,7 +927,7 @@ vector primarycensored_sone_pmf_vectorized(
   * @param params Array of distribution parameters
   * @param pwindow Primary event window
   * @param L Minimum delay (lower truncation point)
-  * @param D Maximum delay (upper truncation point)
+  * @param D Upper truncation point, before secondary censoring
   * @param primary_id Primary distribution identifier
   * @param primary_params Primary distribution parameters
   *
