@@ -268,8 +268,10 @@ test_that(".stan_function_defs locates each definition", {
   expect_identical(defs$start, c(1L, 4L, 5L))
   expect_identical(defs$end, c(3L, 4L, 11L))
   expect_identical(
-    defs$signature, c("real f(real x)", "real g(real x)",
-                      "real f(vector x, real y)")
+    defs$signature, c(
+      "real f(real x)", "real g(real x)",
+      "real f(vector x, real y)"
+    )
   )
 })
 
@@ -313,21 +315,26 @@ test_that(".select_stan_overloads errors on choices that match nothing", {
 test_that("pcd_load_stan_functions keeps one primarycensored_lpmf overload", {
   count_defs <- function(code) {
     lengths(regmatches(code, gregexpr("real primarycensored_lpmf(", code,
-                                      fixed = TRUE)))
+      fixed = TRUE
+    )))
   }
   for (functions in list(NULL, "primarycensored_lpmf")) {
     per_row <- pcd_load_stan_functions(functions)
     expect_identical(count_defs(per_row), 1L)
     expect_true(grepl("primarycensored_lpmf(data int d,", per_row,
-                      fixed = TRUE))
+      fixed = TRUE
+    ))
     grouped <- pcd_load_stan_functions(
-      functions, overloads = list(primarycensored_lpmf = "array[] int n")
+      functions,
+      overloads = list(primarycensored_lpmf = "array[] int n")
     )
     expect_identical(count_defs(grouped), 1L)
     expect_true(grepl("primarycensored_lpmf(data array[] int n,", grouped,
-                      fixed = TRUE))
+      fixed = TRUE
+    ))
     both <- pcd_load_stan_functions(
-      functions, overloads = list(primarycensored_lpmf = 1:2)
+      functions,
+      overloads = list(primarycensored_lpmf = 1:2)
     )
     expect_identical(count_defs(both), 2L)
   }
@@ -383,7 +390,8 @@ test_that("cmdstanr compiles Stan bodies with the header", {
   skip_if_not_installed("cmdstanr")
   skip_if(is.null(cmdstanr::cmdstan_version(error_on_NA = FALSE)))
   functions <- pcd_load_stan_functions(
-    "primarycensored_lpmf", dependencies = TRUE, wrap_in_block = TRUE,
+    "primarycensored_lpmf",
+    dependencies = TRUE, wrap_in_block = TRUE,
     cpp = FALSE
   )
   code <- paste0(functions, "
@@ -458,4 +466,63 @@ test_that("functions loaded with their dependencies pass the Stan syntax
 
 test_that("pcd_stan_functions finds functions that return arrays", {
   expect_true("tlogis_plan" %in% pcd_stan_functions())
+})
+
+test_that("the dependency graph has every function named in each body", {
+  skip_on_cran()
+  # Searches each body for each function name in turn, which is slow but
+  # follows the definition of a dependency directly.
+  stan_files <- list.files(
+    pcd_stan_path(),
+    pattern = "\\.stan$", full.names = TRUE, recursive = TRUE
+  )
+  all_names <- pcd_stan_functions()
+  bodies <- list()
+  for (content in lapply(stan_files, readLines)) {
+    code <- split(
+      .extract_stan_functions(content),
+      .extract_stan_functions(content, names_only = TRUE)
+    )
+    for (name in names(code)) {
+      bodies[[name]] <- c(bodies[[name]], code[[name]])
+    }
+  }
+  expected <- lapply(bodies, function(body) {
+    named <- vapply(all_names, function(name) {
+      any(grepl(paste0("\\b", name, "\\b"), body))
+    }, logical(1))
+    all_names[named]
+  })
+  graph <- .pcd_build_dep_graph(pcd_stan_path())
+  expect_setequal(names(graph), all_names)
+  for (name in all_names) {
+    expect_setequal(graph[[name]], setdiff(expected[[name]], name))
+  }
+})
+
+test_that("the dependency graph matches whole names in every overload", {
+  path <- withr::local_tempdir()
+  writeLines(c(
+    "real leaf(real x) {", "  return x;", "}",
+    "real leaf_log(real x) {", "  return log(x);", "}",
+    "vector rhs(real t, vector y) {", "  return y;", "}"
+  ), file.path(path, "a.stan"))
+  writeLines(c(
+    "real top(real x) {", "  // leaf is only named here", "  return x;", "}",
+    "real top(vector y) {",
+    "  return leaf_log(ode_rk45(rhs, y, 0, {1.0})[1][1]) + top(1.0);", "}"
+  ), file.path(path, "b.stan"))
+  expect_identical(
+    .pcd_build_dep_graph(path),
+    list(
+      leaf = character(0), leaf_log = character(0), rhs = character(0),
+      top = c("leaf", "leaf_log", "rhs")
+    )
+  )
+  code <- pcd_load_stan_functions(
+    "top",
+    stan_path = path, dependencies = TRUE, overloads = list(top = 2)
+  )
+  expect_match(code, "real leaf_log(real x)", fixed = TRUE)
+  expect_no_match(code, "real top(real x)", fixed = TRUE)
 })
