@@ -35,4 +35,7 @@ methods.
 
 ## Value
 
-Vector of CDFs.
+Vector of CDFs. If `object$survival` is `TRUE` the survival function
+from
+[`.exptilt_ccdf()`](https://primarycensored.epinowcast.org/dev/reference/dot-exptilt_ccdf.md)
+is in its `"ccdf"` attribute.

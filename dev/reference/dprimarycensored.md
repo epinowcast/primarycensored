@@ -147,7 +147,8 @@ dpcens(
 ## Value
 
 Vector of primary event censored PMFs, normalized over \[L, D\] if
-truncation is applied
+truncation is applied. They are 0 where no mass is left between L and D
+at double precision.
 
 ## Details
 

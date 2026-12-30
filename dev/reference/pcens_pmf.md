@@ -57,7 +57,8 @@ pcens_pmf(object, x, pwindow, swindow = 1, L = -Inf, D = Inf, log = FALSE, ...)
 ## Value
 
 Vector of primary event censored PMFs, normalized over \[L, D\] if
-truncation is applied
+truncation is applied. They are 0 where no mass is left between L and D
+at double precision.
 
 ## See also
 

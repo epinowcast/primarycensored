@@ -145,14 +145,54 @@
   too large there, so a chain that reached such a value in warm-up could
   stay there. The two terms are now both kept on the log scale. Values
   are also exact, and no longer off by a few units, just before the
-  lower tail of the log CDF underflows. See
+  lower tail of the log CDF underflows. The Stan log PMF of a lognormal
+  delay was also wrong or `-inf` more than 38 log standard deviations
+  above the median, where one or both terms of the survival function
+  were dropped. See
   [\#411](https://github.com/epinowcast/primarycensored/issues/411) and
   [\#488](https://github.com/epinowcast/primarycensored/issues/488).
+- [`dprimarycensored()`](https://primarycensored.epinowcast.org/dev/reference/dprimarycensored.md)
+  and the Stan log PMFs now also keep upper tail masses with an
+  exponentially growing or declining primary, for every delay with an
+  analytical solution. The Stan log PMFs also do so for exponential and
+  generalised gamma delays with a uniform primary. Before, these masses
+  were 0 or rounding noise. In
+  [`dprimarycensored()`](https://primarycensored.epinowcast.org/dev/reference/dprimarycensored.md)
+  and the Stan log PMFs, truncation at an `L` in the upper tail now uses
+  the same method, where it gave `NaN`, `Inf` or rounding noise. The PMF
+  is 0 where no mass is left between `L` and `D`.
+  `primarycensored_sone_lpmf_vectorized()` and the model used by
+  [`pcd_cmdstan_model()`](https://primarycensored.epinowcast.org/dev/reference/pcd_cmdstan_model.md)
+  no longer compute the CDF in the upper tail, so most of their
+  gradients over 40 days are about twice as fast in Stan.
+  `primarycensored_sone_lpmf_vectorized()` is a little slower in C++ for
+  a generalised gamma delay with a uniform primary. See
+  [\#498](https://github.com/epinowcast/primarycensored/issues/498).
+- The Stan and C++ gradients in the shape of gamma, Weibull and
+  generalised gamma delays are now right for large shapes, also with an
+  exponentially growing primary, and far in the upper tail. Before, they
+  were `NaN` or the proposal was rejected. They are right for gamma
+  shapes up to about 1e10, and their cost no longer grows with the
+  shape. See
+  [\#496](https://github.com/epinowcast/primarycensored/issues/496) and
+  [\#501](https://github.com/epinowcast/primarycensored/issues/501).
+- [`pprimarycensored()`](https://primarycensored.epinowcast.org/dev/reference/pprimarycensored.md)
+  and
+  [`dprimarycensored()`](https://primarycensored.epinowcast.org/dev/reference/dprimarycensored.md)
+  no longer return `NaN` for a lognormal delay with a uniform primary
+  and an `sdlog` above about 38. See
+  [\#495](https://github.com/epinowcast/primarycensored/issues/495).
+- [`new_pcens()`](https://primarycensored.epinowcast.org/dev/reference/new_pcens.md)
+  and [`update()`](https://rdrr.io/r/stats/update.html) now give an
+  error for a delay with `log.p = TRUE` or `log.p = 1`, which gave wrong
+  values from
+  [`pcens_cdf()`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.md).
+  See [\#494](https://github.com/epinowcast/primarycensored/issues/494).
 - The Stan inverse gamma log CDF, which also gives the upper tail of
   gamma and Weibull delays, now stops once it has converged for a whole
   number shape. Before, it took as many steps as the shape, so one
   gradient at a very large shape could use all of the memory and lose
-  the chain. It now rejects a proposal that needs more than 100,000
+  the chain. Near a very large shape it now takes a fixed number of
   steps. See
   [\#499](https://github.com/epinowcast/primarycensored/issues/499).
 - The Stan uniform primary solutions for Weibull, generalised gamma,
@@ -283,6 +323,15 @@
   is 1.6 times faster for exponential, normal and Pareto delays and 3.2
   to 5.7 times faster for the others. See
   [\#431](https://github.com/epinowcast/primarycensored/issues/431).
+- The C++ gradients in the shape of gamma, Weibull and generalised gamma
+  delays with a uniform primary are accurate for gamma shapes up to
+  about 1e10. See
+  [\#500](https://github.com/epinowcast/primarycensored/issues/500).
+- The Stan functions `gamma_lcdf_logx()` and `gamma_lcdf_lccdf_logx()`
+  have C++ versions with closed-form gradients. Models that call these
+  functions, or `gengamma_lcdf()`, use them when compiled with the
+  header from
+  [`pcd_stan_header()`](https://primarycensored.epinowcast.org/dev/reference/pcd_stan_header.md).
 - The analytical
   [`pcens_cdf()`](https://primarycensored.epinowcast.org/dev/reference/pcens_cdf.md)
   methods for gamma, lognormal, Weibull and generalised gamma delays
