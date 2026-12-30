@@ -139,7 +139,8 @@
     # A CDF that underflows gives no mass. The transform is at most the CDF
     # for negative xi.
     underflow <- log_first[active] == -Inf
-    too_lossy <- alternating & log_abs - log_first[active] > log_max_loss
+    too_lossy <- alternating & !underflow &
+      log_abs - log_first[active] > log_max_loss
     converged <- !too_lossy & n_last + 1 > w[active] &
       log_terms[, length(n)] + log_w[active] -
         log(pmax(n_last + 1 - w[active], 0)) < log_abs + log(1e-17)

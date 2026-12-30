@@ -40,8 +40,10 @@ double precision.
 \description{
 Computes the PMF by differencing \code{\link[=pcens_cdf]{pcens_cdf()}} at \code{x} and
 \code{min(x + swindow, D)}, normalised over [L, D]. Where \code{swindow = 0} the
-primary event censored density at \code{x} is returned instead. See
-\code{\link[=dprimarycensored]{dprimarycensored()}} for the details.
+primary event censored density at \code{x} is returned instead. Where almost no
+delay is below \code{D}, the masses are calculated on the log scale if the
+delay's CDF has a \code{log.p} argument. See \code{\link[=dprimarycensored]{dprimarycensored()}} for the
+details.
 }
 \examples{
 obj <- new_pcens(

@@ -32,8 +32,10 @@ pcens_pmf <- function(
 #'
 #' Computes the PMF by differencing [pcens_cdf()] at `x` and
 #' `min(x + swindow, D)`, normalised over \[L, D\]. Where `swindow = 0` the
-#' primary event censored density at `x` is returned instead. See
-#' [dprimarycensored()] for the details.
+#' primary event censored density at `x` is returned instead. Where almost no
+#' delay is below `D`, the masses are calculated on the log scale if the
+#' delay's CDF has a `log.p` argument. See [dprimarycensored()] for the
+#' details.
 #'
 #' @inheritParams pcens_pmf
 #' @inheritParams dprimarycensored
@@ -151,8 +153,20 @@ pcens_pmf.default <- function(
   normaliser[upper_L] <- (ccdf[[3]] - ccdf[[4]])[upper_L]
   if (any(normaliser != 1)) {
     result <- result / normaliser
-    # No mass is left between L and D at double precision, as in Stan
+    # No mass is left between L and D at double precision
     result[rep_len(normaliser == 0, length(result))] <- 0
+    # Nor are the masses precise when almost none is below D
+    small <- which(
+      rep_len(normaliser < .pcens_min_normaliser, n) &
+        rep_len(cdf[[4]] < 0.5, n) & !exact
+    )
+    if (length(small) > 0 && .has_log_cdf(object)) {
+      result[small] <- .pcens_small_pmf(
+        object, lower[small], upper[small],
+        rep_len(pwindow, n)[small], rep_len(L, n)[small],
+        rep_len(D, n)[small], small, n
+      )
+    }
   }
   result <- pmax(0, result)
 
@@ -161,6 +175,129 @@ pcens_pmf.default <- function(
   } else {
     return(result)
   }
+}
+
+# Probability between L and D below which the PMF is calculated on the log
+# scale. Both ways agree above it.
+.pcens_min_normaliser <- 1e-100
+
+#' Whether the delay CDF can be returned on the log scale
+#'
+#' @param object A `pcens` object.
+#'
+#' @return `TRUE` if the CDF has a `log.p` argument.
+#'
+#' @keywords internal
+.has_log_cdf <- function(object) {
+  "log.p" %in% names(formals(args(object$pdist)))
+}
+
+#' Primary event censored PMF where almost no delay is below D
+#'
+#' The masses and the probability between `L` and `D` are differences of
+#' [.pcens_log_cdf()], so their ratio is kept when they are too small for a
+#' double.
+#'
+#' @param object A `pcens` object.
+#'
+#' @param lower,upper,pwindow,L,D Values for each row.
+#'
+#' @param rows The numbers of these rows, for parameters given per row.
+#'
+#' @param n The number of rows these parameters have.
+#'
+#' @return A numeric vector of masses, 0 where no delay is below `D` even on
+#'   the log scale.
+#'
+#' @keywords internal
+.pcens_small_pmf <- function(object, lower, upper, pwindow, L, D, rows, n) {
+  row_args <- .row_args(object, n)
+  keys <- lapply(unname(unlist(row_args, recursive = FALSE)), `[`, rows)
+  out <- numeric(length(rows))
+  for (i in do.call(.row_groups, c(list(pwindow), keys))) {
+    at <- .row_object(object, row_args, rows[i[1]])
+    points <- c(lower[i], upper[i], L[i], D[i])
+    unique_points <- unique(points)
+    log_cdf <- .pcens_log_cdf(at, unique_points, pwindow[i[1]])
+    log_cdf <- matrix(log_cdf[match(points, unique_points)], ncol = 4)
+    # Every value is relative to F(D), the largest
+    relative <- exp(log_cdf - log_cdf[, 4])
+    mass <- (relative[, 2] - relative[, 1]) / (1 - relative[, 3])
+    mass[!is.finite(mass)] <- 0
+    out[i] <- mass
+  }
+  out
+}
+
+#' Log of the delay CDF
+#'
+#' [stats::pweibull()] gives `-Inf` where the CDF is too small for a double,
+#' so its leading term is used far into the lower tail.
+#'
+#' @param object A `pcens` object whose delay CDF has a `log.p` argument.
+#'
+#' @param q Vector of points.
+#'
+#' @return A numeric vector of log CDF values.
+#'
+#' @keywords internal
+.delay_log_cdf <- function(object, q) {
+  out <- do.call(object$pdist, c(list(q), object$args, list(log.p = TRUE)))
+  if (inherits(object, "pcens_pweibull") && !is.null(object$args$scale)) {
+    log_hazard <- object$args$shape * log(pmax(q, 0) / object$args$scale)
+    # The next term is smaller by a factor of the cumulative hazard
+    small <- which(log_hazard < log(.Machine$double.eps))
+    out[small] <- log_hazard[small]
+  }
+  out
+}
+
+#' Log of the primary event censored CDF in the lower tail
+#'
+#' Integrates the delay CDF, relative to its value at the start of the
+#' primary window, against the primary event density. The delay CDF falls
+#' over the window, often within a small part of it, so the integral stops
+#' where it has fallen by a factor of `exp(-60)`.
+#'
+#' @param object A `pcens` object whose delay CDF has a `log.p` argument.
+#'
+#' @param q Vector of finite or infinite points.
+#'
+#' @param pwindow Primary event window.
+#'
+#' @return A numeric vector of log CDF values.
+#'
+#' @keywords internal
+.pcens_log_cdf <- function(object, q, pwindow) {
+  log_delay <- function(x) .delay_log_cdf(object, x)
+  top <- log_delay(q)
+  if (.is_exact_window(pwindow)) {
+    return(top)
+  }
+  vapply(seq_along(q), function(i) {
+    if (!is.finite(top[i]) || is.infinite(q[i])) {
+      return(top[i])
+    }
+    fallen <- function(p) log_delay(q[i] - p) - top[i]
+    last <- pwindow
+    if (fallen(last) < -60) {
+      first <- 0
+      for (step in seq_len(60)) {
+        middle <- (first + last) / 2
+        if (fallen(middle) < -60) last <- middle else first <- middle
+      }
+    }
+    integrand <- function(p) {
+      exp(fallen(p)) * do.call(
+        object$dprimary,
+        c(list(x = p, min = 0, max = pwindow), object$primary_args)
+      )
+    }
+    top[i] + log(stats::integrate(
+      integrand,
+      lower = 0, upper = last, rel.tol = 1e-10
+    )$value)
+  }, numeric(1))
 }
 
 #' Primary event censored CDF at pooled points

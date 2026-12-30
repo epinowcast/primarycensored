@@ -59,6 +59,9 @@
 
 ## Bug fixes
 
+- `dprimarycensored()` no longer returns zero for every delay when almost none are below `D`, for a delay whose CDF has a `log.p` argument.
+  It also no longer stops with an error for a Weibull or generalised gamma delay whose CDF underflows, with an exponentially growing primary event.
+  See #509.
 - The Stan and C++ log CDFs of a lognormal delay with a uniform primary were wrong for `sdlog` above about 38, where the partial expectation was dropped although it is not small.
   The C++ gradient was also far too large there, so a chain that reached such a value in warm-up could stay there.
   The two terms are now both kept on the log scale.
