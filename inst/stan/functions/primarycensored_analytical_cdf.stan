@@ -1761,8 +1761,8 @@ real primarycensored_log_survival_bound(data real t, data int dist_id,
   * @ingroup analytical_solution_helpers
   *
   * The survival function at d is at most that of the delay at d - pw. Once
-  * the latter is below 1e-4, d is in the upper tail, see
-  * primarycensored_in_upper_tail(). Found by bisection.
+  * the latter is below 1e-4, or one half, so is the survival function at d.
+  * Found by bisection.
   *
   * @param start First delay to consider
   * @param n Last delay to consider
@@ -1770,24 +1770,26 @@ real primarycensored_log_survival_bound(data real t, data int dist_id,
   * @param params Array of distribution parameters
   * @param pw Primary event window, a positive integer
   * @param primary_id Primary distribution identifier
+  * @param from_median 1 if the tail starts where the survival function is one
+  * half, 0 where it is 1e-4, see primarycensored_tail_from_median()
   *
   * @return The delay in start:n, or n if there is none
   */
 int primarycensored_tail_start(data int start, data int n, data int dist_id,
                                array[] real params, data int pw,
-                               data int primary_id) {
+                               data int primary_id, data int from_median) {
   int low = dist_has_positive_support(dist_id) ? max(start, pw + 1) : start;
   int high = n;
   // Not in the tail at n, or NaN from invalid parameters
   if (low >= n
       || !(primarycensored_log_survival_bound(n - pw, dist_id, params)
-           < log(1e-4))) {
+           < (from_median ? -log2() : log(1e-4)))) {
     return n;
   }
   while (low < high) {
     int mid = (low + high) %/% 2;
     if (primarycensored_log_survival_bound(mid - pw, dist_id, params)
-        < log(1e-4)) {
+        < (from_median ? -log2() : log(1e-4))) {
       high = mid;
     } else {
       low = mid + 1;

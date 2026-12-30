@@ -108,6 +108,20 @@ test_that("grouped primarycensored_lpmf keeps upper tail masses", {
   }
 })
 
+test_that("grouped primarycensored_lpmf is right for an L close to the upper
+  tail", {
+  # Exponential delays past L are exponential again. With r = -1 the CDF has
+  # no closed form.
+  rows <- data.frame(d = c(8, 9, 10), swindow = c(1, 1, 2), n = c(1, 2, 1))
+  for (L in c(7, 7.5)) {
+    expected <- sum(rows$n * (L - rows$d + log(-expm1(-rows$swindow))))
+    expect_equal(
+      do.call(grouped_lpmf, list(rows, 4L, 1, 3, L, Inf, 2L, -1)), expected,
+      tolerance = 1e-9
+    )
+  }
+})
+
 test_that("grouped primarycensored_lpmf matches the per-row one through the
   upper tail", {
   days <- data.frame(d = 0:39, swindow = 1, n = rep(1:2, 20))

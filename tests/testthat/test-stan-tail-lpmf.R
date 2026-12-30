@@ -151,7 +151,9 @@ test_that("the log PMF and its gradient do not jump where the tail starts", {
       d <- 10 + pwindow
       params <- lapply(edge * c(1 - 1e-9, 1 + 1e-9), case[[2]])
       starts <- vapply(params, function(p) {
-        primarycensored_tail_start(1L, 40L, case[[1]], p, pwindow, 1L)
+        primarycensored_tail_start(
+          1L, 40L, case[[1]], p, pwindow, 1L, 0L
+        )
       }, numeric(1))
       expect_setequal(starts, c(d, d + 1))
       for (r in list(NULL, 0.1)) {
