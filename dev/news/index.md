@@ -372,9 +372,17 @@
   arguments, such as ODE right-hand sides. See
   [\#378](https://github.com/epinowcast/primarycensored/issues/378) and
   [\#421](https://github.com/epinowcast/primarycensored/issues/421).
+- `pcd_load_stan_functions(dependencies = TRUE)` and
+  [`pcd_stan_function_deps()`](https://primarycensored.epinowcast.org/dev/reference/pcd_stan_function_deps.md)
+  take about 0.1 seconds rather than several, with the same output.
+  Packages that build their Stan code with them, such as `epidist`, paid
+  this on every call.
 
 ### Documentation
 
+- The help for `D` says that it truncates the delay before secondary
+  censoring, so the largest recorded delay is below it. See
+  [\#236](https://github.com/epinowcast/primarycensored/issues/236).
 - A new vignette,
   [`vignette("analytical-gradients")`](https://primarycensored.epinowcast.org/dev/articles/analytical-gradients.md),
   explains with schematics how the C++ versions compute the gradients of
