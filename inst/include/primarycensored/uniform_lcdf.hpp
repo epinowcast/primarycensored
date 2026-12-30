@@ -127,11 +127,14 @@ inline double lgamma_increment(double a, double s) {
 }
 
 /**
- * Log CDF of a unit rate gamma from log(x), as gamma_lcdf_logx() in Stan.
+ * Log CDF of a unit rate gamma from log(x), with the value, to rounding
+ * error, of gamma_lcdf_logx() in Stan.
  *
  * Sums the lower series below x = (a + 1) / 2, and where gamma_lcdf() is
- * close to underflow, and calls gamma_lcdf() elsewhere. A large shape near x
- * uses gamma_large_shape_tail().
+ * close to underflow, and calls gamma_lcdf() elsewhere. Stan does so only for
+ * a up to 50 and x up to 100, as it also needs the shape gradient of
+ * gamma_lcdf(), which is not used here. A large shape near x uses
+ * gamma_large_shape_tail().
  *
  * @param log_x Log of the argument.
  * @param a Shape, positive and finite.

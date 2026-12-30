@@ -8,7 +8,7 @@
  *
  * Their Stan bodies, in primarycensored_ode.stan and
  * primarycensored_exptilt.stan of inst/stan/functions, are the reference.
- * Values match the Stan code.
+ * Values match the Stan code to rounding error.
  *
  * With f the unit rate gamma density, the partials in log x of log P and
  * log Q are x f(x) / P and -x f(x) / Q. The partials in the shape come from
@@ -69,14 +69,9 @@ inline stan::math::var gamma_lcdf_logx_var(const T_x& log_x, const T_a& a) {
   const double lx = stan::math::value_of(log_x);
   const double av = stan::math::value_of(a);
   std::array<double, 2> da_pq{{0, 0}};
-  double log_p = 0;
-  if (stan::is_var<T_a>::value) {
-    log_p = gamma_lcdf_lccdf_logx(lx, av, &da_pq)[0];
-  }
-  // As the Stan body, which does not use the continued fraction
-  if (!stan::is_var<T_a>::value || std::exp(lx) >= av + 1) {
-    log_p = gamma_lcdf_logx(lx, av);
-  }
+  const double log_p = stan::is_var<T_a>::value
+                           ? gamma_lcdf_lccdf_logx(lx, av, &da_pq)[0]
+                           : gamma_lcdf_logx(lx, av);
   const double dx = dlogP_dlogx(lx, av, log_p);
   const double da = da_pq[0];
   return stan::math::make_callback_var(
