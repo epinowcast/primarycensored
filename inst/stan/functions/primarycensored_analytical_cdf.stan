@@ -1661,7 +1661,8 @@ int check_for_survival(int dist_id, int primary_id) {
   * @ingroup analytical_solution_helpers
   *
   * With an exponentially tilted primary the window must start past the lower
-  * bound of the delay, where the survival function can be singular. With a uniform primary see check_uniform_survival_delay().
+  * bound of the delay, where the survival function can be singular. With a
+  * uniform primary see check_uniform_survival_delay().
   * Only where check_for_survival() is 1.
   *
   * @param d Delay
@@ -1708,41 +1709,6 @@ real primarycensored_analytical_lccdf(data real d, data int dist_id,
   return primarycensored_exptilt_lccdf(
     d | dist_id, params, pwindow, primary_params[1]
   );
-}
-
-/**
-  * Compute the primary event censored log survival function at integer delays
-  * @ingroup primary_event_analytical_distributions
-  *
-  * As primarycensored_analytical_lccdf() at each delay.
-  *
-  * @param start First delay to compute, where check_survival_delay() is 1
-  * @param n Last delay to compute, and the length of the result
-  * @param dist_id Distribution identifier
-  * @param params Array of distribution parameters
-  * @param pwindow Primary event window
-  * @param primary_id Primary distribution identifier
-  * @param primary_params Primary distribution parameters
-  *
-  * @return Vector whose element d is the log survival function at d, for d
-  * in start:n. Elements before start are not computed.
-  */
-vector primarycensored_analytical_lccdf_vectorized(
-  data int start, data int n, data int dist_id, array[] real params,
-  data real pwindow, data int primary_id, array[] real primary_params
-) {
-  if (primary_id == 1) {
-    return primarycensored_uniform_lccdf_vectorized(
-      start, n, dist_id, params, pwindow
-    );
-  }
-  vector[n] log_ccdfs;
-  for (d in start:n) {
-    log_ccdfs[d] = primarycensored_exptilt_lccdf(
-      d | dist_id, params, pwindow, primary_params[1]
-    );
-  }
-  return log_ccdfs;
 }
 
 /**
@@ -1993,7 +1959,7 @@ matrix primarycensored_tail_tilted_weights(data int m, data int pw,
   * Uses 6 points a day, or 12 where the log density is steeper, shared by the
   * pw + 1 masses each day adds to. From the first day that is too steep for
   * the rule, or where the density is close to underflow, masses are
-  * differences of primarycensored_analytical_lccdf_vectorized(), as they are
+  * differences of primarycensored_analytical_lccdf(), as they are
   * for a growth rate too close to 0 to divide by, and where a term of the
   * density or the growth over the window overflows. So are those of a
   * lognormal delay with a uniform primary, where the survival function is as
@@ -2080,9 +2046,18 @@ vector primarycensored_tail_lpmf_vectorized(
     }
   }
   if (last < n) {
-    vector[n + 1] log_ccdfs = primarycensored_analytical_lccdf_vectorized(
-      last + 1, n + 1, dist_id, params, pwindow, primary_id, primary_params
-    );
+    vector[n + 1] log_ccdfs;
+    if (primary_id == 1) {
+      log_ccdfs = primarycensored_uniform_lccdf_vectorized(
+        last + 1, n + 1, dist_id, params, pwindow
+      );
+    } else {
+      for (d in (last + 1):(n + 1)) {
+        log_ccdfs[d] = primarycensored_exptilt_lccdf(
+          d | dist_id, params, pwindow, primary_params[1]
+        );
+      }
+    }
     for (d in (last + 1):n) {
       log_pmfs[d] = primarycensored_log_cdf_diff(
         log_ccdfs[d], log_ccdfs[d + 1]
