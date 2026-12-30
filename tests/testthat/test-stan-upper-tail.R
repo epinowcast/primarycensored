@@ -337,13 +337,16 @@ test_that("the lognormal log PMF has the right gradient more than 38 log SDs
 test_that("R and Stan PMFs agree when almost no delay is below D", {
   # The delays are lognormal, gamma and Weibull. The primary is uniform.
   settings <- list(
-    list(id = 1L, params = c(4.1587, 0.0038877), pdist = plnorm),
-    list(id = 2L, params = c(5000, 50), pdist = pgamma),
-    list(id = 3L, params = c(400, 300), pdist = pweibull)
+    list(
+      id = 1L, pdist = plnorm,
+      params = c(meanlog = 4.1587, sdlog = 0.0038877)
+    ),
+    list(id = 2L, pdist = pgamma, params = c(shape = 5000, rate = 50)),
+    list(id = 3L, pdist = pweibull, params = c(shape = 400, scale = 300))
   )
   for (s in settings) {
     stan <- primarycensored_sone_pmf_vectorized(
-      29L, 0, 30, s$id, s$params, 1, 1L, numeric(0)
+      29L, 0, 30, s$id, unname(s$params), 1, 1L, numeric(0)
     )
     r <- do.call(dpcens, c(list(0:29, s$pdist, L = 0, D = 30), s$params))
     expect_equal(r, stan[1:30], tolerance = 1e-6)
