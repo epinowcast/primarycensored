@@ -1,0 +1,20 @@
+<map id="check_survival_delay" name="check_survival_delay">
+<area shape="rect" id="Node000001" title=" " alt="" coords="793,65,938,90"/>
+<area shape="rect" id="Node000002" href="$primarycensored_8stan.html#a2d1dc8f890d36b567d281d63a334a244" title=" " alt="" coords="600,57,745,98"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="777,80,745,80,745,75,777,75"/>
+<area shape="rect" id="Node000003" href="$group__primary__censored__vectorized.html#ga32896c0db5b991b56e15c8d204f0763d" title=" " alt="" coords="206,11,354,37"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="627,51,591,33,552,19,501,10,450,8,355,14,355,9,450,3,502,5,553,14,593,28,629,47"/>
+<area shape="rect" id="Node000004" href="$group__primary__censored__single.html#ga9dd889406826dfe58ea658440784c9a7" title=" " alt="" coords="206,61,354,86"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="585,82,552,83,404,83,355,81,355,76,404,78,552,78,585,77"/>
+<area shape="rect" id="Node000006" href="$primarycensored_8stan.html#a89616948d567367c5ba18bef187fb43c" title=" " alt="" coords="404,28,552,69"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="584,67,552,62,553,57,585,62"/>
+<area shape="rect" id="Node000007" href="$group__primary__censored__vectorized.html#ga11d79d0886e7c1828c78e68aa74e67dc" title=" " alt="" coords="205,111,356,151"/>
+<area shape="poly" id="edge10_Node000002_Node000007" title=" " alt="" coords="585,92,357,123,356,118,584,87"/>
+<area shape="rect" id="Node000005" href="$group__primary__censored__single.html#ga2a1155a9ec8b2007be790fafd45bf0c9" title=" " alt="" coords="8,61,154,86"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="191,76,154,76,154,71,191,71"/>
+<area shape="poly" id="edge6_Node000006_Node000003" title=" " alt="" coords="388,40,354,36,355,31,389,35"/>
+<area shape="poly" id="edge7_Node000006_Node000004" title=" " alt="" coords="389,62,355,67,354,61,388,57"/>
+<area shape="poly" id="edge8_Node000006_Node000007" title=" " alt="" coords="415,77,332,112,330,107,413,73"/>
+<area shape="rect" id="Node000008" href="$group__primary__censored__vectorized.html#ga7bf306228dadd0b06abc4a583439cdc9" title=" " alt="" coords="5,111,157,151"/>
+<area shape="poly" id="edge9_Node000007_Node000008" title=" " alt="" coords="189,134,157,134,157,128,189,128"/>
+</map>

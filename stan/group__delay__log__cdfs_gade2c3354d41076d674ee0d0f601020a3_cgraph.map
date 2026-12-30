@@ -1,5 +1,18 @@
 <map id="gengamma_lcdf" name="gengamma_lcdf">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,5,119,31"/>
-<area shape="rect" id="Node000002" href="$group__delay__log__cdfs.html#gab7c377752c0162278bf6de74a13ea644" title=" " alt="" coords="167,5,289,31"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="119,16,151,16,151,21,119,21"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,58,119,84"/>
+<area shape="rect" id="Node000002" href="$group__delay__log__cdfs.html#gab7c377752c0162278bf6de74a13ea644" title=" " alt="" coords="167,58,289,84"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="119,68,151,68,151,74,119,74"/>
+<area shape="rect" id="Node000003" href="$group__delay__log__cdfs.html#ga3d9ec9ebb9ca1f997b8c8eaee9e740b5" title=" " alt="" coords="588,7,744,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="249,55,289,34,336,18,397,8,459,4,573,7,573,12,460,9,398,13,338,23,291,39,252,60"/>
+<area shape="rect" id="Node000004" href="$group__delay__log__cdfs.html#ga72591d02e77a01cb430b42bef232c9c2" title=" " alt="" coords="568,83,764,109"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="289,72,553,87,553,92,289,77"/>
+<area shape="rect" id="Node000006" href="$group__delay__log__cdfs.html#gaf39d15f5c513448f1c57321afe789ac3" title=" " alt="" coords="603,133,729,158"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="290,81,337,90,588,131,588,136,337,95,289,86"/>
+<area shape="rect" id="Node000007" href="$group__delay__log__cdfs.html#gabbe74ac7dc43f3bac435ceb6a303ca78" title=" " alt="" coords="337,33,520,58"/>
+<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="289,61,321,56,322,62,289,66"/>
+<area shape="rect" id="Node000005" href="$group__tilt__transforms.html#ga6cf54f1f495f254bc03a160828933df0" title=" " alt="" coords="812,76,952,117"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="764,94,796,94,796,99,764,99"/>
+<area shape="poly" id="edge7_Node000007_Node000003" title=" " alt="" coords="520,33,573,27,573,33,521,38"/>
+<area shape="poly" id="edge8_Node000007_Node000004" title=" " alt="" coords="493,56,588,77,587,82,492,62"/>
+<area shape="poly" id="edge9_Node000007_Node000006" title=" " alt="" coords="452,57,504,88,569,119,589,126,588,131,567,124,501,92,449,61"/>
 </map>

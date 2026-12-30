@@ -1,0 +1,15 @@
+<map id="log_tilt_transform_pair_shared" name="log_tilt_transform_pair_shared">
+<area shape="rect" id="Node000001" title=" " alt="" coords="1039,27,1160,68"/>
+<area shape="rect" id="Node000002" href="$group__exponential__tilt__solutions.html#ga72edbfaa93ec5d4b73bbd6693d580879" title=" " alt="" coords="834,27,991,68"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1023,50,991,50,991,45,1023,45"/>
+<area shape="rect" id="Node000003" href="$group__exponential__tilt__solutions.html#ga61479282cb5462ba309015bf0fe10e09" title=" " alt="" coords="628,27,786,68"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="818,50,786,50,786,45,818,45"/>
+<area shape="rect" id="Node000004" href="$group__exponential__tilt__solutions.html#gac780d640b15b75c8bd8ff4c711648177" title=" " alt="" coords="395,5,580,31"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="613,38,580,33,581,28,613,32"/>
+<area shape="rect" id="Node000005" href="$group__exponential__tilt__solutions.html#gabed1a5beb0d0548751a566581e9f00e6" title=" " alt="" coords="409,55,566,96"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="613,62,567,68,566,63,613,57"/>
+<area shape="rect" id="Node000006" href="$group__primary__censored__single.html#ga9dd889406826dfe58ea658440784c9a7" title=" " alt="" coords="199,63,347,88"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="393,78,347,78,347,73,393,73"/>
+<area shape="rect" id="Node000007" href="$group__primary__censored__single.html#ga2a1155a9ec8b2007be790fafd45bf0c9" title=" " alt="" coords="5,63,151,88"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="183,78,151,78,151,73,183,73"/>
+</map>
