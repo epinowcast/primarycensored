@@ -31,16 +31,20 @@ real primarycensored_log_cdf_diff(real log_cdf_upper, real log_cdf_lower) {
   * relative precision per unit of delay. With an exponentially tilted primary
   * the CDF can come from the ODE solver, with an error of about 1e-7.
   * Truncation at L divides that by the survival function at L, so the log
-  * PMFs then use the survival function once it is below one half.
+  * PMFs then use the survival function once it is below one half. This needs
+  * L past the primary window, as the normalizer cannot use the survival
+  * function otherwise, see check_survival_delay().
   *
   * @param L Lower truncation point (-inf indicates no lower truncation)
+  * @param pwindow Primary event window
   * @param primary_id Primary distribution identifier
   *
   * @return 1 if the upper tail starts at the median, 0 if it starts where the
   * survival function is 1e-4
   */
-int primarycensored_tail_from_median(data real L, data int primary_id) {
-  return primary_id == 2 && L > 0;
+int primarycensored_tail_from_median(data real L, data real pwindow,
+                                     data int primary_id) {
+  return primary_id == 2 && L > pwindow;
 }
 
 /**
@@ -131,8 +135,10 @@ int primarycensored_use_survival(data real d, real log_cdf,
                                  data real L) {
   return !is_inf(d)
          && check_for_survival(dist_id, primary_id)
-         && log_cdf > (primarycensored_tail_from_median(L, primary_id)
-                       ? -log2() : log1m(1e-4))
+         && log_cdf > (
+           primarycensored_tail_from_median(L, pwindow, primary_id)
+           ? -log2() : log1m(1e-4)
+         )
          && check_survival_delay(d, dist_id, params, pwindow, primary_id);
 }
 
@@ -749,7 +755,7 @@ vector primarycensored_sone_lpmf_vectorized(
   if (survival && pwindow >= 1 && floor(pwindow) == pwindow) {
     last_cdf = primarycensored_tail_start(
       start_idx, upper_interval, dist_id, params, to_int(pwindow), primary_id,
-      primarycensored_tail_from_median(L, primary_id)
+      primarycensored_tail_from_median(L, pwindow, primary_id)
     );
   }
   log_cdfs[1:last_cdf] = primarycensored_lcdf_vectorized(
@@ -986,7 +992,7 @@ real primarycensored_lpmf(data array[] int n, data array[] real points,
   if (by_day) {
     tail_start = primarycensored_tail_start(
       1, last, dist_id, params, to_int(pwindow), primary_id,
-      primarycensored_tail_from_median(L, primary_id)
+      primarycensored_tail_from_median(L, pwindow, primary_id)
     );
   }
   array[n_points] int needs_cdf = rep_array(0, n_points);
