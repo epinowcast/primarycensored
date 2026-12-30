@@ -163,16 +163,10 @@ pcd_stan_compile_args <- function(code = NULL,
 #' @return Character vector of function names that are called
 #' @noRd
 .pcd_stan_function_deps <- function(func_content, all_func_names) {
-  deps <- character(0)
-  for (fname in all_func_names) {
-    # Match the whole name, whether called or passed to another function
-    # (as with ODE right-hand sides)
-    pattern <- paste0("\\b", fname, "\\b")
-    if (grepl(pattern, func_content)) {
-      deps <- c(deps, fname)
-    }
-  }
-  unique(deps)
+  # Match the whole name, whether called or passed to another function
+  # (as with ODE right-hand sides)
+  words <- strsplit(func_content, "\\W+", perl = TRUE)[[1]]
+  unique(all_func_names[all_func_names %in% words])
 }
 
 #' Build dependency graph for all Stan functions
@@ -189,37 +183,26 @@ pcd_stan_compile_args <- function(code = NULL,
     recursive = TRUE
   )
 
-  # First pass: get all function names
-  all_func_names <- character(0)
-  for (file in stan_files) {
+  # Each file is parsed once, as finding its definitions is the slow step
+  code <- lapply(stan_files, function(file) {
     content <- readLines(file)
-    all_func_names <- c(
-      all_func_names,
-      .extract_stan_functions(content, names_only = TRUE)
+    defs <- .stan_function_defs(content)
+    split(
+      .stan_def_text(content, defs),
+      factor(defs$name, levels = unique(defs$name))
     )
-  }
-  all_func_names <- unique(all_func_names)
+  })
+  all_func_names <- unique(unlist(lapply(code, names)))
 
-  # Second pass: build dependency graph
   dep_graph <- list()
-  for (file in stan_files) {
-    content <- readLines(file)
-    func_names <- unique(.extract_stan_functions(content, names_only = TRUE))
-
-    for (fname in func_names) {
-      func_content <- .extract_stan_functions(
-        content,
-        names_only = FALSE,
-        functions = fname
+  for (file_code in code) {
+    for (fname in names(file_code)) {
+      # Find dependencies, excluding self-references
+      deps <- .pcd_stan_function_deps(
+        paste(file_code[[fname]], collapse = "\n"), all_func_names
       )
-      if (length(func_content) > 0) {
-        # Find dependencies, excluding self-references
-        deps <- .pcd_stan_function_deps(
-          paste(func_content, collapse = "\n"), all_func_names
-        )
-        deps <- setdiff(deps, fname)
-        dep_graph[[fname]] <- union(dep_graph[[fname]], deps)
-      }
+      deps <- setdiff(deps, fname)
+      dep_graph[[fname]] <- union(dep_graph[[fname]], deps)
     }
   }
 
@@ -296,7 +279,7 @@ pcd_stan_function_deps <- function(
   .pcd_resolve_deps(function_name, dep_graph)
 }
 
-#' Count the number of unmatched braces in a line
+#' Count the number of unmatched braces in each line
 #' @noRd
 .unmatched_braces <- function(line) {
   count <- function(brace) {
@@ -318,9 +301,7 @@ pcd_stan_function_deps <- function(
   def_pattern <- "^(real|vector|matrix|void|int|array\\s*<\\s*(real|vector|matrix|int)\\s*>|array\\s*\\[[[:space:],]*\\]\\s*(real|vector|matrix|int)|tuple\\s*<\\s*.*\\s*>)\\s+" # nolint
   first <- grep(paste0(def_pattern, "\\w+\\s*\\("), content)
   name <- sub("\\s*\\(.*$", "", sub(def_pattern, "", content[first]))
-  braces <- cumsum(vapply(content, .unmatched_braces, numeric(1),
-    USE.NAMES = FALSE
-  ))
+  braces <- cumsum(.unmatched_braces(content))
   last <- integer(length(first))
   header <- character(length(first))
   for (i in seq_along(first)) {
