@@ -258,7 +258,8 @@ stan_gq <- function(model, data, init, name) {
       iter_sampling = 1, sig_figs = 18, refresh = 0, show_messages = FALSE,
       show_exceptions = FALSE
     )
-    return(as.vector(fit$draws(name, format = "draws_matrix")))
+    # Values that are all whole numbers are read as integers
+    return(as.numeric(fit$draws(name, format = "draws_matrix")))
   }
   out <- run_test_model(model, data, init, function(pars_file) {
     c(
