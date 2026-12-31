@@ -58,7 +58,7 @@ exptilt_exponential_tail_grad <- function(log_rate, d, pwindow, r,
 test_that("exponentially tilted log PMF gradients are right in the far
   upper tail", {
   models <- compile_cpp_and_stan( # nolint: object_usage_linter.
-    exptilt_tail_model_code(), "pcd_exptilt_upper_tail_gradient"
+    exptilt_tail_model_code()
   )
   # Weights of 0 at d = 0, below pwindow, where the closed form does not
   # apply.

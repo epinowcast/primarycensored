@@ -257,9 +257,7 @@ vectorized_gradient_model <- function() {
     "  ));\n",
     "}\n"
   )
-  path <- file.path(tempdir(), "pcd_sone_vectorized_gradient.stan")
-  writeLines(code, path)
-  suppressMessages(suppressWarnings(cmdstanr::cmdstan_model(path)))
+  compile_test_model(code) # nolint: object_usage_linter.
 }
 
 vectorized_gradient_at <- function(model, stan_data, params) {

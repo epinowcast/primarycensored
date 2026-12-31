@@ -123,13 +123,15 @@ test_that("Stan tilt transforms and moments match the R versions", {
       expect_identical(is.nan(stan[, 1]), is.na(c(lower)), info = info)
       keep <- !is.nan(stan[, 1])
       expect_equal(
-        stan[keep, 1], c(lower)[keep], tolerance = 1e-9, info = info
+        stan[keep, 1], c(lower)[keep],
+        tolerance = 1e-9, info = info
       )
       expect_identical(is.nan(stan[, 2]), is.nan(upper), info = info)
       finite <- is.finite(upper)
       expect_identical(stan[!finite, 2], upper[!finite], info = info)
       expect_equal(
-        stan[finite, 2], upper[finite], tolerance = 1e-9, info = info
+        stan[finite, 2], upper[finite],
+        tolerance = 1e-9, info = info
       )
       if (!is.null(attr(lower, "log_loss"))) {
         expect_equal(
@@ -152,7 +154,8 @@ test_that("Stan tilt transforms and moments match the R versions", {
   for (shape in c(0.05, 0.3, 1, 7, 100, 1000, 2.5)) {
     rate <- if (shape == 2.5) 0.4 else 1.7
     obj <- new_pcens(
-      pgamma, dexpgrowth, list(r = 0.1), shape = shape, rate = rate
+      pgamma, dexpgrowth, list(r = 0.1),
+      shape = shape, rate = rate
     )
     for (xi in c(0, -0.3, -0.5, 0.39)) {
       for (upper in c(FALSE, TRUE)) {
@@ -238,7 +241,8 @@ test_that("primarycensored_exptilt_lcdf matches the R closed forms", {
       expected <- exptilt_closed(family, rho, ds, pwindow)
       ode <- uses_ode(ds, family, pwindow, rho)
       expect_equal(
-        actual[!ode], expected[!ode], tolerance = 1e-9, info = info
+        actual[!ode], expected[!ode],
+        tolerance = 1e-9, info = info
       )
       # Where the series is not reliable, both use numerical integration
       expect_lt(max(abs(actual - expected)[ode], 0), 1e-4, label = info)
@@ -380,7 +384,8 @@ test_that("primarycensored_lcdf and primarycensored_cdf use the solution and
       info <- exptilt_label(family, pwindow = pwindow, r = rho)
       direct <- exptilt_lcdf(d, family, pwindow, rho)
       expect_identical(
-        per_delay_lcdf(d, family, pwindow, rho), direct, info = info
+        per_delay_lcdf(d, family, pwindow, rho), direct,
+        info = info
       )
       plain <- vapply(
         d, primarycensored_cdf, numeric(1), family$dist_id, family$params,
@@ -550,7 +555,8 @@ test_that("a zero width primary window gives the delay CDF and PMF", {
       10, 0, Inf, family$dist_id, family$params, 0, 2L, 0.3
     ))
     expect_equal(
-      pmf, diff(exptilt_cdf(family)(0:11)), tolerance = 1e-10,
+      pmf, diff(exptilt_cdf(family)(0:11)),
+      tolerance = 1e-10,
       info = family$label
     )
   }
@@ -563,7 +569,8 @@ test_that("the vectorised log CDF matches the per delay log CDF", {
     for_each_family(rhos, function(family, rho) {
       for (start in c(1L, 5L)) {
         info <- exptilt_label(
-          family, pwindow = pwindow, r = rho, start = start
+          family,
+          pwindow = pwindow, r = rho, start = start
         )
         vectorised <- primarycensored_analytical_lcdf_vectorized(
           start, 31L, family$dist_id, family$params, pwindow, 2L, rho
@@ -573,10 +580,12 @@ test_that("the vectorised log CDF matches the per delay log CDF", {
         # ODE values are shifted to the closed form value before them
         ode <- uses_ode(start:31, family, pwindow, rho)
         expect_identical(
-          vectorised[start:31][!ode], per_delay[!ode], info = info
+          vectorised[start:31][!ode], per_delay[!ode],
+          info = info
         )
         expect_equal(
-          exp(vectorised[start:31]), exp(per_delay), tolerance = 1e-6,
+          exp(vectorised[start:31]), exp(per_delay),
+          tolerance = 1e-6,
           info = info
         )
       }
@@ -714,12 +723,14 @@ test_that("the vectorised PMF matches a survival based reference in the
         # The ODE is used where the terms of the direct form are large
         keep <- expected > 1e-6
         expect_lt(
-          max_rel_diff(actual[keep], expected[keep]), 1e-4, label = info
+          max_rel_diff(actual[keep], expected[keep]), 1e-4,
+          label = info
         )
         if (family$label %in% c("weibull 3 2", "gengamma 3 1 0.2")) {
           keep <- expected > 1e-8
           expect_lt(
-            max_rel_diff(actual[keep], expected[keep]), 1e-6, label = info
+            max_rel_diff(actual[keep], expected[keep]), 1e-6,
+            label = info
           )
         }
       }
@@ -738,7 +749,8 @@ test_that("the vectorised PMF matches a survival based reference in the
     ))
     keep <- expected > 1e-4
     expect_lt(
-      max_rel_diff(actual[keep], expected[keep]), 1e-5, label = family$label
+      max_rel_diff(actual[keep], expected[keep]), 1e-5,
+      label = family$label
     )
   }
 })
@@ -753,8 +765,8 @@ exptilt_gradient_model <- function() {
   functions <- pcd_load_stan_functions(
     wrap_in_block = TRUE, write_to_file = FALSE, cpp = FALSE
   )
-  path <- file.path(tempdir(), "pcdexptiltgradient.stan")
-  writeLines(paste0(functions, "\n", paste(
+  # nolint next: object_usage_linter.
+  compile_test_model(paste0(functions, "\n", paste(
     "data {",
     "  int dist_id;",
     "  int n_params;",
@@ -785,8 +797,7 @@ exptilt_gradient_model <- function() {
     "  }",
     "}",
     sep = "\n"
-  )), path)
-  suppressMessages(suppressWarnings(cmdstanr::cmdstan_model(path)))
+  )))
 }
 
 # nolint start: object_usage_linter.
@@ -881,7 +892,8 @@ test_that("tilted log CDFs and PMFs have gradients matching finite
       expect_fd_gradient(
         res,
         exptilt_label(
-          family, d = point$d, pwindow = point$pwindow, r = point$rho,
+          family,
+          d = point$d, pwindow = point$pwindow, r = point$rho,
           which = which
         ),
         scale
@@ -994,8 +1006,10 @@ test_that("gamma and normal gradients match differences of the reference
       function(params, d, pwindow, rho) {
         point(2L, params, d, pwindow, rho, tol = c(Inf, Inf, 3e-5))
       },
-      list(c(100, 10), c(100, 10), c(2.5, 0.4), c(2.5, 0.4), c(20, 4),
-           c(2.5, 0.4)),
+      list(
+        c(100, 10), c(100, 10), c(2.5, 0.4), c(2.5, 0.4), c(20, 4),
+        c(2.5, 0.4)
+      ),
       c(3.744, 12, 6, 6, 5, 0.0009), c(3, 3, 10, 2, 1, 2),
       c(1e-5, 1e-5, 9.9e-6, -4.9e-5, 9e-5, 0.04)
     ),
@@ -1007,7 +1021,8 @@ test_that("gamma and normal gradients match differences of the reference
     Map(
       function(shape, d, rho) {
         point(
-          2L, c(shape, shape / 3), d, 1, rho, tol = c(1e-5, Inf, Inf),
+          2L, c(shape, shape / 3), d, 1, rho,
+          tol = c(1e-5, Inf, Inf),
           floor = 1e-9
         )
       },
@@ -1098,21 +1113,20 @@ test_that("the summed Weibull and generalised gamma log PMF has the
 })
 
 # A model whose target is one statement in the data `x` and parameter `a`
-exptilt_unary_gradient <- function(statement, name, x, a) {
+exptilt_unary_gradient <- function(statement, x, a) {
   testthat::skip_if_not_installed("cmdstanr")
   testthat::skip_if(is.null(cmdstanr::cmdstan_version(error_on_NA = FALSE)))
-  path <- file.path(tempdir(), paste0(name, ".stan"))
-  writeLines(paste0(
+  model <- compile_test_model(paste0( # nolint: object_usage_linter.
     pcd_load_stan_functions(
       wrap_in_block = TRUE, write_to_file = FALSE, cpp = FALSE
     ),
     "\ndata {\n  real x;\n}\nparameters {\n  real a;\n}\n",
     "model {\n  target += ", statement, ";\n}\n"
-  ), path)
-  model <- suppressMessages(suppressWarnings(cmdstanr::cmdstan_model(path)))
+  ))
   lapply(seq_along(x), function(i) {
     stan_gradient_at( # nolint: object_usage_linter.
-      model, data = list(x = x[i]), init = list(a = a[i])
+      model,
+      data = list(x = x[i]), init = list(a = a[i])
     )
   })
 }
@@ -1126,7 +1140,7 @@ test_that("the rate gradient of the tilted log CDF is accurate where the CDF
       "primarycensored_lcdf(x | 2, {200.0, a}, 1.0, 0.0, ",
       "positive_infinity(), 2, {0.2})"
     ),
-    "pcdexptiltlcdfrate", d, rep(20, 5)
+    d, rep(20, 5)
   )
   # Log of the upper tail 1 - F_rho(d) of a gamma delay
   log_upper <- function(d, rate) {
@@ -1137,7 +1151,8 @@ test_that("the rate gradient of the tilted log CDF is accurate where the CDF
     shift <- log_integrand(0)
     shift + log(stats::integrate(
       function(z) exp(vapply(z, log_integrand, numeric(1)) - shift),
-      0, 1, rel.tol = 1e-13, abs.tol = 0
+      0, 1,
+      rel.tol = 1e-13, abs.tol = 0
     )$value)
   }
   h <- 1e-4
@@ -1162,8 +1177,7 @@ test_that("the normal log CDF has an exact gradient in the deep lower tail", {
     tolerance = 1e-13
   )
   res <- exptilt_unary_gradient(
-    "primarycensored_log_std_normal_cdf(a)", "pcdlogstdnormalcdf",
-    rep(0, length(z)), z
+    "primarycensored_log_std_normal_cdf(a)", rep(0, length(z)), z
   )
   for (i in seq_along(z)) {
     # d/dz log Phi(z) = phi(z) / Phi(z). CmdStan prints 6 significant digits
@@ -1172,7 +1186,8 @@ test_that("the normal log CDF has an exact gradient in the deep lower tail", {
     )
     expect_false(res[[i]]$gradient_not_finite, info = as.character(z[i]))
     expect_equal(
-      res[[i]]$gradient, expected, tolerance = 1e-5, info = as.character(z[i])
+      res[[i]]$gradient, expected,
+      tolerance = 1e-5, info = as.character(z[i])
     )
   }
 })
@@ -1207,7 +1222,8 @@ test_that("the lognormal tilt leaves costly and non-finite parameters to the
     slope_below <- (lcdf_at(18 - 1e-6, rho) - lcdf_at(18 - h, rho)) / h
     slope_above <- (lcdf_at(18 + h, rho) - lcdf_at(18 + 1e-6, rho)) / h
     expect_equal(
-      slope_above, slope_below, tolerance = 1e-3, info = paste("rho", rho)
+      slope_above, slope_below,
+      tolerance = 1e-3, info = paste("rho", rho)
     )
   }
 })

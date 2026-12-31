@@ -39,9 +39,7 @@ gradient_probe_model <- function() {
     "  );\n",
     "}\n"
   )
-  path <- file.path(tempdir(), "pcd_lognormal_tail_gradient.stan")
-  writeLines(code, path)
-  suppressMessages(suppressWarnings(cmdstanr::cmdstan_model(path)))
+  compile_test_model(code) # nolint: object_usage_linter.
 }
 
 # Returns the analytic and finite-difference gradients at one point.

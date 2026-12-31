@@ -727,9 +727,7 @@ uniform_gradient_model <- function() {
     "  );\n",
     "}\n"
   )
-  path <- file.path(tempdir(), "pcd_uniform_gradient.stan")
-  writeLines(code, path)
-  suppressMessages(suppressWarnings(cmdstanr::cmdstan_model(path)))
+  compile_test_model(code) # nolint: object_usage_linter.
 }
 
 uniform_gradient_at <- function(model, dist_id, params, d, pwindow) {
@@ -969,9 +967,7 @@ test_that("a rejection in a later uniform term rejects the proposal", {
     "  );\n",
     "}\n"
   )
-  path <- file.path(tempdir(), "pcd_uniform_terms_reject.stan")
-  writeLines(code, path)
-  model <- suppressMessages(suppressWarnings(cmdstanr::cmdstan_model(path)))
+  model <- compile_test_model(code) # nolint: object_usage_linter.
   # k + 1 / shape is negative, so only the second term rejects
   res <- stan_gradient_at( # nolint: object_usage_linter.
     model,

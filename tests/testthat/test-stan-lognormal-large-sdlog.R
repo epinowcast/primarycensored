@@ -49,8 +49,7 @@ large_sdlog_models <- function() {
         "  for (i in 1:N) out[i] = primarycensored_uniform_lcdf(d[i] |",
         "dist_id, params, pwindow);"
       )
-    ),
-    "pcdlargesdlog"
+    )
   )
 }
 
@@ -62,8 +61,7 @@ large_sdlog_vectorized_models <- function() {
         "  out = primarycensored_uniform_lcdf_vectorized(1, N, dist_id,",
         "params, pwindow);"
       )
-    ),
-    "pcdlargesdlogvec"
+    )
   )
 }
 

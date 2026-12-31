@@ -196,9 +196,7 @@ ll_gradient_model <- function() {
     "  }\n",
     "}\n"
   )
-  path <- file.path(tempdir(), "pcd_loglogistic_gradient.stan")
-  writeLines(code, path)
-  suppressMessages(suppressWarnings(cmdstanr::cmdstan_model(path)))
+  compile_test_model(code) # nolint: object_usage_linter.
 }
 
 # Checks the gradient is finite and matches the finite difference gradient one
@@ -206,7 +204,8 @@ ll_gradient_model <- function() {
 expect_ll_gradient <- function(model, case, point, vectorised = FALSE,
                                tolerance = 1e-4) {
   label <- ll_case_label(
-    case, d = point$d, pwindow = point$pwindow, vectorised = vectorised
+    case,
+    d = point$d, pwindow = point$pwindow, vectorised = vectorised
   )
   res <- stan_gradient_at( # nolint: object_usage_linter.
     model,

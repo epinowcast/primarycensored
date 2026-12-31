@@ -57,7 +57,7 @@ stacy_uniform_lcdf_grad <- function(shape, scale, k, d, pwindow) {
 
 test_that("uniform primary shape gradients are right for small shapes", {
   models <- compile_cpp_and_stan( # nolint: object_usage_linter.
-    small_shape_model_code(), "pcd_small_shape_gradient"
+    small_shape_model_code()
   )
   cases <- expand.grid(
     shape = c(0.05, 0.1, 0.3), pwindow = c(1, 0.001),

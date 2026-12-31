@@ -22,8 +22,7 @@ large_shape_models <- function() {
       "    );",
       "  }\n}",
       sep = "\n"
-    ),
-    "pcdcpplargeshape"
+    )
   )
 }
 
@@ -98,8 +97,7 @@ test_that("the log PMF has the right gradient at a large shape where most days
         "  out = primarycensored_sone_lpmf_vectorized(N - 1, 0, N, dist_id,",
         "params, 1, primary_id, primary_params);"
       )
-    ),
-    "pcdlargeshapelpmf"
+    )
   )
   # The mass of a delay of 4 is the CDF at 5. The delays are so close to 5 days
   # that a growing primary only scales it by its density at 0.
@@ -149,8 +147,7 @@ test_that("the generalised gamma log PMF gradient is right when the first
         "  out = primarycensored_sone_lpmf_vectorized(N - 1, 0, N, dist_id,",
         "params, 1, primary_id, primary_params);"
       )
-    ),
-    "pcdlargeshapepower"
+    )
   )
   # The mean is about 60 days, so x at a day is about exp(-41) of the shape
   params <- c(10, 60 / 1500^0.1, 1500)
