@@ -46,6 +46,13 @@ pcens_cdf <- function(
   if (inherits(object, "pcens_pgamma")) {
     .check_gamma_rate_scale(object$args$rate, object$args$scale)
   }
+  # Fixed quadrature is distribution-independent and therefore
+  # does not require pair-specific S3 methods.
+  if (!isTRUE(use_numeric) &&
+      !is.null(object$fixed_quadrature)) {
+    return(.pcens_cdf_fixed(object, q, pwindow))
+  }
+
   UseMethod("pcens_cdf")
 }
 

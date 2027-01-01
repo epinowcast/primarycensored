@@ -4,7 +4,20 @@
 \alias{pcens_pmf}
 \title{Compute primary event censored PMF}
 \usage{
-pcens_pmf(object, x, pwindow, swindow = 1, L = -Inf, D = Inf, log = FALSE, ...)
+pcens_pmf(
+  object,
+  x,
+  pwindow,
+  swindow = 1,
+  L = -Inf,
+  D = Inf,
+  log = FALSE,
+  ...,
+  use_numeric = FALSE,
+  use_survival = TRUE,
+  method = c("auto", "numeric", "midpoint", "simpson"),
+  n_subintervals = 8L
+)
 }
 \arguments{
 \item{object}{A \code{pcens} object as created by \code{\link[=new_pcens]{new_pcens()}}.}
@@ -31,6 +44,15 @@ observed. This is before secondary censoring, so a recorded delay is at most
 \item{log}{Logical; if TRUE, probabilities p are given as log(p)}
 
 \item{...}{Additional arguments passed to methods.}
+
+\item{use_numeric}{Logical. Force numerical integration
+when evaluating the CDF rather than using an available
+analytical solution.}
+
+\item{use_survival}{Logical. Use complementary CDF
+differences to improve upper-tail numerical precision.
+Set to FALSE to compare CDF evaluation methods without
+additional survival quadrature.}
 }
 \value{
 Vector of primary event censored PMFs, normalized over [L, D] if

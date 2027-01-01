@@ -10,6 +10,15 @@
 #'
 #' @param ... Additional arguments passed to methods.
 #'
+#' @param use_numeric Logical. Force numerical integration
+#'   when evaluating the CDF rather than using an available
+#'   analytical solution.
+#'
+#' @param use_survival Logical. Use complementary CDF
+#'   differences to improve upper-tail numerical precision.
+#'   Set to FALSE to compare CDF evaluation methods without
+#'   additional survival quadrature.
+#'
 #' @inherit dprimarycensored return
 #'
 #' @family pcens
@@ -23,7 +32,11 @@ pcens_pmf <- function(
   L = -Inf,
   D = Inf,
   log = FALSE,
-  ...
+  ...,
+  use_numeric = FALSE,
+  use_survival = TRUE,
+  method = c("auto", "numeric", "midpoint", "simpson"),
+  n_subintervals = 8L
 ) {
   UseMethod("pcens_pmf")
 }
@@ -58,7 +71,11 @@ pcens_pmf.default <- function(
   L = -Inf,
   D = Inf,
   log = FALSE,
-  ...
+  ...,
+  use_numeric = FALSE,
+  use_survival = TRUE,
+  method = c("auto", "numeric", "midpoint", "simpson"),
+  n_subintervals = 8L
 ) {
   if (!inherits(object, "pcens")) {
     stop(
@@ -66,6 +83,58 @@ pcens_pmf.default <- function(
       call. = FALSE
     )
   }
+  if (!is.logical(use_numeric) || length(use_numeric) != 1L ||
+      is.na(use_numeric)) {
+    stop("use_numeric must be TRUE or FALSE.", call. = FALSE)
+  }
+
+  if (!is.logical(use_survival) || length(use_survival) != 1L ||
+      is.na(use_survival)) {
+    stop("use_survival must be TRUE or FALSE.", call. = FALSE)
+  }
+
+  object$survival <- use_survival
+
+  method <- match.arg(method)
+
+  if (method == "numeric") {
+    use_numeric <- TRUE
+  }
+
+  object$fixed_quadrature <- NULL
+
+  if (method %in% c("midpoint", "simpson")) {
+    if (use_numeric) {
+      stop("Cannot combine fixed quadrature with use_numeric = TRUE.",
+           call. = FALSE)
+    }
+
+    if (!is.numeric(n_subintervals) ||
+        length(n_subintervals) != 1L ||
+        !is.finite(n_subintervals) ||
+        n_subintervals < 1 ||
+        n_subintervals != floor(n_subintervals) ||
+        n_subintervals >= .Machine$integer.max) {
+      stop("n_subintervals must be a positive integer.",
+           call. = FALSE)
+    }
+
+    if (method == "simpson" && n_subintervals %% 2 != 0) {
+      stop("Simpson integration requires an even number of subintervals.",
+           call. = FALSE)
+    }
+
+    if (any(swindow == 0, na.rm = TRUE)) {
+      stop("Fixed quadrature currently requires nonzero secondary windows.",
+           call. = FALSE)
+    }
+
+    object$fixed_quadrature <- list(
+      method = method,
+      n_subintervals = as.integer(n_subintervals)
+    )
+  }
+
   .check_truncation_bounds(L, D, vector = TRUE)
   n <- length(x)
   .check_setting_lengths(
@@ -125,14 +194,17 @@ pcens_pmf.default <- function(
   }
   cdf <- .pcens_cdf_pooled(
     object, list(lower, upper, L, D), pwindow,
-    survival = TRUE
+    use_numeric = use_numeric,
+    survival = use_survival
   )
+
   result <- cdf[[2]] - cdf[[1]]
-  # In the upper tail the CDF difference cancels, the survival one does not.
-  # Elsewhere past the median the two are equal.
-  ccdf <- attr(cdf, "ccdf")
-  upper_half <- which(cdf[[1]] > 0.5)
-  result[upper_half] <- (ccdf[[1]] - ccdf[[2]])[upper_half]
+
+  if (use_survival) {
+    ccdf <- attr(cdf, "ccdf")
+    upper_half <- which(cdf[[1]] > 0.5)
+    result[upper_half] <- (ccdf[[1]] - ccdf[[2]])[upper_half]
+  }
   if (any(exact)) {
     pwindow <- rep_len(pwindow, n)
     row_args <- .row_args(object, n)
@@ -147,8 +219,11 @@ pcens_pmf.default <- function(
 
   # Normalise by F(D) - F(L), skipped when it is 1 without truncation
   normaliser <- cdf[[4]] - cdf[[3]]
-  upper_L <- which(rep_len(cdf[[3]] > 0.5, length(normaliser)))
-  normaliser[upper_L] <- (ccdf[[3]] - ccdf[[4]])[upper_L]
+
+  if (use_survival) {
+    upper_L <- which(rep_len(cdf[[3]] > 0.5, length(normaliser)))
+    normaliser[upper_L] <- (ccdf[[3]] - ccdf[[4]])[upper_L]
+  }
   if (any(normaliser != 1)) {
     result <- result / normaliser
     # No mass is left between L and D at double precision, as in Stan
