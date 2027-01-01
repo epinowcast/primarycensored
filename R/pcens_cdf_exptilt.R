@@ -23,7 +23,7 @@
 #' Terms are on the log scale, and each difference is taken between the lower
 #' or the upper tail terms, whichever loses less precision.
 #'
-#' The exponential and gamma forms need \eqn{\lambda + \rho > 0} for rate
+#' The gamma form needs \eqn{\lambda + \rho > 0} for rate
 #' \eqn{\lambda}, so that the tilted delay distribution exists.
 #' Otherwise the numerical method is used.
 #' The numerical method is less accurate in the lower tail of a gamma with
@@ -33,6 +33,12 @@
 #' partial moments for \eqn{\rho < 0}.
 #' The numerical method is used where the series needs too many terms or is
 #' slower than numerical integration.
+#'
+#' For exponential delays, the finite-window convolution
+#' remains analytically tractable when
+#' \eqn{\lambda + \rho \leq 0}. In this region, a direct
+#' finite-window evaluation is used instead of the
+#' infinite-horizon tilted-distribution representation.
 #'
 #' The Weibull and the generalised gamma with power \eqn{a}, scale
 #' \eqn{\theta} and \eqn{k} (\eqn{k = 1} for the Weibull) have the transform
@@ -111,12 +117,179 @@ NULL
 #' @rdname pcens_cdf_exptilt
 #' @export
 pcens_cdf.pcens_pexp_dexpgrowth <- function(
-  object,
-  q,
-  pwindow,
-  use_numeric = FALSE
+    object,
+    q,
+    pwindow,
+    use_numeric = FALSE
 ) {
+  if (!isTRUE(use_numeric)) {
+    rho <- .exptilt_rho(object)
+    rate <- .exp_rate(object)
+
+    # The existing tilt representation requires rate + rho > 0.
+    # When this condition fails, the finite-window convolution
+    # still has an analytical solution for exponential delays.
+    if (length(rate) == 1L &&
+        is.finite(rate) &&
+        rate > 0 &&
+        length(pwindow) == 1L &&
+        is.finite(pwindow) &&
+        pwindow > 0 &&
+        rate + rho <= 0) {
+      return(
+        .exptilt_exp_nonpositive(
+          object, q, pwindow, rho, rate
+        )
+      )
+    }
+  }
+
+  # Preserve the existing implementation for positive tilted
+  # rates and explicitly requested numerical integration.
   .pcens_cdf_exptilt(object, q, pwindow, use_numeric)
+}
+
+# Evaluate the primary-censored exponential CDF when the
+# tilted rate is nonpositive.
+#
+# For a = -rho, b = a - rate and t = min(q, pwindow),
+# the finite-window convolution is
+#
+# F(q) = [1 - exp(-a * t) -
+#         a * exp(-rate * q) * I(b, t)] /
+#        [1 - exp(-a * pwindow)],
+#
+# where
+#
+# I(b, t) = (1 - exp(-b * t)) / b, for b > 0,
+# I(0, t) = t.
+#
+# Unlike the infinite-horizon tilted exponential distribution,
+# this finite-window integral remains defined when rate + rho
+# is zero or negative.
+#
+# We evaluate the CDF through conditional survival probabilities,
+# using expm1(), log1p() and local series expansions to avoid
+# cancellation near zero. The complementary CDF is calculated
+# directly to retain precision in the upper tail.
+
+.exptilt_exp_nonpositive <- function(
+    object, q, pwindow, rho, rate
+) {
+  a <- -rho
+
+  # Respect the boundaries of the delay distribution.
+  result <- rep(NA_real_, length(q))
+  result[which(q <= 0)] <- 0
+  result[which(q == Inf)] <- 1
+
+  ccdf <- 1 - result
+  active <- which(is.finite(q) & q > 0)
+
+  if (length(active) > 0L) {
+    # Integrate only over primary events occurring before q.
+    t <- pmin(q[active], pwindow)
+
+    # Dimensionless arguments of the finite-window transform.
+    x <- rate * t
+    y <- a * t
+    z <- (a - rate) * t
+
+    log_s <- numeric(length(t))
+
+    # Define g(v) = (1 - exp(-v)) / v, with g(0) = 1.
+    #
+    # The conditional log survival at t is
+    # -x + log(g(z)) - log(g(y)).
+    #
+    # For small arguments, evaluate the difference using
+    # the Taylor expansion of log(g(v)) through order eight.
+    # Factoring the difference avoids subtracting nearly
+    # identical floating-point quantities.
+    small <- y <= 0.25
+
+    ys <- y[small]
+    zs <- z[small]
+    y2 <- ys^2
+    z2 <- zs^2
+
+    log_s[small] <- (
+      -x[small] / 2 -
+        x[small] * (ys + zs) * (
+          1 / 24 -
+            (y2 + z2) / 2880 +
+            (y2^2 + y2 * z2 + z2^2) / 181440 -
+            (y2^3 + y2^2 * z2 +
+               y2 * z2^2 + z2^3) / 9676800
+        )
+    )
+
+    # Away from b = 0, use an equivalent logarithmic
+    # expression involving log1p() to retain precision.
+    regular <- !small & z >= 0.01
+
+    log_s[regular] <- (
+      -x[regular] +
+        log1p(x[regular] / z[regular]) +
+        log1p(
+          -exp(-z[regular]) *
+            (-expm1(-x[regular])) /
+            (-expm1(-y[regular]))
+        )
+    )
+
+    # Near b = 0, evaluate log(g(v)) directly.
+    # Its limiting value at v = 0 is zero.
+    remaining <- !small & !regular
+
+    log_exprel <- function(v) {
+      out <- numeric(length(v))
+      positive <- v > 0
+
+      out[positive] <- log(
+        -expm1(-v[positive]) / v[positive]
+      )
+
+      out
+    }
+
+    log_s[remaining] <- (
+      -x[remaining] +
+        log_exprel(z[remaining]) -
+        log_exprel(y[remaining])
+    )
+
+    # Extend survival from t to q when q exceeds the
+    # primary-event window.
+    log_s <- pmin(
+      log_s - rate * (q[active] - t),
+      0
+    )
+
+    # Probability that the primary event occurs before t.
+    den <- -expm1(-a * pwindow)
+    h <- -expm1(-a * t) / den
+
+    # F(q) = H(t) * conditional delay CDF.
+    result[active] <- h * (-expm1(log_s))
+
+    # S(q) = P(primary event after t) +
+    #        P(primary event before t, secondary after q).
+    #
+    # Evaluate this directly rather than subtracting
+    # the CDF from one in the upper tail.
+    ccdf[active] <- (
+      exp(-a * t) *
+        (-expm1(-a * (pwindow - t))) / den +
+        h * exp(log_s)
+    )
+  }
+
+  if (isTRUE(object$survival)) {
+    attr(result, "ccdf") <- ccdf
+  }
+
+  result
 }
 
 #' @rdname pcens_cdf_exptilt

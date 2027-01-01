@@ -248,7 +248,11 @@ test_that("the numerical method is used for use_numeric = TRUE, delays
   expect_true(.pcens_tilt_available(
     new_pcens(plnorm, dexpgrowth, list(r = 1), meanlog = 0, sdlog = 18), -1
   ))
-  for (obj in objs[1:4]) {
+  # Exponential delays with nonpositive tilted rates now
+  # have a finite-window analytical CDF.
+  # The unsupported infinite-horizon transform remains
+  # unavailable, but numerical CDF integration is unnecessary.
+  for (obj in objs[c(1, 3, 4)]) {
     expect_identical(pcens_cdf(obj, q, 2), pcens_cdf.default(obj, q, 2))
   }
 })
@@ -711,3 +715,91 @@ test_that("the lognormal transform and CDF are accurate for a large sdlog", {
     }
   }
 })
+
+test_that(
+  "exponential delays admit analytical CDFs with nonpositive tilted rates",
+  {
+    grid <- expand.grid(
+      rate = c(0.05, 0.1, 1 / 3, 2),
+      multiplier = c(1, 1 + 1e-10, 1.5, 5),
+      pwindow = c(0.1, 1, 7)
+    )
+
+    # Any attempt to use the numerical fallback should fail
+    # this test, even if the resulting CDF would be correct.
+    testthat::local_mocked_bindings(
+      pcens_cdf.default = function(...) {
+        stop("Unexpected numerical fallback")
+      }
+    )
+
+    for (i in seq_len(nrow(grid))) {
+      rate <- grid$rate[i]
+      rho <- -rate * grid$multiplier[i]
+      w <- grid$pwindow[i]
+
+      q <- c(
+        1e-6,
+        0.1 * w,
+        0.5 * w,
+        w,
+        2 * w,
+        w + 10 / rate,
+        w + 50 / rate
+      )
+
+      obj <- new_pcens(
+        pexp,
+        dexpgrowth,
+        list(r = rho),
+        rate = rate
+      )
+
+      obj$survival <- TRUE
+
+      # Independent high-accuracy quadrature reference.
+      expected_cdf <- exptilt_reference(
+        q, w, rho,
+        function(x) pexp(x, rate)
+      )
+
+      expected_ccdf <- exptilt_reference(
+        q, w, rho,
+        function(x) {
+          pexp(x, rate, lower.tail = FALSE)
+        }
+      )
+
+      actual <- pcens_cdf(obj, q, w)
+
+      # Compare relative errors to retain sensitivity
+      # in both the lower and upper tails.
+      expect_equal(
+        as.numeric(actual) / expected_cdf,
+        rep(1, length(q)),
+        tolerance = 1e-9
+      )
+
+      expect_equal(
+        attr(actual, "ccdf") / expected_ccdf,
+        rep(1, length(q)),
+        tolerance = 1e-9
+      )
+
+      # Check the boundaries of the distribution.
+      boundary <- pcens_cdf(
+        obj, c(-Inf, 0, Inf), w
+      )
+
+      expect_equal(
+        as.numeric(boundary),
+        c(0, 0, 1)
+      )
+
+      expect_equal(
+        attr(boundary, "ccdf"),
+        c(1, 1, 0)
+      )
+    }
+  }
+)

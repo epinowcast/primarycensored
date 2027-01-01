@@ -67,7 +67,7 @@ endpoint is evaluated once and shared between neighbouring \code{q}.
 Terms are on the log scale, and each difference is taken between the lower
 or the upper tail terms, whichever loses less precision.
 
-The exponential and gamma forms need \eqn{\lambda + \rho > 0} for rate
+The gamma form needs \eqn{\lambda + \rho > 0} for rate
 \eqn{\lambda}, so that the tilted delay distribution exists.
 Otherwise the numerical method is used.
 The numerical method is less accurate in the lower tail of a gamma with
@@ -77,6 +77,12 @@ It is evaluated by quadrature for \eqn{\rho > 0} and by a series of
 partial moments for \eqn{\rho < 0}.
 The numerical method is used where the series needs too many terms or is
 slower than numerical integration.
+
+For exponential delays, the finite-window convolution
+remains analytically tractable when
+\eqn{\lambda + \rho \leq 0}. In this region, a direct
+finite-window evaluation is used instead of the
+infinite-horizon tilted-distribution representation.
 
 The Weibull and the generalised gamma with power \eqn{a}, scale
 \eqn{\theta} and \eqn{k} (\eqn{k = 1} for the Weibull) have the transform
@@ -148,30 +154,30 @@ pweibull_obj <- new_pcens(
 pcens_cdf(pweibull_obj, q = c(1, 4, 8), pwindow = 2)
 }
 \seealso{
-Low level primary event censored distribution objects and methods
-\code{\link{new_pcens}()},
-\code{\link{pcens_cdf}()},
-\code{\link{pcens_cdf.default}()},
-\code{\link{pcens_cdf.pcens_pbeta_dunif}()},
-\code{\link{pcens_cdf.pcens_pchisq_dunif}()},
-\code{\link{pcens_cdf.pcens_pdiscretehazard}()},
-\code{\link{pcens_cdf.pcens_pdiscretestep}()},
-\code{\link{pcens_cdf.pcens_pexp_dunif}()},
-\code{\link{pcens_cdf.pcens_pgamma_dunif}()},
-\code{\link{pcens_cdf.pcens_pgengamma.orig_dunif}()},
-\code{\link{pcens_cdf.pcens_pgengamma_dunif}()},
-\code{\link{pcens_cdf.pcens_pinvchisq_dunif}()},
-\code{\link{pcens_cdf.pcens_pinvgamma_dunif}()},
-\code{\link{pcens_cdf.pcens_plnorm_dunif}()},
-\code{\link{pcens_cdf.pcens_pnorm_dunif}()},
-\code{\link{pcens_cdf.pcens_ppareto_dunif}()},
-\code{\link{pcens_cdf.pcens_pweibull_dunif}()},
+Low level primary event censored distribution objects and methods:
+\code{\link[=new_pcens]{new_pcens()}},
+\code{\link[=pcens_cdf]{pcens_cdf()}},
+\code{\link[=pcens_cdf.default]{pcens_cdf.default()}},
+\code{\link[=pcens_cdf.pcens_pbeta_dunif]{pcens_cdf.pcens_pbeta_dunif()}},
+\code{\link[=pcens_cdf.pcens_pchisq_dunif]{pcens_cdf.pcens_pchisq_dunif()}},
+\code{\link[=pcens_cdf.pcens_pdiscretehazard]{pcens_cdf.pcens_pdiscretehazard()}},
+\code{\link[=pcens_cdf.pcens_pdiscretestep]{pcens_cdf.pcens_pdiscretestep()}},
+\code{\link[=pcens_cdf.pcens_pexp_dunif]{pcens_cdf.pcens_pexp_dunif()}},
+\code{\link[=pcens_cdf.pcens_pgamma_dunif]{pcens_cdf.pcens_pgamma_dunif()}},
+\code{\link[=pcens_cdf.pcens_pgengamma.orig_dunif]{pcens_cdf.pcens_pgengamma.orig_dunif()}},
+\code{\link[=pcens_cdf.pcens_pgengamma_dunif]{pcens_cdf.pcens_pgengamma_dunif()}},
+\code{\link[=pcens_cdf.pcens_pinvchisq_dunif]{pcens_cdf.pcens_pinvchisq_dunif()}},
+\code{\link[=pcens_cdf.pcens_pinvgamma_dunif]{pcens_cdf.pcens_pinvgamma_dunif()}},
+\code{\link[=pcens_cdf.pcens_plnorm_dunif]{pcens_cdf.pcens_plnorm_dunif()}},
+\code{\link[=pcens_cdf.pcens_pnorm_dunif]{pcens_cdf.pcens_pnorm_dunif()}},
+\code{\link[=pcens_cdf.pcens_ppareto_dunif]{pcens_cdf.pcens_ppareto_dunif()}},
+\code{\link[=pcens_cdf.pcens_pweibull_dunif]{pcens_cdf.pcens_pweibull_dunif()}},
 \code{\link{pcens_cdf_gumbel}},
 \code{\link{pcens_cdf_tlogis}},
-\code{\link{pcens_pmf}()},
-\code{\link{pcens_pmf.default}()},
-\code{\link{pcens_quantile}()},
-\code{\link{pcens_quantile.default}()},
-\code{\link{update.pcens}()}
+\code{\link[=pcens_pmf]{pcens_pmf()}},
+\code{\link[=pcens_pmf.default]{pcens_pmf.default()}},
+\code{\link[=pcens_quantile]{pcens_quantile()}},
+\code{\link[=pcens_quantile.default]{pcens_quantile.default()}},
+\code{\link[=update.pcens]{update.pcens()}}
 }
 \concept{pcens}
